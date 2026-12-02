@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.wav
+*.cu8
+*.mp4
+*.png
+*.raw
+*.stop
+.venv/
+.DS_Store
