@@ -34,3 +34,17 @@ potrebbe portare 32 bit per soli +3,2 dB di energia totale ((32+25,4)/(2+25,4)).
 (V012d/V013) dà λ* ≈ 4L/n, quindi energia n·λ* ≈ 4·ln2·(B + log₂(2M/ε)): la legge è lineare esattamente lì.
 **Da fare**: Lean (V019), misura con il beacon a B = 1, 2, 6, 12 bit, controllo di letteratura (overhead di sincronismo
 "equivalente in bit" nei pacchetti corti).
+**Controllo di priorità T4 (4/12 sera): GIÀ NOTO nella sostanza.** Chandar, Tchamkerten, Tse, *Asynchronous Capacity per
+Unit Cost*, IEEE Trans. IT 2013 (https://ar5iv.arxiv.org/html/1007.4872): l'asincronismo moltiplica il costo per bit per
+(1+β), β = log A / B; cioè energia ∝ B + log₂ A. Nostro resta solo: termine log(1/ε) a blocco finito con M celle
+tempo×frequenza non coerenti, calibrazione (25–32 bit), applicazione al beacon delle sonde (DS1 a 2 bit → 32 bit per ~3 dB).
+T3: perdita di granularità della modulazione adattiva nota (Goldsmith–Chua; Gjendemsjø et al.,
+https://ar5iv.arxiv.org/html/0707.2527); η(D) elementare; nuovo solo l'accoppiamento con il prezzo di ricerca ∝ log J.
+
+## C1g — le registrazioni pagano solo l'incertezza privata (modello, `014_search_price/c1g.py`)
+Con incertezza comune Mc (cercata sulla somma) e privata Mp (massimo per registrazione prima di sommare), pilota 100%,
+soglia 50%: guadagno da K=1 a K=64 = 8,1 dB (Mp=2), 4,5 dB (Mp=100), 3,1 dB (Mp=2·10⁴), quasi indipendente da Mc
+(1e3 contro 1e6: ≤ 0,1 dB). **Congettura**: il guadagno di K registrazioni è fissato dalla parte privata dell'incertezza;
+la parte comune costa una volta sola (log Mc) e non limita la crescita. Generalizza C1 (A: tutto privato; B: tutto comune).
+Regola di progetto: per sfruttare più passaggi o stazioni bisogna rendere comune (o nota) l'incertezza che varia fra le
+registrazioni, non ridurre quella comune. Da fare: forma chiusa del guadagno in funzione di log Mp, Lean, controllo di priorità.
