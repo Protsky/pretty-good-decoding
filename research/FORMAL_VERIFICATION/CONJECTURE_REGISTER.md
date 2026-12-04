@@ -8,3 +8,4 @@
 | V004 | 1 | A potenza fissa C(B)=B·log2(1+P/(N0B)) è crescente in B con limite P/(N0 ln2) | AWGN, ingresso gaussiano | SYMBOLICALLY VERIFIED | idem (derivata positiva via g(x)=ln(1+x)−x/(1+x), g(0)=0, g′>0) |
 | C001 | v4 | Modello χ² non centrale (12K gradi di libertà) per la rivelazione della ricerca globale | blocchi coerenti indipendenti, soglia P_FA=1e-3 | NUMERICALLY SUPPORTED | previsione 0,97/0,76/0,38 contro misure 4/5, 3/5, 0/5 a −29/−30/−31 dB |
 | C002 | 1 | Guadagno massimo dai priori di sorgente ≈ 10·log10(1/H(bit|contesto)) | regime limitato in potenza | NUMERICALLY SUPPORTED (stima per eccesso) | `EXPERIMENTS/001_source_priors` |
+| C003 | 4 | Nel profilo profondo, una firma con 30 chip noti e 30 di dati aumenta i bit utili di ~17–19% con perdita di aggancio ≈3 dB, accettabile a −27/−28 dB × 8 | modello BI-AWGN per chip, aggancio come C001 con metà energia | CONJECTURE | da sperimentare (iter. 6) |

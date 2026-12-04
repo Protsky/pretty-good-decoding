@@ -7,3 +7,4 @@
 | 2 | 2026-12-04 | Prefisso ciclico 8 invece di 24 (stesso numero di simboli, -5,7% di tempo/energia) | IN CORSO | `EXPERIMENTS/002_short_cp/` |
 | 3 | 2026-12-04 | Inversione bit + CRC sui frame turbo falliti | **RESPINTA** | 1 recupero su 162 fallimenti, 0 errori accettati. `EXPERIMENTS/003_crc_flip/` |
 | — | 2026-12-04 | Integrato il motore di verifica (SymPy/mpmath/Hypothesis/Z3; Lean 4 non installabile per spazio) e verificate V001–V004 | SYMBOLICALLY VERIFIED | `FORMAL_VERIFICATION/` |
+| 4 | 2026-12-04 | U2: informazione nella firma del pilota | TEORICAMENTE PROMETTENTE | Trascurabile nei profili normali; nel profondo limite superiore +33–39% ma in conflitto con l'aggancio; corretto un mio errore di conto (SNR sommato invece che per passaggio). `EXPERIMENTS/004_pilot_payload/` |

@@ -19,7 +19,7 @@ Classe di novità: A tecnica nota · B combinazione/implementazione nuova · C p
 | ID | Ipotesi | Stato | Classe | Nota |
 |---|---|---|---|---|
 | U1 | La sincronizzazione può restare una distribuzione e il decoder ci marginalizza sopra, guadagnando energia | TEORICAMENTE DEBOLE | A | I limiti CR (0,5–0,9 mHz) sono ~20× sotto la precisione necessaria: perdita da stima puntuale trascurabile in AWGN. Può contare solo con fading veloce |
-| U2 | Il pilota può trasportare informazione scegliendo la firma da un codebook | APERTA | B | Già presente in piccolo: la firma porta il profilo (~3,7 bit). Da quantificare quanti bit in più senza peggiorare l'aggancio |
+| U2 | Il pilota può trasportare informazione scegliendo la firma da un codebook | TEORICAMENTE PROMETTENTE (iter. 4) | B | Trascurabile nei profili normali (+0,07…+4,7%); nel profondo fino a +33–39% (limite superiore) in conflitto con l'aggancio coerente. Variante proposta: metà firma nota, metà dati → C003 |
 | U3 | Il modello della sorgente dà priori utili al decoder di canale | **RESPINTA** (iter. 1) | A | Bit compressi quasi incomprimibili: guadagno ≤ 0,035 dB |
 | U4 | Le relazioni tra osservazioni contengono informazione oltre la somma delle LLR | RESPINTA (teoria) | A | Con rumore indipendente la somma delle LLR è statistica sufficiente (fattorizzazione). Resta solo il caso di rumore correlato (direzione 8) |
 | U5 | Gli strati che falliscono il CRC contengono informazione recuperabile per la ricostruzione, senza inventare dettagli | APERTA | C | Rischio: il codificatore aritmetico propaga gli errori; serve un criterio che garantisca di non peggiorare |
@@ -27,5 +27,6 @@ Classe di novità: A tecnica nota · B combinazione/implementazione nuova · C p
 ## Coda delle prossime iterazioni
 1. **Iter. 2 — Prefisso ciclico corto** (direzione 1): ipotesi che CP 8 invece di 24, con lo stesso tempo totale, dia +5–6% di byte utili senza perdite in AWGN e con il fading F.1487 "mp", grazie all'equalizzatore lungo. Falsificazione: perdita di successi in fading o guadagno < 3%.
 2. ~~Iter. 3 — Bit-flip + CRC~~ RESPINTA.
-3. Iter. 4 — Quantificare U2.
+3. ~~Iter. 4 — Quantificare U2~~ fatto: vedi U2.
+5. Iter. 6 — Esperimento C003: firma mista (30 chip noti + 30 chip dati) nel profilo profondo.
 4. Iter. 5 — Bilancio di collegamento per spazio profondo (direzione 7).

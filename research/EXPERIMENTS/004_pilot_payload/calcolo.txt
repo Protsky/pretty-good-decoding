@@ -1,0 +1,4 @@
+Bit trasportabili dalla firma del pilota (60 chip BPSK, fase nota dopo l aggancio, approssimazione normale eps=1e-2), PER PASSAGGIO
+profilo -20 (10%)                Ep/N0 per passaggio  21.7 dB | per chip   4.0 dB | bit per passaggio ~50.3 | totale  50.3 su payload 1064 -> +4.7%
+profondo -27 (30%), 8 passaggi   Ep/N0 per passaggio  19.5 dB | per chip   1.7 dB | bit per passaggio ~39.8 | totale 318.6 su payload 824 -> +38.7%
+profondo -28 (30%), 8 passaggi   Ep/N0 per passaggio  18.5 dB | per chip   0.7 dB | bit per passaggio ~34.3 | totale 274.2 su payload 824 -> +33.3%
