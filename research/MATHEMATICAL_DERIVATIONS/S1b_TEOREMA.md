@@ -50,3 +50,17 @@ Teorema con modello esplicito, ipotesi di indipendenza e distribuzione, regime a
 della soglia (A) in entrambe le direzioni, confronto con il confine minimax (B) nello stesso modello, dimostrazione
 rigorosa dei regimi subottimali, nessuna ipotesi nascosta nella notazione asintotica. Più il controllo bibliografico
 (Jin 2004 in particolare).
+
+## 6. Controllo di priorità mirato (4/12 notte)
+- (1) Confine ottimo del modello a blocchi: PARZIALMENTE NOTO, molto probabile. Jin 2004 ("multiple looks") ha esattamente
+  questo modello (un pixel attivo per fotogramma, posizione casuale) e dà la frontiera esplicita, raggiunta da HC; tre lavori
+  lo citano come derivazione indipendente della frontiera di Ingster (Walther arXiv:1111.0328; Donoho–Jin arXiv:1410.4743;
+  arXiv:2104.02507). Testo completo di Jin 2004 NON letto (Project Euclid chiede una verifica anti-robot).
+- (2) Frontiera esatta della somma dei massimi di blocco: NON TROVATA. Nota invece quella del massimo globale (Tippett):
+  ρ_Max = (1 − √(1−β))², ottima per β ≥ 3/4 (Donoho–Jin arXiv:math/0410072; Li–Fithian arXiv:2006.12489).
+- (3) Ottimalità in un solo punto per tangenza: NON TROVATA.
+- **Precisazione da riportare**: il massimo globale sulle KM coordinate ha frontiera (√(1+α) − √α)², ottima per α ≤ 1/3;
+  lì batte la somma dei massimi. I due test si scambiano fra α ≈ 0,4 (globale 0,303 contro somma 0,306) e α = 0,5
+  (globale 0,268 contro somma 0,250 = ottimo). La somma dei massimi NON è un miglioramento uniforme.
+- Rischio principale: che Jin 2004 contenga già una statistica fotogramma per fotogramma. Va letto (Project Euclid, accesso
+  libero, da browser con verifica umana; oppure tesi di dottorato di Jin, Stanford 2003).
