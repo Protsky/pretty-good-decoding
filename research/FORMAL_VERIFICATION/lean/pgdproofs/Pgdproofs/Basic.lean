@@ -82,4 +82,49 @@ theorem capacity_strictMonoOn (c : ℝ) (hc : 0 < c) :
     have hx : 0 < c / B := div_pos hc hB
     linarith [log_one_add_gt _ hx]
 
+/-- V004a: a potenza fissa, per banda infinita `B log(1 + c/B) → c` (in nat; in bit `P/(N0 ln 2)`). -/
+theorem capacity_tendsto (c : ℝ) :
+    Filter.Tendsto (fun B => B * log (1 + c / B)) Filter.atTop (nhds c) :=
+  Real.tendsto_mul_log_one_add_div_atTop c
+
+/-! ### V002 — due rami con rumore gaussiano correlato (varianza `s²`, correlazione `ρ`, `|ρ| < 1`) -/
+
+/-- Covarianza dei due rami. -/
+def Sig (s ρ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![s ^ 2, ρ * s ^ 2; ρ * s ^ 2, s ^ 2]
+
+/-- Inversa esplicita della covarianza. -/
+noncomputable def SigInv (s ρ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  (1 / (s ^ 2 * (1 - ρ ^ 2))) • !![1, -ρ; -ρ, 1]
+
+theorem sigInv_mul_sig (s ρ : ℝ) (hs : s ≠ 0) (hρ : ρ ^ 2 ≠ 1) :
+    SigInv s ρ * Sig s ρ = 1 := by
+  have h1 : 1 - ρ ^ 2 ≠ 0 := sub_ne_zero.mpr (Ne.symm hρ)
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [SigInv, Sig, Matrix.mul_apply, Fin.sum_univ_two] <;> field_simp <;> ring
+
+/-- Forma quadratica `vᵀ Σ⁻¹ v`. -/
+noncomputable def quad (s ρ : ℝ) (v : Fin 2 → ℝ) : ℝ := dotProduct v (Matrix.mulVec (SigInv s ρ) v)
+
+/-- V002a/b: LLR ottima con rumore correlato = `2a·1ᵀΣ⁻¹y = 2a(y₁+y₂)/(s²(1+ρ))`. -/
+theorem llr_correlated (a s ρ y₁ y₂ : ℝ) (hs : s ≠ 0) (hρ1 : 1 + ρ ≠ 0) (hρ2 : 1 - ρ ≠ 0) :
+    (-(quad s ρ ![y₁ - a, y₂ - a]) / 2) - (-(quad s ρ ![y₁ + a, y₂ + a]) / 2)
+      = 2 * a * (y₁ + y₂) / (s ^ 2 * (1 + ρ)) := by
+  have h : 1 - ρ ^ 2 ≠ 0 := by
+    have : 1 - ρ ^ 2 = (1 - ρ) * (1 + ρ) := by ring
+    rw [this]; exact mul_ne_zero hρ2 hρ1
+  simp [quad, SigInv, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  field_simp
+  ring
+
+/-- V002b: SNR combinato `a²·1ᵀΣ⁻¹1 = 2a²/(s²(1+ρ))`. -/
+theorem snr_correlated (a s ρ : ℝ) (hs : s ≠ 0) (hρ1 : 1 + ρ ≠ 0) (hρ2 : 1 - ρ ≠ 0) :
+    a ^ 2 * quad s ρ ![1, 1] = 2 * a ^ 2 / (s ^ 2 * (1 + ρ)) := by
+  have h : 1 - ρ ^ 2 ≠ 0 := by
+    have : 1 - ρ ^ 2 = (1 - ρ) * (1 + ρ) := by ring
+    rw [this]; exact mul_ne_zero hρ2 hρ1
+  simp [quad, SigInv, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  field_simp
+  ring
+
 end PGD

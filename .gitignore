@@ -12,3 +12,6 @@ __pycache__/
 # Lean / Mathlib (si rigenera con lake exe cache get)
 .lake/
 research/FORMAL_VERIFICATION/lean/**/.lake/
+
+# file di errore degli esperimenti
+research/EXPERIMENTS/**/err_*.txt
