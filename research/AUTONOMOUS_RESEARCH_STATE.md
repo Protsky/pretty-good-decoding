@@ -1,8 +1,8 @@
 # Stato della ricerca autonoma — Pretty Good Decoding
 
-**Ramo:** `research/autonomous` (locale, non pubblicato). Il codice di `pgd/` sul ramo `main` è la baseline permanente.
+**Ramo:** `research/autonomous` (pubblicato su GitHub, `origin`). Il codice di `pgd/` sul ramo `main` è la baseline permanente.
 **Comando di arresto:** STOP.
-**Vincoli operativi:** si lavora solo mentre la sessione è attiva; nessun push, pubblicazione o download senza permesso esplicito; nessun microfono/altoparlante senza richiesta.
+**Vincoli operativi:** si lavora solo mentre la sessione è attiva; push di `research/autonomous` su GitHub (pubblico) dopo ogni versione verificata, autore Protsky senza coautori (vedi `CLAUDE.md`); altre pubblicazioni o download solo con permesso; nessun microfono/altoparlante senza richiesta.
 
 ## Obiettivo di prodotto (dall'utente, 4 dicembre 2026) — vedi `MISSION.md`
 Ogni iterazione deve far evolvere PGD verso un prodotto con **capacità che i sistemi delle agenzie spaziali oggi non offrono**
@@ -11,7 +11,7 @@ Nicchia: collegamenti critici a segnale debolissimo (modalità sicura, antenna a
 coordinate, piccole sonde. Traccia in `HYPOTHESIS_BACKLOG.md` (H16–H20, più H9–H15 e iter. 7–8).
 
 ## Iterazioni
-1–6 e 2 chiuse; 7 (pilota 15% nel profondo) e 8 (scala di profili fitta) in corso; 9 (H16, Doppler variabile) avviata.
+1–7 e 10 chiuse; 8 (scala fitta, verifica 8b del margine continuo), 9 (Doppler variabile) e 11 (difetti RF) in corso.
 Dettagli in `RESEARCH_LOG.md`. Verifica formale: V001–V005 e `Shannon.lean` dimostrati (`FORMAL_VERIFICATION/PROVEN_RESULTS.md`).
 
 ## Ambiente su questo PC (Windows 11, Ryzen 7 9800X3D 16 thread, 31 GB, GTX 1080 Ti 11 GB)
