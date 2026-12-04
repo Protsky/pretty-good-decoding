@@ -96,6 +96,8 @@ def _late_lock():
     4/12/2026, i processi in coda restavano fermi anche mentre chi aveva il posto lavorava sulla CPU."""
     if getattr(_tl, 'want', False) and getattr(_tl, 'fh', None) is None:
         import time
+        dt = time.time() - getattr(_tl, 'rel', 0.)      # equita': chi ha appena liberato il posto lascia passare chi aspetta
+        if dt < .5: time.sleep(.5 - dt)
         fh = _slot()
         while fh is None: time.sleep(.05); fh = _slot()
         _tl.fh = fh
@@ -115,6 +117,7 @@ def _safe(gpu_fn, cpu_fn):
                 _tl.want = False
                 if _tl.fh is not None:
                     cp.get_default_memory_pool().free_all_blocks(); cp.fft.config.get_plan_cache().clear(); _release(_tl.fh); _tl.fh = None
+                    import time; _tl.rel = time.time()
         fh = _slot()
         if fh is None: return cpu_fn(*a, **k)
         import cupy as cp
