@@ -35,3 +35,10 @@ import Pgdproofs
 #print axioms PGD.sqrtK_double
 #print axioms PGD.grid_freq_loss
 #print axioms PGD.grid_freq_project
+#print axioms PGD.pilot_opt_r
+#print axioms PGD.pilot_opt_r_eq
+#print axioms PGD.pilot_opt
+#print axioms PGD.pilot_opt_eq
+#print axioms PGD.pilot_opt_mono
+#print axioms PGD.regime_bounds
+#print axioms PGD.separate_cap

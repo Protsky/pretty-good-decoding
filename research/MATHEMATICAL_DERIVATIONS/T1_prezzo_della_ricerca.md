@@ -51,3 +51,21 @@ L'esperimento 013 (solo aggancio) separa le due.
 Questi pezzi singolarmente sono classici (teoria della rilevazione); la novità candidata è la legge completa per la
 trasmissione di immagini/telemetria a più registrazioni con griglia di Doppler e velocità del Doppler, con le costanti
 certificate.
+
+## Aggiornamento (stesso giorno)
+- **Validazione**: l'esperimento 013 (solo aggancio, pilota 30%) dà la soglia al 50% a ~−31 dB (K=2) e ~−32 dB (K=4); il
+  modello A prevede −31,5 e −32 dB. Il modello prevede la misura entro ~0,5 dB.
+- **Congettura C1** (Monte Carlo fino a K=64, `014_search_price/congettura.py`): con incognite private per registrazione
+  la soglia scende di ~0,33 dB per raddoppio di K (crescita logaritmica); con incognite comuni di 1,5–2 dB (legge √K).
+  A K=64 la differenza è 9,2 dB.
+
+  | K | 1 | 2 | 4 | 8 | 16 | 32 | 64 |
+  |---|---|---|---|---|---|---|---|
+  | A (oggi) | −28,20 | −28,79 | −29,16 | −29,56 | −29,89 | −30,19 | −30,50 |
+  | B (congiunto) | −28,12 | −30,35 | −32,50 | −34,40 | −36,20 | −37,99 | −39,68 |
+- **Congettura C2 (legge del pilota ottimo)**: se l'aggancio congiunto richiede `S ≥ a/(p√K)` e i dati, combinati su K
+  registrazioni, `S ≥ b/((1−p)K)`, allora `p* = a√K/(a√K+b)` e `S*(K) = (a√K+b)/K`: per K piccolo dominano i dati
+  (−3 dB per raddoppio), per K grande l'aggancio (−1,5 dB) e la quota ottima di pilota **cresce** con K. Con l'aggancio
+  separato (C1) il guadagno di più registrazioni ha un tetto. Formalizzazione Lean in corso (V009).
+- **Ricevitore congiunto con tempi noti** (`014_search_price/jacq.py`): prima prova a −31,5 dB, K=8, pilota 15% →
+  profilo e frequenza giusti (metrica 145 contro 98 del secondo). Confronto appaiato in corso (`run_joint.py`).

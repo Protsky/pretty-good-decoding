@@ -26,5 +26,9 @@ Una dimostrazione certifica il **modello** (formule), non che il modello descriv
 | V008c | `PGD.union_threshold_nec`, `PGD.union_threshold_suff` | M·e^{−nf} ≤ ε ⇒ nf ≥ log M − log ε; nf ≥ log M + log(1/ε) ⇒ M·e^{−nf} ≤ ε: il prezzo della ricerca cresce come log M (le code per ogni cella sono ipotesi dichiarate, non dimostrate qui) | 2026-12-04 |
 | V008d | `PGD.sqrtK_min`, `PGD.sqrtK_double` | λK ≥ c√(nb·K) ⇔ λ ≥ c√nb/√K; raddoppiando K la soglia minima si divide per √2 (−1,5 dB per raddoppio, ricevitore congiunto) | 2026-12-04 |
 | V008e | `PGD.grid_freq_loss`, `PGD.grid_freq_project` | Con varianza di fase ≤ π²d²T²/3 e |d| ≤ s/2 (V007d) la potenza coerente della media campionata è ≥ 1 − π²s²T²/12 (via V007a); passo 0,06 Hz, blocchi 59,7/6 s → ≥ 0,7 (valore vero 0,707) | 2026-12-04 |
+| V009a | `PGD.pilot_opt`, `PGD.pilot_opt_eq` (+ forme `_r` con r=√K) (`Pgdproofs/PilotLaw.lean`) | Modello C2: S_req(p,K)=max(a/(p√K), b/((1−p)K)), a,b,K>0, 0<p<1. Per ogni p: S_req ≥ (a√K+b)/K; a p*=a√K/(a√K+b) vale l'uguaglianza (pilota ottimo e SNR minimo) | 2026-12-04 |
+| V009b | `PGD.pilot_opt_mono` | p*(K) è crescente in K: con più registrazioni conviene una quota di pilota maggiore | 2026-12-04 |
+| V009c | `PGD.regime_bounds` | 1/2 ≤ S*(2K)/S*(K) ≤ 1/√2 per ogni K>0: ogni raddoppio delle registrazioni vale fra −1,5 dB (aggancio dominante, K grande) e −3 dB (dati dominanti, K piccolo) | 2026-12-04 |
+| V009d | `PGD.separate_cap` | Se l'aggancio separato richiede S ≥ a0/p con a0 indipendente da K, allora S_req ≥ a0 per ogni K e p∈(0,1]: le registrazioni in più non scendono sotto a0 | 2026-12-04 |
 
 Nota V003: Lean verifica gli integrali e l'algebra a partire dalle espressioni dell'informazione di Fisher (modello del tono complesso in AWGN); non deriva quelle espressioni dalla densità. V003c/d (finestra non centrata) restano SYMBOLICALLY VERIFIED.
