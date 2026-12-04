@@ -18,7 +18,7 @@ def job(j):
             w=np.random.default_rng(j['seed']).standard_normal(12000*64); ws=[w]*1
         else:
             x=M2.transmit(im,j['target'],5,j.get('mono',False)) if not j.get('deep') else M2.transmit_deep(im)
-            ws=[channels.apply(x,j['snr'],j['seed']*100+k,j.get('kind','awgn'),cfo=j.get('cfo',14.)-1.3*k,ppm=j.get('ppm',20.),impulsive=j.get('imp',0.),lose=j.get('lose',0),drate=j.get('drate',0.)) for k in range(j.get('passes',1))]
+            ws=[channels.apply(x,j['snr'],j['seed']*100+k,j.get('kind','awgn'),cfo=j.get('cfo',14.)-1.3*k,ppm=j.get('ppm',20.),impulsive=j.get('imp',0.),lose=j.get('lose',0),drate=j.get('drate',0.),phn=j.get('phn',0.),qbits=j.get('qbits',0)) for k in range(j.get('passes',1))]
         o,n,al,rx,log,gi=G.receive_auto(ws)
         r.update(bytes=int(n),alive=bool(al),ok=bool(n>0),psnr=None if o is None else _psnr(im,o) if im is not None else None,ssim=None if (o is None or im is None) else ssim(im,o))
     except Exception: r.update(err=traceback.format_exc()[-300:])
