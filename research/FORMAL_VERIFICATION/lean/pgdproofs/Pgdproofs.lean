@@ -10,3 +10,4 @@ import Pgdproofs.SeparateLimit
 import Pgdproofs.AntiConc
 import Pgdproofs.LadderDensity
 import Pgdproofs.PassCap
+import Pgdproofs.BeaconCert

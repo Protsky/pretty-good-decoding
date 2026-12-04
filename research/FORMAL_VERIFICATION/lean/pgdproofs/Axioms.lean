@@ -97,3 +97,7 @@ import Pgdproofs
 #print axioms PGD.separate_req_ge
 #print axioms PGD.gain_ratio
 #print axioms PGD.gain_sqrtK
+#print axioms PGD.lamG_sufficient
+#print axioms PGD.beacon_cert
+#print axioms PGD.cn0_cert
+#print axioms PGD.beacon_bits_marginal

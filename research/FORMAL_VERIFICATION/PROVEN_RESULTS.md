@@ -64,5 +64,9 @@ Una dimostrazione certifica il **modello** (formule), non che il modello descriv
 | V017b | `PGD.separate_req_ge` | Aggancio separato con soglia thr ≥ λ₁ − κ log K ≥ 0 (ipotesi, da V014e/V015e) e S ≥ thr/p: per ogni p ∈ (0,1] e ogni vincolo dei dati, S_req ≥ λ₁ − κ log K | 2026-12-04 |
 | V017c | `PGD.gain_ratio` | S_sep/S*_joint ≥ (λ₁ − κ log K)·K/(a√K + b) | 2026-12-04 |
 | V017d | `PGD.gain_sqrtK` | Nel regime 1 ≤ K ≤ e^{λ₁/(2κ)}: S_sep/S*_joint ≥ (λ₁/2)·√K/(a+b) (il guadagno del congiunto cresce almeno come √K finché la soglia del separato resta positiva) | 2026-12-04 |
+| V018a | `PGD.lamG_sufficient` (`Pgdproofs/BeaconCert.lean`) | Soglia generale λ_G(n,L,c) = (4cL + √(16c²L² + 8nL))/n (radice di nλ² = 8(1+cλ)L): λ ≥ λ_G ⇒ L ≤ nλ²/(8(1+cλ)) | 2026-12-04 |
+| V018b | `PGD.beacon_cert` | **Beacon certificato**: MJ celle di rumore (V011), segnale gaussiano N(1+λ, v) con v ≤ 1+2λ (varianza vera del blocco), n = nb·K blocchi a incognite comuni, 0 < ε ≤ 1: se λ ≥ λ*(n, log(2MJ/ε)) e λ ≥ λ_G(n, log(2/ε), 2) allora P(messaggio sbagliato o mancato) ≤ ε | 2026-12-04 |
+| V018c | `PGD.cn0_cert` | Conversione: λ = (C/N0)·T/nb, quindi basta C/N0 ≥ λ_cert·nb/T | 2026-12-04 |
+| V018d | `PGD.beacon_bits_marginal` | Costo dei bit: λ*(n, L₀ + B log 2) ≤ λ*(n, L₀)·(1 + B log 2/L₀) (ogni bit costa al più 10·log10(1 + log 2/L₀) dB, L₀ = log(2M/ε)) | 2026-12-04 |
 
 Nota V003: Lean verifica gli integrali e l'algebra a partire dalle espressioni dell'informazione di Fisher (modello del tono complesso in AWGN); non deriva quelle espressioni dalla densità. V003c/d (finestra non centrata) restano SYMBOLICALLY VERIFIED.
