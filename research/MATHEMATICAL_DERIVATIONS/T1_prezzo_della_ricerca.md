@@ -130,3 +130,25 @@ avrò le soglie da una fonte.
 - **Formalizzazione**: esistono teoremi di Shannon in Coq e probabilità per comunicazioni in HOL; **nessuna** legge di
   progetto di aggancio/pilota formalizzata in Lean trovata.
 - Da leggere prima di dichiarare novità: tesi di Borio sull'acquisizione GNSS, Won et al. 2012, rapporti TDA 42-103/42-104.
+
+## Conseguenza per le reti di piccole stazioni (H17)
+La stessa dicotomia C1 vale per N stazioni che ascoltano la stessa sonda: con oscillatori e orologi indipendenti
+(incognite private) l'aggancio guadagna ~0,3 dB per raddoppio di N; con un riferimento comune (oscillatori agganciati al
+GPS, tempi noti) ~1,5–2 dB. Modello, N=16: −29,9 dB contro −36,2 dB (6,3 dB). Da verificare in simulazione con oscillatori
+indipendenti.
+
+## Controllo di priorità approfondito (fonti aperte e lette)
+- Borio, tesi PoliTo 2008 (https://www.ucalgary.ca/engo_webdocs/other/DBorio_Torino_Apr08.pdf): perdita d'integrazione
+  non coerente (cap. 5); nessuna ottimizzazione pilota/dati; "channel combining" = dati/pilota, non antenne.
+- Axelrad et al., *Collective detection*, GPS World 2010 (https://gge.ext.unb.ca/Resources/gpsworld.january10.pdf): ricerca
+  congiunta con incognite condivise, solo qualitativa, nessuna legge in K né confronto con "massimo poi somma".
+- Rogstad, TDA 42-107 (https://ntrs.nasa.gov/api/citations/19920005021/downloads/19920005021.pdf) e Mileant & Hinedi,
+  TDA 42-104 (https://ipnpr.jpl.nasa.gov/progress_report/42-104/104K.html): nel DSN la combinazione a portante debole
+  richiede di allineare ritardo e fase prima di sommare; lo schema "ogni antenna aggancia da sola" fallisce sotto soglia.
+  Concetto qualitativo, senza leggi di scala.
+- Hassibi & Hochwald 2003 (https://authors.library.caltech.edu/6794): energia di training ottima rispetto a SNR, coerenza e
+  antenne, non rispetto al numero di osservazioni combinate.
+**Verdetto provvisorio**: C1 PARZIALMENTE NOTO (meccanismo noto e "ovvio a posteriori"; la formulazione quantitativa
+log K contro √K con la regola per le reti non trovata). C2 NON TROVATO nella forma p*(K), idea generale nota; algebra
+elementare. Da controllare ancora: Won et al. TAES 2012, MUSTER / collective detection multi-ricevitore,
+Bradley et al. ION GNSS 2010, letteratura radar sulla "collapsing loss".
