@@ -48,3 +48,21 @@ soglia 50%: guadagno da K=1 a K=64 = 8,1 dB (Mp=2), 4,5 dB (Mp=100), 3,1 dB (Mp=
 la parte comune costa una volta sola (log Mc) e non limita la crescita. Generalizza C1 (A: tutto privato; B: tutto comune).
 Regola di progetto: per sfruttare più passaggi o stazioni bisogna rendere comune (o nota) l'incertezza che varia fra le
 registrazioni, non ridurre quella comune. Da fare: forma chiusa del guadagno in funzione di log Mp, Lean, controllo di priorità.
+
+## CORREZIONE a C1/C1g (4/12 sera): il regime "log K" è transitorio, non asintotico
+Obiezione dell'agente di controllo (analogia con la *small-signal suppression* / *collapsing loss* radar), verificata con un
+calcolo semi-analitico (`014_search_price/asintoto.py`: momenti per registrazione da 2·10⁵ campioni, somma normale, J=18):
+pendenza della soglia per raddoppio di K del ricevitore separato:
+| Mp | K ≤ 4096 | K = 4^8 (65 536) |
+|---|---|---|
+| 1 | 1,5 dB (√K) | — |
+| 10 | 1,0 → 1,5 dB | ~2 (instabile) |
+| 10³ | ~0,5 dB | ~1,6 |
+| 10⁶ | ~0,33 dB | ~1,0 |
+(l'ultimo punto, K=4^10, è numericamente instabile e non va letto). **Enunciato corretto**: per K ≪ K_c(Mp) il separato
+guadagna ~logaritmicamente; oltre K_c torna √K con una perdita costante che cresce con Mp. Per i valori del progetto
+(Mp ~ 10⁴–10⁶, K ≤ migliaia) il regime logaritmico copre tutto l'intervallo pratico. Il limite inferiore Lean V014/V020b
+(−log K) resta vero ma non è stretto asintoticamente. Prossimo: stimare K_c(Mp) in forma chiusa.
+**Controllo di priorità C1g**: PARZIALMENTE NOTO (ricerche semi-coerenti a parametri comuni, Prix & Shaltev
+arXiv:1201.4321; SUM-CUSUM contro GLR congiunto, arXiv:1410.3815; collapsing loss radar). Nuova la regola unificata
+comune/privato con le cifre.

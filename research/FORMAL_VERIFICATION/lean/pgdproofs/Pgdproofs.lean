@@ -11,3 +11,5 @@ import Pgdproofs.AntiConc
 import Pgdproofs.LadderDensity
 import Pgdproofs.PassCap
 import Pgdproofs.BeaconCert
+import Pgdproofs.BreakEven
+import Pgdproofs.PrivateCommon
