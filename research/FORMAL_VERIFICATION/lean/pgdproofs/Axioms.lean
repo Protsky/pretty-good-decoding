@@ -70,3 +70,10 @@ import Pgdproofs
 #print axioms PGD.num_lin_form
 #print axioms PGD.known_timing_gain
 #print axioms PGD.log_shrink
+#print axioms PGD.max_le_add_excess
+#print axioms PGD.sum_max_le
+#print axioms PGD.pos_le_exp
+#print axioms PGD.excess_pointwise
+#print axioms PGD.excess_expect_le
+#print axioms PGD.excess_gauss
+#print axioms PGD.separate_threshold_logK

@@ -46,5 +46,10 @@ Una dimostrazione certifica il **modello** (formule), non che il modello descriv
 | V013b | `PGD.lamStar_strictMono`, `PGD.uncertainty_monotone` | λ* cresce strettamente con L, quindi con il numero di celle M (per 2M₁J/ε ≥ 1) | 2026-12-04 |
 | V013c | `PGD.known_timing_gain`, `PGD.num_sqrt_form`, `PGD.num_lin_form` | Valore della conoscenza: per 0 < L' < L, L'/L ≤ λ*(L')/λ*(L) ≤ √(L'/L) < 1. Ridurre l'incertezza fa guadagnare fra 5·log10(L/L') dB (minimo garantito) e 10·log10(L/L') dB | 2026-12-04 |
 | V013d | `PGD.log_shrink` | Passare da Md a md celle di ritardo (tempi noti): log(2(M·md/Md)J/ε) = log(2MJ/ε) − log(Md/md) | 2026-12-04 |
+| V014a | `PGD.max_le_add_excess`, `PGD.sum_max_le` (`Pgdproofs/SeparateLimit.lean`) | Ricevitore separato, deterministico: max(S,N) ≤ N + (S−N)⁺; Σ_k max(S_k,N_k) ≤ Σ_k N_k + Σ_k (S_k−N_k)⁺ (il vantaggio del profilo giusto è al più la somma degli eccessi del segnale sopra il massimo del rumore della singola registrazione) | 2026-12-04 |
+| V014b | `PGD.pos_le_exp`, `PGD.excess_pointwise` | x⁺ ≤ e^{θx}/(e·θ) (θ > 0); per N ≥ 0, t ≥ 0: (S−N)⁺ ≤ e^{θ(S−t)}/(e·θ) + t·1{N<t} | 2026-12-04 |
+| V014c | `PGD.excess_expect_le` | E[(S−N)⁺] ≤ e^{−θt}·E[e^{θS}]/(e·θ) + t·η se P(N < t) ≤ η, N ≥ 0 misurabile, e^{θS} integrabile (t = soglia dei valori estremi del rumore) | 2026-12-04 |
+| V014d | `PGD.excess_gauss` | Con il segnale gaussiano di V012 (n blocchi N(1+λ, v) indipendenti): E[(S−N)⁺] ≤ e^{nvθ²/2}/(e·θ)·e^{−θ(t − n(1+λ))} + t·η | 2026-12-04 |
+| V014e | `PGD.separate_threshold_logK` | Catena verso C1 (ipotesi dichiarate: Δ ≤ t·η + C·e^{−θ(t−n(1+λ))}, necessità Δ ≥ c/√K, t·η ≤ c/(2√K)): λ ≥ (t−n)/n + log(c/(2C))/(θn) − log K/(2θn). La soglia del separato scende solo linearmente in log K (contro 1/√K del congiunto, V008d) | 2026-12-04 |
 
 Nota V003: Lean verifica gli integrali e l'algebra a partire dalle espressioni dell'informazione di Fisher (modello del tono complesso in AWGN); non deriva quelle espressioni dalla densità. V003c/d (finestra non centrata) restano SYMBOLICALLY VERIFIED.
