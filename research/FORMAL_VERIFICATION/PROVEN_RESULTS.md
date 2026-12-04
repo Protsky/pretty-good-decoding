@@ -56,5 +56,9 @@ Una dimostrazione certifica il **modello** (formule), non che il modello descriv
 | V015c | `PGD.anticoncentration` | Anti-concentrazione: X misurabile di media 0, E X² = V > 0, E X⁴ ≤ Q, 0 ≤ a ≤ B = V√(V/Q)/2 ⇒ P(X ≥ a) ≥ (B − a)²/V | 2026-12-04 |
 | V015d | `PGD.anticonc_sum` | Somma di K registrazioni (ipotesi dichiarate V = Kσ², Q ≤ C·K²σ⁴): se a ≤ c√K·σ con 0 ≤ c ≤ 1/(2√C) allora P(X ≥ a) ≥ (1/(2√C) − c)² | 2026-12-04 |
 | V015e | `PGD.separate_C1` | **C1 per il ricevitore separato**: D = −KΔ + X (sbagliato meno giusto); se P(D ≥ 0) < (1/(2√C) − c)² allora Δ > cσ/√K. Chiude il criterio Δ ≥ c/√K, ipotesi di V014e. Ipotesi residue: σ² > 0 per registrazione (Rényi: Var max = Σ 1/i², non formalizzata), E X⁴ ≤ C K² σ⁴ (indipendenza, non formalizzata), segnale gaussiano (V012) | 2026-12-04 |
+| V016a | `PGD.ladder_integral`, `PGD.ladder_eff` (`Pgdproofs/LadderDensity.lean`) | T3, scala di profili: ∫₀ᴰ e^{−βu}du = (1−e^{−βD})/β; efficienza media η(D) = (1−e^{−βD})/(βD) (byte ∝ e^{βt}, perdita u uniforme in [0,D)) | 2026-12-04 |
+| V016b | `PGD.exp_neg_le_quad`, `PGD.exp_neg_ge_cubic`, `PGD.eff_bounds` | 1 − x + x²/2 − x³/6 ≤ e^{−x} ≤ 1 − x + x²/2 (x ≥ 0); con x = βD > 0: 1 − x/2 ≤ η ≤ 1 − x/2 + x²/6 | 2026-12-04 |
+| V016c | `PGD.eff_antitone`, `PGD.halving_bounds` | η decresce col passo; con ℓ = 1 − η e 0 < x ≤ 3: (1 − x/6)·ℓ(x)/2 ≤ ℓ(x/2) e ℓ(x/2)·(1 − x/3) ≤ ℓ(x)/2 (dimezzare il passo dimezza la perdita a meno di fattori espliciti) | 2026-12-04 |
+| V016d | `PGD.ladder_opt` | Perdita totale L(D) = A·D + c·log(R/D) (A, c, R > 0): minimo globale su D > 0 in D* = c/A (da log y ≤ y − 1, senza derivate). Il termine c·log J vale solo nel regime limitato dall'aggancio (profili profondi) | 2026-12-04 |
 
 Nota V003: Lean verifica gli integrali e l'algebra a partire dalle espressioni dell'informazione di Fisher (modello del tono complesso in AWGN); non deriva quelle espressioni dalla densità. V003c/d (finestra non centrata) restano SYMBOLICALLY VERIFIED.

@@ -84,3 +84,11 @@ import Pgdproofs
 #print axioms PGD.anticoncentration
 #print axioms PGD.anticonc_sum
 #print axioms PGD.separate_C1
+#print axioms PGD.ladder_integral
+#print axioms PGD.ladder_eff
+#print axioms PGD.exp_neg_le_quad
+#print axioms PGD.exp_neg_ge_cubic
+#print axioms PGD.eff_bounds
+#print axioms PGD.eff_antitone
+#print axioms PGD.halving_bounds
+#print axioms PGD.ladder_opt
