@@ -1,0 +1,5 @@
+c0 = 0.2500  (perdita al confine: 1.000 dB)
+sigma_y massima per la comunanza con perdita <= 1 dB: 2.992e-12  (deriva massima 25.13 mHz)
+sigma_y=1e-12: deriva f_c*sigma_y = 0.0084 Hz, f_c*sigma_y*T_b = 0.0836 -> comune, perdita 0.101 dB
+sigma_y=1e-10: deriva f_c*sigma_y = 0.84 Hz, f_c*sigma_y*T_b = 8.36 -> privata: Mp >= 17 celle per passaggio
+sigma_y=1e-08: deriva f_c*sigma_y = 84 Hz, f_c*sigma_y*T_b = 836 -> privata: Mp >= 1672 celle per passaggio

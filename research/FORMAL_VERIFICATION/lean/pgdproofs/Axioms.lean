@@ -139,3 +139,8 @@ import Pgdproofs
 #print axioms PGD.tail_sum_le
 #print axioms PGD.max_lt_measure
 #print axioms PGD.max_lt_real_pow
+#print axioms PGD.oscillator_common
+#print axioms PGD.common_loss_le
+#print axioms PGD.cover_cells_needed
+#print axioms PGD.oscillator_cells
+#print axioms PGD.oscillator_private
