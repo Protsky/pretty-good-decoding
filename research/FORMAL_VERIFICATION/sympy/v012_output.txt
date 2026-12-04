@@ -1,0 +1,37 @@
+n= 6 MJ=1e+02 lam=0.5  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n= 6 MJ=1e+02 lam=1.0  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n= 6 MJ=1e+02 lam=2.0  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n= 6 MJ=1e+02 lam=4.0  errore(blocco vero) 6.98e-02  errore(modello gauss.) 8.31e-02  limite 7.12e-01
+n= 6 MJ=1e+04 lam=0.5  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n= 6 MJ=1e+04 lam=1.0  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n= 6 MJ=1e+04 lam=2.0  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n= 6 MJ=1e+04 lam=4.0  errore(blocco vero) 9.98e-01  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n= 6 MJ=1e+08 lam=0.5  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n= 6 MJ=1e+08 lam=1.0  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n= 6 MJ=1e+08 lam=2.0  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n= 6 MJ=1e+08 lam=4.0  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n=20 MJ=1e+02 lam=0.5  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n=20 MJ=1e+02 lam=1.0  errore(blocco vero) 9.80e-01  errore(modello gauss.) 9.89e-01  limite 9.99e+00
+n=20 MJ=1e+02 lam=2.0  errore(blocco vero) 3.25e-02  errore(modello gauss.) 4.02e-02  limite 3.51e-01
+n=20 MJ=1e+02 lam=4.0  errore(blocco vero) 4.20e-04  errore(modello gauss.) 1.43e-03  limite 1.17e-02
+n=20 MJ=1e+04 lam=0.5  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n=20 MJ=1e+04 lam=1.0  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n=20 MJ=1e+04 lam=2.0  errore(blocco vero) 8.43e-01  errore(modello gauss.) 8.51e-01  limite 9.99e+00
+n=20 MJ=1e+04 lam=4.0  errore(blocco vero) 3.46e-04  errore(modello gauss.) 1.44e-03  limite 1.19e-02
+n=20 MJ=1e+08 lam=0.5  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n=20 MJ=1e+08 lam=1.0  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n=20 MJ=1e+08 lam=2.0  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n=20 MJ=1e+08 lam=4.0  errore(blocco vero) 6.19e-02  errore(modello gauss.) 6.30e-02  limite 1.49e+00
+n=60 MJ=1e+02 lam=0.5  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n=60 MJ=1e+02 lam=1.0  errore(blocco vero) 4.01e-02  errore(modello gauss.) 4.47e-02  limite 4.26e-01
+n=60 MJ=1e+02 lam=2.0  errore(blocco vero) 8.01e-05  errore(modello gauss.) 2.66e-04  limite 2.48e-03
+n=60 MJ=1e+02 lam=4.0  errore(blocco vero) 0.00e+00  errore(modello gauss.) 1.21e-07  limite 1.62e-06
+n=60 MJ=1e+04 lam=0.5  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n=60 MJ=1e+04 lam=1.0  errore(blocco vero) 9.70e-01  errore(modello gauss.) 9.74e-01  limite 9.99e+00
+n=60 MJ=1e+04 lam=2.0  errore(blocco vero) 5.50e-05  errore(modello gauss.) 2.71e-04  limite 2.58e-03
+n=60 MJ=1e+04 lam=4.0  errore(blocco vero) 0.00e+00  errore(modello gauss.) 1.21e-07  limite 1.62e-06
+n=60 MJ=1e+08 lam=0.5  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n=60 MJ=1e+08 lam=1.0  errore(blocco vero) 1.00e+00  errore(modello gauss.) 1.00e+00  limite 9.99e+00
+n=60 MJ=1e+08 lam=2.0  errore(blocco vero) 4.92e-02  errore(modello gauss.) 4.93e-02  limite 1.01e+00
+n=60 MJ=1e+08 lam=4.0  errore(blocco vero) 0.00e+00  errore(modello gauss.) 1.21e-07  limite 1.62e-06
+violazioni (limite < 1): blocco vero 0 | modello gaussiano 0 su 36

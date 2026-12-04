@@ -56,3 +56,8 @@ import Pgdproofs
 #print axioms PGD.integrable_exp_expMeasure_one
 #print axioms PGD.mgf_sum_exp
 #print axioms PGD.tail_sum_exp
+#print axioms PGD.signal_lower_tail
+#print axioms PGD.acquisition_error_le
+#print axioms PGD.acquisition_error_le_eps
+#print axioms PGD.exp_le_of_log_le
+#print axioms PGD.acquisition_sufficient
