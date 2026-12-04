@@ -46,3 +46,18 @@ quantità operative (numero di passaggi, stabilità dell'oscillatore, densità d
   comune/privata per più passaggi o stazioni di sonde, il crollo del guadagno da √K al regime logaritmico, il requisito
   d'oscillatore in funzione di K con il confronto USO/OCXO/TCXO. Avvertenza: con frequenza correlata fra passaggi
   (inseguimento tipo HMM) esiste una via di mezzo fra comune e privato, da modellare.
+
+## S1 — Ago in K pagliai: il massimo è subottimo di un fattore ~M (candidato matematico principale, 4/12 notte)
+**Problema.** K registrazioni indipendenti; in ciascuna una sola di M celle private contiene il segnale (posizione
+uniforme, indipendente fra registrazioni). Statistica di oggi: massimo per registrazione, poi somma. Statistica ottima
+(Neyman–Pearson): log-rapporto di verosimiglianza mediato sulle celle, log((1/M)Σ_c f1(X_c)/f0(X_c)) ("massimo morbido").
+**Enunciato (modello gaussiano).** E₀[L_K²] = (1 + (e^{μ²}−1)/M)^K ⇒ confine di rivelazione μ² ≈ log(1 + M/K):
+log(M/K) per K ≪ M, M/K per K ≫ M. Il test del massimo richiede invece μ² ≳ M²/(K log M) per K grande: perde un fattore
+≈ M/log M in potenza e cambia regime a K ≈ M² invece di K ≈ M.
+**Evidenze (modello Gamma del ricevitore, `014_search_price/s1_lr.py`)**: Mp=100: guadagno della verosimiglianza sul
+massimo 0,19 dB (K=1), 0,41 (K=64), 0,53 (K=256), 2,8–3,5 dB (K ≥ 1024: cambio di regime vicino a K ≈ M, come previsto).
+**Impatto se regge**: per i casi con incognite private (CubeSat con TCXO, stazioni indipendenti) un ricevitore a
+"massimo morbido" recupera parte del guadagno che oggi si perde; e un teorema di confine di rivelazione con la
+quantificazione della perdita del massimo.
+**Da fare**: Lean V024 (secondo momento esatto, impossibilità, confine, perdita del massimo), controllo di letteratura
+mirato (Ingster, Donoho–Jin, Addario-Berry–Broutin–Devroye–Lugosi 2010 sui test combinatori), ricevitore reale.
