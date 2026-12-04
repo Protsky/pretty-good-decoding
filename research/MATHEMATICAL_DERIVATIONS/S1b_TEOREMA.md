@@ -89,3 +89,17 @@ massimi è il prezzo di lavorare nella fase congelata del REM invece che alla te
 dimensione finita sono dello stesso ordine dei gap: i numeri di §7 non bastano a verificare questi esponenti.)
 Da fare: (i) ramo intermedio 1/√2 < c < 1 (fluttuazioni dominate dagli estremi); (ii) rigore; (iii) priorità del collegamento
 REM ↔ frontiere di test.
+
+## 8. Ridimensionamento (4/12 sera tardi): S1b è con buona probabilità un corollario dei test a soglia fissa
+Test di superamento a soglia τ·√(2 ln M) sulle KM celle: conteggio del rumore ~ M^{1+α−τ²} (fluttuazione M^{(1+α−τ²)/2}),
+conteggio del segnale ~ M^{α−(τ−√ρ)²}. Rivelazione se α − (τ−√ρ)² ≥ (1+α−τ²)/2, cioè
+  **√ρ ≥ f(τ) := τ − √((α − 1 + τ²)/2)**   (valida per τ² ≤ 1+α).
+- τ = 1 (livello del massimo di blocco): f(1) = 1 − √(α/2) ⇒ **ρ_SM esattamente**: la somma dei massimi di blocco si comporta
+  come un test a soglia fissa al livello del massimo di blocco.
+- min su τ: τ* = √(2(1−α)) = 2√ρ_opt (il livello 2μ) e ρ = (1−α)/2; valido se τ* ≤ √(1+α) ⇔ α ≥ 1/3 (confine fra i regimi).
+- Gap e tangenza: f(1)² − f(τ*)² = (√α − 1/√2)², nullo dove τ* = 1 ⇔ α = 1/2.
+**Lettura**: è il meccanismo classico di Donoho–Jin (un test a soglia fissa è ottimo solo dove la soglia ottima coincide con
+la sua; da qui la Higher Criticism, che adatta la soglia). S1b ne è con buona probabilità un corollario, una volta
+identificato "massimo per blocco ≈ soglia al livello √(2 ln M)" (in unità di Donoho–Jin s = 1/(1+α), che varia con α).
+Nuovo resta solo: forma esplicita per il modello a blocchi, identità del gap, lettura come ricevitore. **Novità matematica
+debole**; non va presentato come scoperta. Il collegamento con il REM (S1c) è in controllo di priorità.
