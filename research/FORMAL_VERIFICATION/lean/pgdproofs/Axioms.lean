@@ -61,3 +61,12 @@ import Pgdproofs
 #print axioms PGD.acquisition_error_le_eps
 #print axioms PGD.exp_le_of_log_le
 #print axioms PGD.acquisition_sufficient
+#print axioms PGD.lamStar_nonneg
+#print axioms PGD.lamStar_root
+#print axioms PGD.lamStar_sufficient
+#print axioms PGD.lamStar_strictMono
+#print axioms PGD.uncertainty_monotone
+#print axioms PGD.num_sqrt_form
+#print axioms PGD.num_lin_form
+#print axioms PGD.known_timing_gain
+#print axioms PGD.log_shrink

@@ -1,0 +1,8 @@
+radice verificata (n*ls^2 - 8(1+ls/2)L == 0): True
+ritardi 20000->200  K= 1 n=  6  L=25.79->21.18  lam* 19.002->15.899  guadagno 0.77 dB  (limiti Lean: 0.43 .. 0.85 dB)
+ritardi 20000->200  K= 8 n= 48  L=25.79->21.18  lam* 3.410->2.959  guadagno 0.62 dB  (limiti Lean: 0.43 .. 0.85 dB)
+ritardi 20000->200  K=64 n=384  L=25.79->21.18  lam* 0.880->0.784  guadagno 0.50 dB  (limiti Lean: 0.43 .. 0.85 dB)
+ritardi 20000->20  K= 1 n=  6  L=25.79->18.88  lam* 19.002->14.343  guadagno 1.22 dB  (limiti Lean: 0.68 .. 1.35 dB)
+ritardi 20000->20  K= 8 n= 48  L=25.79->18.88  lam* 3.410->2.727  guadagno 0.97 dB  (limiti Lean: 0.68 .. 1.35 dB)
+ritardi 20000->20  K=64 n=384  L=25.79->18.88  lam* 0.880->0.733  guadagno 0.79 dB  (limiti Lean: 0.68 .. 1.35 dB)
+violazioni della forchetta L'/L <= rapporto <= sqrt(L'/L) su 100000 casi casuali: 0

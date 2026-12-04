@@ -42,5 +42,9 @@ Una dimostrazione certifica il **modello** (formule), non che il modello descriv
 | V012b | `PGD.acquisition_error_le` | **T1, raggiungibilità**: MJ celle di rumore (somme di n esponenziali di media 1, V011) e una cella del segnale (n blocchi N(1+λ, v)), soglia τ = n(1+δ) con 1+δ = 1+λ−s: P(qualche rumore ≥ τ oppure segnale ≤ τ) ≤ MJ·exp(−n(δ − log(1+δ))) + exp(−n s²/(2v)). Nessuna indipendenza fra celle richiesta (limite d'unione) | 2026-12-04 |
 | V012c | `PGD.acquisition_error_le_eps` | Se i due termini sono ≤ ε/2, l'errore d'aggancio è ≤ ε | 2026-12-04 |
 | V012d | `PGD.acquisition_sufficient`, `PGD.exp_le_of_log_le` | Condizione sufficiente esplicita (δ = s = λ/2): n λ²/(8(1+λ/2)) ≥ log(2MJ/ε) e n λ²/(8v) ≥ log(2/ε) ⇒ errore ≤ ε. Il prezzo della ricerca entra solo come log(MJ) | 2026-12-04 |
+| V013a | `PGD.lamStar_root`, `PGD.lamStar_sufficient`, `PGD.lamStar_nonneg` (`Pgdproofs/UncertaintyValue.lean`) | λ*(n,L) = (2L + √(4L² + 8nL))/n risolve n λ² = 8(1+λ/2)L (condizione di V012d, L = log(2MJ/ε)); ogni λ ≥ λ* la soddisfa | 2026-12-04 |
+| V013b | `PGD.lamStar_strictMono`, `PGD.uncertainty_monotone` | λ* cresce strettamente con L, quindi con il numero di celle M (per 2M₁J/ε ≥ 1) | 2026-12-04 |
+| V013c | `PGD.known_timing_gain`, `PGD.num_sqrt_form`, `PGD.num_lin_form` | Valore della conoscenza: per 0 < L' < L, L'/L ≤ λ*(L')/λ*(L) ≤ √(L'/L) < 1. Ridurre l'incertezza fa guadagnare fra 5·log10(L/L') dB (minimo garantito) e 10·log10(L/L') dB | 2026-12-04 |
+| V013d | `PGD.log_shrink` | Passare da Md a md celle di ritardo (tempi noti): log(2(M·md/Md)J/ε) = log(2MJ/ε) − log(Md/md) | 2026-12-04 |
 
 Nota V003: Lean verifica gli integrali e l'algebra a partire dalle espressioni dell'informazione di Fisher (modello del tono complesso in AWGN); non deriva quelle espressioni dalla densità. V003c/d (finestra non centrata) restano SYMBOLICALLY VERIFIED.
