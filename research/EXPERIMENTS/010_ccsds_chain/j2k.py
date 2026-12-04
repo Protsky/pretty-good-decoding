@@ -4,12 +4,12 @@ cosi' che un prefisso del flusso dia un'immagine piu' grezza."""
 import io, numpy as np
 from PIL import Image, ImageFile
 ImageFile.LOAD_TRUNCATED_IMAGES=True
-def encode(im, nbytes, layers=8):
+def encode(im, nbytes, layers=1):
     """im: uint8 HxWx3. Ritorna bytes <= nbytes (strati con rapporti geometrici fino al budget)."""
     raw=im.size; lo,hi=1.,1e6; best=None
     for _ in range(30):
         r=(lo*hi)**.5; rates=[r*2**(layers-1-i) for i in range(layers)]   # dal piu' compresso al meno compresso
-        b=io.BytesIO(); Image.fromarray(im).save(b,'JPEG2000',quality_mode='rates',quality_layers=rates,irreversible=True,num_resolutions=6,progression='LRCP',no_jp2=True)   # flusso J2K nudo: niente contenitore JP2
+        b=io.BytesIO(); Image.fromarray(im).save(b,'JPEG2000',quality_mode='rates',quality_layers=rates,irreversible=True,num_resolutions=6,progression='LRCP',no_jp2=True,mct=1)   # mct=1: trasformazione di colore (Pillow la spegne di default)   # flusso J2K nudo: niente contenitore JP2
         d=b.getvalue()
         if len(d)<=nbytes: best=d; hi=r
         else: lo=r
