@@ -32,3 +32,14 @@ Classe di novità: A tecnica nota · B combinazione/implementazione nuova · C p
 4. ~~Iter. 5 — Bilancio spazio profondo~~ fatto.
 7. **Iter. 7 — H7: pilota al 15% nel profilo profondo** (126 B invece di 103 B, +22%). Falsificazione: meno successi appaiati a −26/−27/−28 dB × 8 registrazioni, o falsi positivi sul rumore. `EXPERIMENTS/007_deep_pilot15/`
 8. Iter. 8 — H6: scala di profili fitta / tasso adattivo (perdita da granularità fino a ~5 dB).
+
+## Nuove ipotesi (4 dicembre 2026, dopo le iterazioni 1–8), ordinate per potenziale × fattibilità
+| ID | Ipotesi | Guadagno atteso | Costo | Note |
+|---|---|---|---|---|
+| H9 | CP scelto dal profilo: corto (8) nei profili profondi/AWGN, lungo (24) negli altri; segnalato dalla firma | +5,7% energia (0,25 dB) dove non c'è eco | basso | segue dall'iter. 2 |
+| H10 | Frazione ottima del pilota in funzione di SNR e numero di registrazioni (formula: probabilità di aggancio × byte) | generalizza l'iter. 7 | medio | ottimizzazione formalizzabile in Lean |
+| H11 | Codice a basso tasso nativo invece della ripetizione ciclica del turbo 1/6 (che non scende sotto −1,08 dB) | 0,3–0,5 dB nei profili ≤ −10 | medio-alto | carte EXIT; vedi audit v4 §codice |
+| H12 | Costellazione non binaria (4-PAM / shaping) nei profili ad alto SNR | ~+20% byte a +5 dB (0,94 dB di divario binario) | medio | solo profili ≥ 0 dB |
+| H13 | U5 rivisto: stima MMSE dei coefficienti degli strati falliti dalle LLR; per costruzione non peggiora l'MSE atteso rispetto a non usarli | qualità sotto soglia, senza inventare dettagli | alto | classe C; teorema MMSE dimostrabile in Lean |
+| H14 | Trasmissione senza tasso fisso (incrementale nel tempo): il ricevitore si ferma appena il CRC passa | risolve la granularità senza conoscere l'SNR | alto | alternativa a H6 per collegamenti senza bilancio noto |
+| H15 | Equalizzatore migliore per eco lungo, per rendere CP 8 valido anche nel fading md | +5,7% energia anche su HF | medio | segue dall'iter. 2 |
