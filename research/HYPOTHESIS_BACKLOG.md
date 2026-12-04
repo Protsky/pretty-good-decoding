@@ -63,3 +63,17 @@ di sapere quale hardware è disponibile; trasmissione via etere solo con licenza
 - **H20 bloccata (4/12/2026):** l'utente non ha hardware SDR per ora. Microfono/altoparlante esclusi dalle regole senza richiesta esplicita.
 - **H20b (solo software):** difetti di una catena radio reale nel banco — rumore di fase dell'oscillatore (profilo tipo TCXO/OCXO),
   squilibrio I/Q, quantizzazione a 8 bit (come RTL-SDR), controllo automatico del guadagno — per misurare la robustezza prima della prova RF.
+
+## Velocità del ciclo di prova (4 dicembre 2026, su richiesta dell'utente: iterare più in fretta)
+
+| ID | Idea | Guadagno atteso | Note |
+|---|---|---|---|
+| H21 | **Ricerca della velocità del Doppler separabile**: per V007c il residuo quadratico dentro un blocco da 3 s è trascurabile (Var 1,1e-4 rad²), quindi un dechirp di velocità `a` equivale a spostare la frequenza del blocco k di `a·(t_k − t_c)`. La ricerca su `a` diventa una somma spostata di tabelle calcolate una volta sola (come la deriva di clock già fa sui ritardi): da 21 agganci completi a ~1 | ~10–20× sulla ricerca | memoria: tabella (bin × blocchi × profili × ritardi) troppo grande intera; servono finestra di frequenza o pochi profili. Il teorema che serve (blocco ≈ spostamento di frequenza, perdita ≤ V007c) è già in Lean |
+| H22 | **Prove surrogate**: per le domande sull'aggancio (H10, H16, H19) misurare solo la metrica di aggancio (secondi) invece della decodifica completa (minuti), e confermare con decodifiche complete solo i punti decisivi | ~10× sul numero di punti esplorabili | il criterio va validato: aggancio riuscito ⇒ decodifica riuscita, su un campione |
+
+## Traccia matematica guidata dai bisogni delle agenzie (4 dicembre 2026, richiesta dell'utente: trovare teoremi nuovi utili)
+| ID | Problema | Perché conta | Primo passo |
+|---|---|---|---|
+| H23 | **Prezzo della ricerca** (T1): energia minima d'aggancio in funzione del volume d'incertezza (frequenza, velocità del Doppler, ritardo, profilo) e del numero di registrazioni | il modello prevede ~4,75 dB a K = 8 fra l'aggancio di oggi e uno congiunto con tempi noti | `MATHEMATICAL_DERIVATIONS/T1_prezzo_della_ricerca.md`; confronto con 013; aggancio congiunto con ritardo noto |
+| H24 | **Pilota ottimo** p*(S, K, M) combinando T1 con la soglia di decodifica dei dati | rende H10 una formula dimostrata | dopo 013 |
+| H25 | **Segno di vita certificato**: la firma del profilo come beacon con identificativo; soglia minima dimostrata contro i toni DS1 | modalità sicura delle sonde | H19 + T1 con J = numero di messaggi |

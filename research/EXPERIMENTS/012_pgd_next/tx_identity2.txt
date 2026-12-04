@@ -1,0 +1,7 @@
+deep15 6ddce061a704756f	deep15 745b14d953c703ac
+mid:-17.5 aae7ed301dbbbe00	mid:-17.5 3ab2ee0d78ceca90
+mid:-12.5 4e46821153eecf52	mid:-12.5 aa3bf91659fcae5c
+mid:-7.5 9449943857df3695	mid:-7.5 ff0d7ef068c6c90e
+mid:-2.5 d41d3fe3a41e73b1	mid:-2.5 881be33a5a56a9ce
+mono:-20 c0f4b0a83c9c2d7d	mono:-20 c0f4b0a83c9c2d7d
+mono:0 418851b57e7d0f65	mono:0 418851b57e7d0f65

@@ -38,12 +38,12 @@ def _scores(cp, S, ii, nb):
 
 def T_J(Tp): return Tp.shape[2]
 
-def gacq_fast(w, profs=None, fmax=60., nb=6, threads=1, fc=0.):
+def gacq_fast(w, profs=None, fmax=60., nb=6, threads=1, fc=0., fstep=.06):
     import modem2 as M2
     profs = tuple(M2.PROFS) if profs is None else profs
     cp, S = _setup(w, profs, fmax, None, fc, False); df = S['df']
     S['Yg'] = cp.asarray(S['Y']); S['Rg'] = cp.asarray(S['R'])
-    step = max(1, int(round(.06/df))); ks = np.arange(int((fc-fmax)/df), int((fc+fmax)/df)+1, step)
+    step = max(1, int(round(fstep/df))); ks = np.arange(int((fc-fmax)/df), int((fc+fmax)/df)+1, step)
     best = {j: (-1.,) for j in profs}; nd = S['nd']; pps = S['pps']; B = _batch(S, len(profs))
     for a in range(0, len(ks), B):
         ii = ks[a:a+B]; s, m = _scores(cp, S, ii, nb)
@@ -92,6 +92,9 @@ def _safe(gpu_fn, cpu_fn):
     Se la GPU esaurisce la memoria si ripiega sulla CPU."""
     def f(*a, **k):
         fh = _slot()
+        if fh is None and os.environ.get('PGD_GPU_WAIT') == '1':   # coda: aspetta un posto invece di ripiegare sulla CPU
+            import time                                          # (4/12/2026: il ripiego costava ~10x, prove da 1-2 ore)
+            while fh is None: time.sleep(.2); fh = _slot()
         if fh is None: return cpu_fn(*a, **k)
         import cupy as cp
         try: return gpu_fn(*a, **k)

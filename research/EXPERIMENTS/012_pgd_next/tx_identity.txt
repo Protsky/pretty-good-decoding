@@ -1,0 +1,13 @@
+strati -20 44c99b7447d7bf62	strati -20 44c99b7447d7bf62
+strati -15 fd11b8ef69811ddb	strati -15 fd11b8ef69811ddb
+strati -10 88935bcd05310e52	strati -10 88935bcd05310e52
+strati -5 0f92786c181a0f68	strati -5 0f92786c181a0f68
+strati 0 426f5383960ef70b	strati 0 426f5383960ef70b
+strati 5 5dc1f9bdc67bc8c1	strati 5 5dc1f9bdc67bc8c1
+mono -20 7e74c3c4e276980a	mono -20 7e74c3c4e276980a
+mono -15 ca1a10bd9f192e63	mono -15 ca1a10bd9f192e63
+mono -10 db54ea0b98acc5d7	mono -10 db54ea0b98acc5d7
+mono -5 906241b03ccab68e	mono -5 906241b03ccab68e
+mono 0 44e2717255fc82bd	mono 0 44e2717255fc82bd
+mono 5 73efe44585a6e85e	mono 5 73efe44585a6e85e
+deep30 5acce00b49ff4537	deep30 5acce00b49ff4537
