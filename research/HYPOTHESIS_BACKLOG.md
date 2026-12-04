@@ -54,3 +54,9 @@ non coordinate, piccole sonde oltre l'orbita bassa. Non i collegamenti principal
 | H18 | **Confronto equo con lo standard**: stessa energia, banda, durata — CCSDS 122 + turbo CCSDS contro PGD, in bit e in qualità d'immagine | senza questo confronto un'agenzia non legge oltre | alto; CCSDS 122 solo con permesso dell'utente |
 | H19 | **Soglia minima di "segno di vita"**: a quale C/N0 PGD consegna almeno un identificativo/stato verificato (pochi byte con CRC) contro i toni di segnalazione usati nelle modalità sicure | valore diretto in caso di anomalia | basso-medio |
 | H20 | **Prova su catena RF reale** (SDR in trasmissione e ricezione, attenuatori) | passa da simulazione a misura | richiede hardware e permesso |
+
+**Iter. 10 (H18) avviata il 4/12/2026** con permesso dell'utente: specifica CCSDS 122.0-B-2 scaricata in `research/LITERATURE/`.
+Catena standard simulata in `EXPERIMENTS/010_ccsds_chain/` con ipotesi tutte favorevoli allo standard (sincronizzazione perfetta,
+nessun pilota, JPEG 2000 al posto di CCSDS 122, scelta a posteriori di blocchi e lunghezze). Osservazioni iniziali: JPEG 2000 non
+scende sotto ~150 B (intestazione); il blocco turbo CCSDS più corto (1784 bit) non passa a −20 dB in 60 s. H20 (prova RF) in attesa
+di sapere quale hardware è disponibile; trasmissione via etere solo con licenza, altrimenti via cavo con attenuatori.
