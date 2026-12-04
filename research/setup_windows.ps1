@@ -1,6 +1,6 @@
 # Installazione idempotente per Windows: installa solo cio' che manca.
 # Uso (dalla cartella del repository):  powershell -ExecutionPolicy Bypass -File research\setup_windows.ps1
-# Scritto su macOS e NON ancora provato su Windows: se un passo fallisce, correggerlo e annotarlo nel RESEARCH_LOG.
+# Scritto su macOS, provato su Windows 11 il 4/12/2026 (Python 3.12, Ryzen 7 9800X3D): funziona, con la correzione della cache sotto.
 
 $ErrorActionPreference = "Stop"
 $Repo = Split-Path -Parent $PSScriptRoot
@@ -40,7 +40,11 @@ $env:Path = (Join-Path $env:USERPROFILE ".elan\bin") + ";" + $env:Path
 
 Write-Host "== 5/5 Mathlib (cache precompilata, alcuni GB)"
 Push-Location "research\FORMAL_VERIFICATION\lean\pgdproofs"
-lake exe cache get
+# Provato su Windows il 4/12/2026: al primo tentativo clang si e' bloccato compilando lo strumento di cache
+# (codice 3236495362) e `lake build` ha iniziato a compilare tutta Mathlib (ore). Quindi: ripetere e non compilare senza cache.
+$ok = $false
+foreach ($t in 1..3) { lake exe cache get; if ($LASTEXITCODE -eq 0) { $ok = $true; break }; Write-Host "   cache: tentativo $t fallito, riprovo" }
+if (-not $ok) { throw "Cache Mathlib non scaricata: non compilo Mathlib da sorgente. Riprovare 'lake exe cache get'." }
 lake build
 Pop-Location
 
