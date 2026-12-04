@@ -9,3 +9,6 @@ import Pgdproofs
 #print axioms PGD.sigInv_mul_sig
 #print axioms PGD.llr_correlated
 #print axioms PGD.snr_correlated
+#print axioms PGD.fisher_cross_zero
+#print axioms PGD.fisher_ff
+#print axioms PGD.crb_freq

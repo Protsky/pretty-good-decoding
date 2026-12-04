@@ -14,4 +14,6 @@ Una dimostrazione certifica il **modello** (formule), non che il modello descriv
 | V002a | `PGD.sigInv_mul_sig`, `PGD.llr_correlated` | due rami, rumore gaussiano con varianza s² e correlazione ρ (\|ρ\|<1): Σ⁻¹ esplicita e LLR ottima = 2a(y₁+y₂)/(s²(1+ρ)) = 2a·1ᵀΣ⁻¹y | 2026-12-04 |
 | V002b | `PGD.snr_correlated` | SNR combinato a²·1ᵀΣ⁻¹1 = 2a²/(s²(1+ρ)) | 2026-12-04 |
 
-Ancora da formalizzare: V003 (limite di Cramér-Rao della frequenza), oggi SYMBOLICALLY VERIFIED.
+| V003a/b | `PGD.fisher_cross_zero`, `PGD.fisher_ff`, `PGD.crb_freq` | finestra centrata [−T/2, T/2], fase incognita: I_fφ = 0 e CRB(f) = [J⁻¹]₀₀ = 6/((2π)²(E/N0)T²), E = A²T | 2026-12-04 |
+
+Nota V003: Lean verifica gli integrali e l'algebra a partire dalle espressioni dell'informazione di Fisher (modello del tono complesso in AWGN); non deriva quelle espressioni dalla densità. V003c/d (finestra non centrata) restano SYMBOLICALLY VERIFIED.

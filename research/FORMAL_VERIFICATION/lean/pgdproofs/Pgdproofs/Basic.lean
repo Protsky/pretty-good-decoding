@@ -127,4 +127,32 @@ theorem snr_correlated (a s ρ : ℝ) (hs : s ≠ 0) (hρ1 : 1 + ρ ≠ 0) (hρ2
   field_simp
   ring
 
+/-! ### V003 — Cramér-Rao della frequenza di un tono complesso con fase incognita
+Informazione di Fisher (ampiezza `A` nota, AWGN con densità `N0`, finestra centrata `[-T/2, T/2]`):
+`I_ff = (2A²/N0)∫(2πt)²`, `I_fφ = (2A²/N0)∫2πt`, `I_φφ = (2A²/N0)T`; CRB(f) = `[J⁻¹]₀₀ = I_φφ/(I_ff I_φφ − I_fφ²)`. -/
+
+theorem fisher_cross_zero (A T N0 : ℝ) :
+    2 * A ^ 2 / N0 * ∫ t in (-T / 2)..(T / 2), 2 * π * t = 0 := by
+  rw [intervalIntegral.integral_const_mul, integral_id]
+  ring
+
+theorem fisher_ff (A T N0 : ℝ) :
+    2 * A ^ 2 / N0 * ∫ t in (-T / 2)..(T / 2), (2 * π * t) ^ 2
+      = 2 * A ^ 2 / N0 * (4 * π ^ 2 * T ^ 3 / 12) := by
+  have : (fun t : ℝ => (2 * π * t) ^ 2) = fun t => (4 * π ^ 2) * t ^ 2 := by
+    funext t; ring
+  rw [this, intervalIntegral.integral_const_mul, integral_pow]
+  ring
+
+/-- V003b: CRB(f) = 6 / ((2π)² (E/N0) T²) con `E = A² T`. -/
+theorem crb_freq (A T N0 : ℝ) (hA : A ≠ 0) (hT : T ≠ 0) (hN : N0 ≠ 0) :
+    (2 * A ^ 2 / N0 * T) /
+      ((2 * A ^ 2 / N0 * ∫ t in (-T / 2)..(T / 2), (2 * π * t) ^ 2) * (2 * A ^ 2 / N0 * T)
+        - (2 * A ^ 2 / N0 * ∫ t in (-T / 2)..(T / 2), 2 * π * t) ^ 2)
+      = 6 / ((2 * π) ^ 2 * (A ^ 2 * T / N0) * T ^ 2) := by
+  rw [fisher_cross_zero, fisher_ff]
+  have hp : π ≠ 0 := Real.pi_ne_zero
+  field_simp
+  ring
+
 end PGD
