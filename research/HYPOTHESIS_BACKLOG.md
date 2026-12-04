@@ -30,7 +30,7 @@ Classe di novità: A tecnica nota · B combinazione/implementazione nuova · C p
 3. ~~Iter. 4 — Quantificare U2~~ fatto: vedi U2.
 5. ~~Iter. 6 — C003 firma mista~~ RESPINTA (analitica): ≤ +3,6% con registrazioni della stessa trasmissione; dominata dal concorrente "15% di potenza al codice principale" (+21,4%).
 4. ~~Iter. 5 — Bilancio spazio profondo~~ fatto.
-7. **Iter. 7 — H7: pilota al 15% nel profilo profondo** (126 B invece di 103 B, +22%). Falsificazione: meno successi appaiati a −26/−27/−28 dB × 8 registrazioni, o falsi positivi sul rumore. `EXPERIMENTS/007_deep_pilot15/`
+7. ~~Iter. 7 — H7: pilota al 15% nel profilo profondo~~ PARZIALE: +22% fino a −27 dB, perde −28 dB (126 B invece di 103 B, +22%). Falsificazione: meno successi appaiati a −26/−27/−28 dB × 8 registrazioni, o falsi positivi sul rumore. `EXPERIMENTS/007_deep_pilot15/`
 8. Iter. 8 — H6: scala di profili fitta / tasso adattivo (perdita da granularità fino a ~5 dB).
 
 ## Nuove ipotesi (4 dicembre 2026, dopo le iterazioni 1–8), ordinate per potenziale × fattibilità
