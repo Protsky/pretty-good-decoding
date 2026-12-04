@@ -20,3 +20,4 @@ import Pgdproofs.NeedleHaystacks
 import Pgdproofs.MaxSumPhaseAlg
 import Pgdproofs.MaxSumTail
 import Pgdproofs.MaxSumPhaseProb
+import Pgdproofs.TemperatureBranch

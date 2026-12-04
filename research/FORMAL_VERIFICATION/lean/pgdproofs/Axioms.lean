@@ -173,3 +173,11 @@ import Pgdproofs
 #print axioms PGD.p1_gauss
 #print axioms PGD.p1_gauss_clean
 #print axioms PGD.maxsum_threshold_gauss
+#print axioms PGD.branch_from_exponents
+#print axioms PGD.branch_amgm
+#print axioms PGD.branch_min_eq
+#print axioms PGD.branch_min_unique
+#print axioms PGD.branch_opt_eq_mid
+#print axioms PGD.branch_opt_attained
+#print axioms PGD.branch_validity
+#print axioms PGD.frozen_gap

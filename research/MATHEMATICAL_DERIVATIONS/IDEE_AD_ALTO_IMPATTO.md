@@ -88,3 +88,15 @@ in unità di 2 ln M: ρ_opt = (√(1+α) − √α)² per α ≤ 1/3; (1−α)/2
 **Da verificare**: (1) che il confine ottimo del modello a blocchi coincida con quello della sparse mixture (indicazione
 da Castro–Tánczos, arXiv:1702.07899, caso con supporto rinnovato); (2) dimostrazione rigorosa di ρ_SM; (3) letteratura:
 Jin 2004 ("multiple looks"), test del massimo per blocchi.
+
+## S2 — Potenza ottima dei livelli di una scala a degrado graduale con SNR ignoto (candidato, 4/12 notte)
+Regime a basso SNR: un livello con soglia u e quota di potenza ρ(u) rende ~u·ρ(u); il ricevitore con SNR s decodifica i
+livelli con u ≤ s: R(s) = ∫₀ˢ u ρ(u) du; immagine con D = R^{−γ} (γ misurato: ~0,7 a basso tasso, ~1,5 ad alto tasso;
+immagini NASA 0,3–0,5 a basso tasso). Obiettivo: minimizzare E_s[D(R(s))] con ∫ρ = 1.
+**Eulero–Lagrange**: γ f(s) R^{−γ−1} = λ/s² ⇒ R(s) = (γ s² f(s)/λ)^{1/(1+γ)} dove s² f(s) cresce (altrimenti vincolo di
+monotonia attivo). Con SNR log-uniforme (f ∝ 1/s): **R(s) ∝ s^{1/(1+γ)}**, potenza ottima **ρ(u) ∝ u^{1/(1+γ) − 2}**, e
+distorsione attesa con esponente **γ/(1+γ)** (contro γ se l'SNR fosse noto).
+**Verifica numerica** (`017_ladder_power/variazionale.py`, problema convesso, 120 livelli su 3 decadi): pendenza log R/log s
+0,665 / 0,494 / 0,409 contro 0,667 / 0,500 / 0,400 previsti per γ = 0,5 / 1 / 1,5.
+**Da fare**: controllo di priorità (approccio broadcast di Shamai–Steiner, Ng–Gündüz–Goldsmith–Erkip per sorgenti
+gaussiane; qui sorgente a legge di potenza e regime a basso SNR); dimostrazione (Hölder); confronto con la scala di PGD.
