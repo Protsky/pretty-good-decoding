@@ -26,6 +26,6 @@ Classe di novità: A tecnica nota · B combinazione/implementazione nuova · C p
 
 ## Coda delle prossime iterazioni
 1. **Iter. 2 — Prefisso ciclico corto** (direzione 1): ipotesi che CP 8 invece di 24, con lo stesso tempo totale, dia +5–6% di byte utili senza perdite in AWGN e con il fading F.1487 "mp", grazie all'equalizzatore lungo. Falsificazione: perdita di successi in fading o guadagno < 3%.
-2. Iter. 3 — Bit-flip + CRC sui frame falliti (direzione 2).
+2. ~~Iter. 3 — Bit-flip + CRC~~ RESPINTA.
 3. Iter. 4 — Quantificare U2.
 4. Iter. 5 — Bilancio di collegamento per spazio profondo (direzione 7).
