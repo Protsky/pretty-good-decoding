@@ -18,3 +18,5 @@ research/EXPERIMENTS/**/err_*.txt
 research/EXPERIMENTS/**/*_err.txt
 # documenti di terzi scaricati (restano solo in locale)
 research/LITERATURE/*.pdf
+# stazione: dati rigenerabili (WAV della simulazione, immagini ricevute)
+research/PRODUCT/stazione/dati/
