@@ -14,3 +14,4 @@ import Pgdproofs.BeaconCert
 import Pgdproofs.BreakEven
 import Pgdproofs.PrivateCommon
 import Pgdproofs.Crossover
+import Pgdproofs.Independence

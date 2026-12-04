@@ -125,3 +125,17 @@ import Pgdproofs
 #print axioms PGD.crossover_low
 #print axioms PGD.crossover_high
 #print axioms PGD.crossover_window
+#print axioms PGD.int_pow_of_memLp4
+#print axioms PGD.indep_pow_mul
+#print axioms PGD.fourth_moment_step
+#print axioms PGD.second_moment_step
+#print axioms PGD.moments_sum
+#print axioms PGD.fourth_moment_sum
+#print axioms PGD.second_moment_sum
+#print axioms PGD.variance_sum_iid
+#print axioms PGD.fourth_le_CK2
+#print axioms PGD.separate_C1_iid
+#print axioms PGD.mgf_sum_le_pow
+#print axioms PGD.tail_sum_le
+#print axioms PGD.max_lt_measure
+#print axioms PGD.max_lt_real_pow
