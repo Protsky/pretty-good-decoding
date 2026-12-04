@@ -61,3 +61,12 @@ massimo 0,19 dB (K=1), 0,41 (K=64), 0,53 (K=256), 2,8–3,5 dB (K ≥ 1024: camb
 quantificazione della perdita del massimo.
 **Da fare**: Lean V024 (secondo momento esatto, impossibilità, confine, perdita del massimo), controllo di letteratura
 mirato (Ingster, Donoho–Jin, Addario-Berry–Broutin–Devroye–Lugosi 2010 sui test combinatori), ricevitore reale.
+**Controllo di priorità S1 (4/12 notte)**: (a) NOTO — corollario di Addario-Berry, Broutin, Devroye, Lugosi, *On combinatorial
+testing problems*, Ann. Statist. 2010 (https://arxiv.org/pdf/0908.3437), Prop. 3.2/3.4 con la classe dei "trasversali";
+probabilmente anche Jin 2004 ("Detecting a target in very noisy data from multiple looks", non letto). (b) PARZIALMENTE
+NOTO: il test "massimo poi somma" è il loro *maximum test*, analizzato solo grossolanamente (μ ≳ √(2 log M)); la legge
+locale μ² ≳ M²/(K log M), la perdita ≈ M/log M e il cambio di regime a K ≈ M² non trovati. Ridimensionamento: il semplice
+test di somma globale (Prop. 2.1) raggiunge già l'ordine ottimo μ² ≍ M/K. Per le comunicazioni restano da leggere
+Beaulieu–Hopkins–McLane (JSAC 1990, intercettazione di salti di frequenza, ricevitore "average likelihood") e Chung (GLR per
+segnali a salti multipli). Lezione: il nucleo di S1 è statistica nota; l'uso pratico (ricevitore a massimo morbido per
+passaggi con incognite private) resta da misurare: braccio `priv_soft` in `015_station_network`.

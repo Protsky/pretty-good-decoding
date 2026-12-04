@@ -7,7 +7,7 @@ Bracci (env ARM):
  com_joint stessi segnali, ricevitore congiunto con tempi e scarti noti (014_search_price/jacq.joint_known)
 Successo: profilo giusto e (separato) frequenza di ogni stazione entro 0,3 Hz in almeno meta' delle stazioni,
 (congiunto) frequenza comune entro 0,3 Hz.
-Uso: ARM=<priv_sep|com_sep|com_joint> python run_net.py <cartella-codice pgd_next> <out.jsonl>"""
+Uso: ARM=<priv_sep|priv_soft|com_sep|com_joint> python run_net.py <cartella-codice pgd_next> <out.jsonl>"""
 import sys, os, time, numpy as np
 here=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,os.path.join(here,'..','014_search_price'))
@@ -42,6 +42,11 @@ def job(j):
             tags=[int(np.random.default_rng(j['seed']*100+k).uniform(.5,4)*12000) for k in range(K)]   # istante noto
             g=jacq.joint_known(ws,tags,[-1.3*k for k in range(K)])
             r.update(prof=int(g['prof']),ok=bool(g['prof']==true and abs(g['f']-14.)<.3),f=g['f'],T=g['T'],T2=g['T2'])
+        elif arm=='priv_soft':                                   # S1: massimo morbido per stazione, poi somma
+            import eqlong as Q, softacq
+            L=sum(softacq.lse(w,Q.PROFS) for w in ws)               # (theta, J)
+            dec=[int(Q.PROFS[i]) for i in L.argmax(1)]
+            r.update(prof_theta={str(t):d for t,d in zip(softacq.THETAS,dec)},ok_theta={str(t):bool(d==true) for t,d in zip(softacq.THETAS,dec)},ok=bool(dec[1]==true))
         else:
             import eqlong as Q
             T=np.zeros(M2.NCOV)-1e9; B=[]
