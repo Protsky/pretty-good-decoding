@@ -8,3 +8,7 @@ __pycache__/
 *.stop
 .venv/
 .DS_Store
+
+# Lean / Mathlib (si rigenera con lake exe cache get)
+.lake/
+research/FORMAL_VERIFICATION/lean/**/.lake/

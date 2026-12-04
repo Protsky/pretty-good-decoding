@@ -1,0 +1,4 @@
+{"id": "fadmd_strati0_0", "tag": "fadmd_strati0", "img": "astronaut", "seed": 1000, "target": 0, "snr": 3.0, "kind": "f1487_md", "bytes": 9081, "alive": false, "ok": true, "psnr": 33.435688300717736, "ssim": 0.9513275767843897, "sec": 46.1}
+{"id": "fadmd_strati0_3", "tag": "fadmd_strati0", "img": "motorcycle_right", "seed": 1003, "target": 0, "snr": 3.0, "kind": "f1487_md", "bytes": 9081, "alive": false, "ok": true, "psnr": 29.76398673577731, "ssim": 0.9251424270334497, "sec": 31.5}
+{"id": "fadmd_strati0_4", "tag": "fadmd_strati0", "img": "cell", "seed": 1004, "target": 0, "snr": 3.0, "kind": "f1487_md", "bytes": 9081, "alive": false, "ok": true, "psnr": 56.616848459435765, "ssim": 0.9982886493785389, "sec": 40.4}
+{"id": "fadmd_strati0_5", "tag": "fadmd_strati0", "img": "clock_motion", "seed": 1005, "target": 0, "snr": 3.0, "kind": "f1487_md", "bytes": 9081, "alive": false, "ok": true, "psnr": 52.30995348610351, "ssim": 0.9941347971173932, "sec": 33.3}

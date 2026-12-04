@@ -1,0 +1,7 @@
+fadmp_strati0   n= 11 successi  11-> 11 (solo A 0, solo B 0, McNemar p=1.000) | dPSNR appaiato +0.000 dB (Wilcoxon p=1.000) | tempo mediano 26->29 s
+mono-10_at      n= 24 successi  24-> 24 (solo A 0, solo B 0, McNemar p=1.000) | dPSNR appaiato +0.000 dB (Wilcoxon p=1.000) | tempo mediano 17->17 s
+mono-10_m05     n= 12 successi  12-> 12 (solo A 0, solo B 0, McNemar p=1.000) | dPSNR appaiato +0.000 dB (Wilcoxon p=1.000) | tempo mediano 22->31 s
+mono-20_at      n= 24 successi  24-> 24 (solo A 0, solo B 0, McNemar p=1.000) | dPSNR appaiato +0.000 dB (Wilcoxon p=1.000) | tempo mediano 19->21 s
+mono-20_m05     n= 12 successi   8-> 10 (solo A 0, solo B 2, McNemar p=0.500) | dPSNR appaiato +0.000 dB (Wilcoxon p=1.000) | tempo mediano 64->20 s
+mono0_at        n= 24 successi  24-> 24 (solo A 0, solo B 0, McNemar p=1.000) | dPSNR appaiato +0.000 dB (Wilcoxon p=1.000) | tempo mediano 22->22 s
+mono0_m05       n= 12 successi  11-> 11 (solo A 1, solo B 1, McNemar p=1.000) | dPSNR appaiato -1.123 dB (Wilcoxon p=0.750) | tempo mediano 36->35 s
