@@ -21,3 +21,4 @@ import Pgdproofs.MaxSumPhaseAlg
 import Pgdproofs.MaxSumTail
 import Pgdproofs.MaxSumPhaseProb
 import Pgdproofs.TemperatureBranch
+import Pgdproofs.LadderPower

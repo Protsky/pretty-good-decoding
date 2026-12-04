@@ -181,3 +181,12 @@ import Pgdproofs
 #print axioms PGD.branch_opt_attained
 #print axioms PGD.branch_validity
 #print axioms PGD.frozen_gap
+#print axioms PGD.rpow_neg_tangent
+#print axioms PGD.objective_first_order
+#print axioms PGD.ladderR_comb
+#print axioms PGD.objective_convex
+#print axioms PGD.first_order_grad
+#print axioms PGD.kkt_optimal
+#print axioms PGD.power_law_stationary
+#print axioms PGD.power_density
+#print axioms PGD.distortion_exponent
