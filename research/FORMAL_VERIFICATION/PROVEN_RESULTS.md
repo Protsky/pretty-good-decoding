@@ -96,5 +96,10 @@ Una dimostrazione certifica il **modello** (formule), non che il modello descriv
 | V024d | `PGD.chi2_le_of_small`, `PGD.impossibility_tv` | K(e^{μ²}−1)/M ≤ δ ⇒ χ² = E₀[L_K²] − 1 ≤ e^δ − 1; con Le Cam TV ≤ √χ²/2 (ipotesi dichiarata) TV ≤ √(e^δ−1)/2: nessun test distingue H0 da H1 | 2026-12-04 |
 | V024e | `PGD.boundary_cond`, `PGD.log_one_add_ge`, `PGD.boundary_large_K`, `PGD.boundary_small_K` | Impossibile se μ² ≤ log(1 + δM/K); log(1+x) ≥ x/(1+x); regime K ≥ M: basta μ² ≤ (δM/K)/(1+δ); regime K ≤ δM: basta μ² ≤ log(δM/K) | 2026-12-04 |
 | V024f | `PGD.max_vs_lr` | Massimo-poi-somma (V021c: μ² ≥ A²M²/K, ipotesi dichiarate) contro confine del rapporto di verosimiglianza (μ² ≤ δM/K): rapporto di potenza ≥ A²M/δ, cresce come M nel regime K ≥ M | 2026-12-04 |
+| V025-ALG a | `PGD.gap_square`, `PGD.gap_nonneg`, `PGD.gap_eq_zero_iff` (`Pgdproofs/MaxSumPhaseAlg.lean`, solo analisi reale) | S1b: (1 − √(α/2))² − (1−α)/2 = (√α − 1/√2)² ≥ 0 per α ≥ 0, nulla sse α = 1/2 | 2026-12-04 |
+| V025-ALG b | `PGD.tangent_half` | ρ_SM(α) = (1 − √(α/2))² e ρ_mid(α) = (1−α)/2 hanno la stessa derivata −1/2 in α = 1/2 (HasDerivAt) | 2026-12-04 |
+| V025-ALG c | `PGD.low_regime`, `PGD.low_regime_strict` | Per 0 ≤ α ≤ 1/3: (√(1+α) − √α)² ≤ (1 − √(α/2))², stretta per α > 0 | 2026-12-04 |
+| V025-ALG d | `PGD.continuity_regimes` | (√(4/3) − √(1/3))² = 1/3 = (1 − 1/3)/2 | 2026-12-04 |
+| V025-PROB e | `PGD.need_of_K`, `PGD.maxsum_threshold`, `PGD.maxsum_threshold_K` (`Pgdproofs/MaxSumPhaseProb.lean`, importa ALG) | Soglia del test somma-dei-massimi, x = μ/√(2 ln M), K = e^{α ln M}: x ≥ 1 − √(α/2 + ε(M)) con ε(M) = (log C − log cσ)/ln M esplicito. **Ipotesi**: (P1) vantaggio per registrazione Δ ≤ C·e^{−(1−x)² ln M}, C > 0 (coda gaussiana del massimo, non dimostrata); (P2) Δ ≥ cσ/√K, cσ > 0 (necessità, da V015e/V022c con le loro ipotesi); ln M > 0. Nessun o(1) nascosto | 2026-12-04 |
 
 Nota V003: Lean verifica gli integrali e l'algebra a partire dalle espressioni dell'informazione di Fisher (modello del tono complesso in AWGN); non deriva quelle espressioni dalla densità. V003c/d (finestra non centrata) restano SYMBOLICALLY VERIFIED.

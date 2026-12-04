@@ -156,3 +156,13 @@ import Pgdproofs
 #print axioms PGD.boundary_large_K
 #print axioms PGD.boundary_small_K
 #print axioms PGD.max_vs_lr
+#print axioms PGD.gap_square
+#print axioms PGD.gap_nonneg
+#print axioms PGD.gap_eq_zero_iff
+#print axioms PGD.tangent_half
+#print axioms PGD.low_regime
+#print axioms PGD.low_regime_strict
+#print axioms PGD.continuity_regimes
+#print axioms PGD.need_of_K
+#print axioms PGD.maxsum_threshold
+#print axioms PGD.maxsum_threshold_K
