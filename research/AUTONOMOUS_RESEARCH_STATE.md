@@ -4,28 +4,31 @@
 **Comando di arresto:** STOP.
 **Vincoli operativi:** si lavora solo mentre la sessione è attiva; nessun push, pubblicazione o download senza permesso esplicito; nessun microfono/altoparlante senza richiesta.
 
-## Ultima iterazione completata
-Iterazione 5 (bilancio spazio profondo). Iterazione 2 parzialmente completata. Dettagli in `RESEARCH_LOG.md`.
+## Obiettivo di prodotto (dall'utente, 4 dicembre 2026) — vedi `MISSION.md`
+Ogni iterazione deve far evolvere PGD verso un prodotto con **capacità che i sistemi delle agenzie spaziali oggi non offrono**
+(difficili, non impossibili), misurate con prove appaiate e con le garanzie matematiche verificate in Lean.
+Nicchia: collegamenti critici a segnale debolissimo (modalità sicura, antenna a basso guadagno, eventi critici), stazioni multiple non
+coordinate, piccole sonde. Traccia in `HYPOTHESIS_BACKLOG.md` (H16–H20, più H9–H15 e iter. 7–8).
 
-## Trasferimento
-Il 4 dicembre 2026 la ricerca è stata spostata dal Mac a un PC Windows. Lean 4 + Mathlib: progetto creato in
-`research/FORMAL_VERIFICATION/lean/pgdproofs` (toolchain v4.37.0-rc2), cache non ancora scaricata: `lake exe cache get`.
+## Iterazioni
+1–6 e 2 chiuse; 7 (pilota 15% nel profondo) e 8 (scala di profili fitta) in corso; 9 (H16, Doppler variabile) avviata.
+Dettagli in `RESEARCH_LOG.md`. Verifica formale: V001–V005 e `Shannon.lean` dimostrati (`FORMAL_VERIFICATION/PROVEN_RESULTS.md`).
+
+## Ambiente su questo PC (Windows 11, Ryzen 7 9800X3D 16 thread, 31 GB, GTX 1080 Ti 11 GB)
+- Python `.venv\Scripts\python.exe` (3.12) con CuPy (CUDA 12) per l'aggancio su GPU.
+- Lanciare gli esperimenti SEMPRE con `research\BENCHMARKS\bench\lancia.py` (1 thread per processo, priorità bassa, al massimo 14
+  processi; suffisso `g` = processi che usano anche la GPU, con al massimo `PGD_GPU_SLOTS`=2 alla volta). Senza, OpenBLAS satura la CPU.
+- Lean: `research\FORMAL_VERIFICATION\lean\pgdproofs`, `lake build`; assiomi con `lake env lean Axioms.lean`.
 
 ## Prossima azione esatta
-1. Completare l'ambiente (`research/setup_windows.ps1`), poi `lake build` nel progetto Lean.
-2. Chiudere l'iterazione 2: eseguire il caso mancante `fadmd_strati0` (fading F.1487 "md", 12 semi) sia per CP=24 sia per CP=8:
-   `.venv\Scripts\python.exe research\EXPERIMENTS\002_short_cp\run_cp24_md.py <percorso assoluto di pgd> <percorso assoluto>\research\EXPERIMENTS\002_short_cp\res_cp24.jsonl`
-   (per CP=8: stessa cosa con `research\EXPERIMENTS\002_short_cp\code_cp8` e `res_cp8.jsonl`; `run.py` riprende saltando gli id già fatti).
-   Poi confronto appaiato con `research\BENCHMARKS\bench\report.py A B tag` e decisione finale.
-3. Formalizzare in Lean V001 (ring) e V004c (log(1+x) > x/(1+x) per x>0) senza `sorry`.
-4. Iterazione 6: esperimento C003 (firma del pilota mista) — vedi `HYPOTHESIS_BACKLOG.md`.
-5. Iterazione 7: H6 scala di profili fitta.
-
-## Direzione corrente
-Vedi la prima voce APERTA di `HYPOTHESIS_BACKLOG.md`.
+1. Quando finiscono: confronto appaiato di 007 (`res_p30.jsonl` contro `res_p15.jsonl`, `report.py A B tag`) e di 008
+   (`res_mid.jsonl`: i profili intermedi decodificano a soglia e a −0,5 dB come quelli esistenti?), decisioni e registri.
+2. Iterazione 9 (H16): curva di rottura della baseline al variare della velocità del Doppler (`EXPERIMENTS/009_doppler_rate/`),
+   poi ricevitore con ricerca anche sulla velocità del Doppler; formula della perdita di coerenza verificata in Lean.
+3. Poi H19 (soglia del "segno di vita"), H17 (stazioni indipendenti), H14 (senza tasso fisso).
 
 ## Riproducibilità
-- Ambiente: Python 3.14, numpy/scipy/numba/pillow (versioni in `requirements.txt` del ramo main), Mac M1.
 - Immagini di prova: `research/BENCHMARKS/bench/images.py` (12 da scikit-image + 12 NASA in `research/BENCHMARKS/nasa/`).
-- Baseline misurata: `research/BENCHMARKS/baseline/e1_v4.jsonl` = stesso codice di `pgd/` (provenienza: CIRRUS v4, 2 dic. 2026, 240 prove appaiate con la v3).
+- Baseline misurata: `research/BENCHMARKS/baseline/e1_v4.jsonl` (Mac M1, CIRRUS v4, 2 dic. 2026). Le prove su PC usano lo stesso
+  codice; differenze numeriche fra piattaforme possibili ma piccole (stessi semi).
 - Ogni esperimento ha una cartella in `research/EXPERIMENTS/` con script, risultati grezzi e conclusione.

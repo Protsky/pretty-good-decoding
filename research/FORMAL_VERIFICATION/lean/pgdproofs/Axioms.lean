@@ -15,3 +15,6 @@ import Pgdproofs
 #print axioms PGD.ladder_mean
 #print axioms PGD.ladder_bounds
 #print axioms PGD.ladder_antitone
+#print axioms PGD.var_t2
+#print axioms PGD.cos_ge_one_sub
+#print axioms PGD.rate_half

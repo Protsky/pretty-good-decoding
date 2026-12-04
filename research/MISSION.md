@@ -32,3 +32,10 @@ Obiettivo principale: massimizzare l'informazione recuperata in modo affidabile 
 ## File di stato da mantenere
 `AUTONOMOUS_RESEARCH_STATE.md`, `RESEARCH_LOG.md`, `DISCOVERY_REGISTER.md`, `HYPOTHESIS_BACKLOG.md`,
 `MATHEMATICAL_DERIVATIONS/`, `EXPERIMENTS/`, `BENCHMARKS/`, `LITERATURE_REVIEW.md`.
+
+## Obiettivo di prodotto (istruzione dell'utente, 4 dicembre 2026)
+Ogni iterazione deve **implementare ed evolvere** il progetto verso funzioni che i sistemi delle agenzie spaziali (NASA e altre) oggi
+non hanno, difficili ma non impossibili, così che dopo n iterazioni esista un prodotto verificato (prove appaiate + garanzie in Lean)
+che un'agenzia vorrebbe adottare. Regole che restano: nessuna affermazione di novità senza ricerca bibliografica che la sostenga;
+Lean certifica le garanzie matematiche del modello, non il prodotto fisico; risultati negativi riportati come tali.
+Le funzioni confermate si integrano in una copia candidata del prodotto (`research/PRODUCT/`), mai in `pgd/` (baseline).

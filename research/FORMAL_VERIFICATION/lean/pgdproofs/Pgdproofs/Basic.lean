@@ -212,4 +212,35 @@ theorem ladder_antitone : StrictAntiOn (fun x : ℝ => (1 - exp (-x)) / x) (Set.
     have he : 0 < exp (-x) := exp_pos _
     nlinarith
 
+/-! ### V006 (iter. 9) — perdita di coerenza per Doppler variabile
+Fase residua `φ(t) = π r t²` su `[-T/2, T/2]`. Si dimostra `Var(t²) = T⁴/180` e la disuguaglianza puntuale
+`cos x ≥ 1 - x²/2` che dà `|E e^{jφ}| ≥ E cos(φ - c) ≥ 1 - E(φ-c)²/2`. -/
+
+theorem mean_t2 (T : ℝ) (hT : T ≠ 0) :
+    (1 / T) * ∫ t in (-T / 2)..(T / 2), t ^ 2 = T ^ 2 / 12 := by
+  rw [integral_pow]; field_simp; ring
+
+theorem mean_t4 (T : ℝ) (hT : T ≠ 0) :
+    (1 / T) * ∫ t in (-T / 2)..(T / 2), t ^ 4 = T ^ 4 / 80 := by
+  rw [integral_pow]; field_simp; ring
+
+/-- V006a: varianza di `t²` per `t` uniforme su una finestra centrata di durata `T`. -/
+theorem var_t2 (T : ℝ) (hT : T ≠ 0) :
+    (1 / T) * (∫ t in (-T / 2)..(T / 2), t ^ 4) - ((1 / T) * ∫ t in (-T / 2)..(T / 2), t ^ 2) ^ 2
+      = T ^ 4 / 180 := by
+  rw [mean_t4 T hT, mean_t2 T hT]; ring
+
+/-- V006b (passo puntuale): `cos x ≥ 1 - x²/2`, da cui la perdita di coerenza è al più `Var(φ)/2` in ampiezza. -/
+theorem cos_ge_one_sub (x : ℝ) : 1 - x ^ 2 / 2 ≤ cos x := Real.one_sub_sq_div_two_le_cos
+
+/-- V006c: soglia del limite inferiore. Con `Var(φ) = π² r² T⁴/180`, il limite `1 - Var(φ)` vale `1/2` esattamente per
+`r = √90 / (π T²)`. -/
+theorem rate_half (T : ℝ) (hT : T ≠ 0) :
+    1 - π ^ 2 * (Real.sqrt 90 / (π * T ^ 2)) ^ 2 * T ^ 4 / 180 = 1 / 2 := by
+  have hp : π ≠ 0 := Real.pi_ne_zero
+  have hs : Real.sqrt 90 ^ 2 = 90 := Real.sq_sqrt (by norm_num)
+  field_simp
+  rw [hs]
+  ring
+
 end PGD

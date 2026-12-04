@@ -16,5 +16,6 @@ Una dimostrazione certifica il **modello** (formule), non che il modello descriv
 
 | V003a/b | `PGD.fisher_cross_zero`, `PGD.fisher_ff`, `PGD.crb_freq` | finestra centrata [−T/2, T/2], fase incognita: I_fφ = 0 e CRB(f) = [J⁻¹]₀₀ = 6/((2π)²(E/N0)T²), E = A²T | 2026-12-04 |
 | V005 | `PGD.ladder_mean`, `PGD.ladder_bounds`, `PGD.ladder_antitone` | scala di profili a passo D, regime lineare: frazione media di byte = (1−e^(−aD))/(aD), compresa fra il caso peggiore e^(−aD) e 1, strettamente decrescente in D | 2026-12-04 |
+| V006a/c | `PGD.mean_t2`, `PGD.mean_t4`, `PGD.var_t2`, `PGD.cos_ge_one_sub`, `PGD.rate_half` | Doppler variabile r su finestra coerente T: Var(πrt²) = π²r²T⁴/180; cos x ≥ 1 − x²/2; il limite 1 − Var(φ) vale 1/2 per r = √90/(πT²) (0,054 Hz/s a 7,5 s; 0,00084 Hz/s a 60 s). Il passaggio |E e^{jφ}|² ≥ 1 − Var(φ) per la media complessa non è formalizzato (verificato numericamente con Fresnel, `sympy/v006_doppler_rate.py`) | 2026-12-04 |
 
 Nota V003: Lean verifica gli integrali e l'algebra a partire dalle espressioni dell'informazione di Fisher (modello del tono complesso in AWGN); non deriva quelle espressioni dalla densità. V003c/d (finestra non centrata) restano SYMBOLICALLY VERIFIED.
