@@ -60,3 +60,6 @@ Catena standard simulata in `EXPERIMENTS/010_ccsds_chain/` con ipotesi tutte fav
 nessun pilota, JPEG 2000 al posto di CCSDS 122, scelta a posteriori di blocchi e lunghezze). Osservazioni iniziali: JPEG 2000 non
 scende sotto ~150 B (intestazione); il blocco turbo CCSDS più corto (1784 bit) non passa a −20 dB in 60 s. H20 (prova RF) in attesa
 di sapere quale hardware è disponibile; trasmissione via etere solo con licenza, altrimenti via cavo con attenuatori.
+- **H20 bloccata (4/12/2026):** l'utente non ha hardware SDR per ora. Microfono/altoparlante esclusi dalle regole senza richiesta esplicita.
+- **H20b (solo software):** difetti di una catena radio reale nel banco — rumore di fase dell'oscillatore (profilo tipo TCXO/OCXO),
+  squilibrio I/Q, quantizzazione a 8 bit (come RTL-SDR), controllo automatico del guadagno — per misurare la robustezza prima della prova RF.
