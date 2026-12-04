@@ -72,15 +72,34 @@ def _batch(S, J):
     nd = S['nd']; per = S['nper']*nd*16+6*J*nd*12+J*11*nd*8+S['NF']*16
     return max(1, int(int(os.environ.get('PGD_GPU_MB', '1500'))*2**20//per))
 
+def _slot():
+    """posto libero sulla GPU fra PGD_GPU_SLOTS (default 2) condivisi da tutti i processi (lock su file); None se occupati.
+    Misura del 4/12/2026: 8 processi insieme sulla GTX 1080 Ti riempivano la memoria e andavano piu' lenti della CPU."""
+    import msvcrt, tempfile
+    for s in range(int(os.environ.get('PGD_GPU_SLOTS', '2'))):
+        fh = open(os.path.join(tempfile.gettempdir(), f'pgd_gpu_slot{s}.lock'), 'a+')
+        try: fh.seek(0); msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1); return fh
+        except OSError: fh.close()
+    return None
+
+def _release(fh):
+    import msvcrt
+    try: fh.seek(0); msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+    finally: fh.close()
+
 def _safe(gpu_fn, cpu_fn):
-    """se la GPU esaurisce la memoria (piu' processi la condividono) si ripiega sulla CPU: stesso risultato, solo piu' lento"""
+    """GPU se c'e' un posto libero, altrimenti CPU (stesso risultato, validato); memoria GPU liberata dopo ogni uso.
+    Se la GPU esaurisce la memoria si ripiega sulla CPU."""
     def f(*a, **k):
+        fh = _slot()
+        if fh is None: return cpu_fn(*a, **k)
         import cupy as cp
         try: return gpu_fn(*a, **k)
         except (cp.cuda.memory.OutOfMemoryError, cp.cuda.runtime.CUDARuntimeError, cp.cuda.cufft.CuFFTError):
-            cp.get_default_memory_pool().free_all_blocks(); cp.fft.config.get_plan_cache().clear()
             print('gacq_gpu: memoria GPU esaurita, ripiego sulla CPU', file=__import__('sys').stderr)
             return cpu_fn(*a, **k)
+        finally:
+            cp.get_default_memory_pool().free_all_blocks(); cp.fft.config.get_plan_cache().clear(); _release(fh)
     return f
 
 def install():

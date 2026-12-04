@@ -25,7 +25,7 @@ Classe di novità: A tecnica nota · B combinazione/implementazione nuova · C p
 | U5 | Gli strati che falliscono il CRC contengono informazione recuperabile per la ricostruzione, senza inventare dettagli | APERTA | C | Rischio: il codificatore aritmetico propaga gli errori; serve un criterio che garantisca di non peggiorare |
 
 ## Coda delle prossime iterazioni
-1. **Iter. 2 — Prefisso ciclico corto** (direzione 1): ipotesi che CP 8 invece di 24, con lo stesso tempo totale, dia +5–6% di byte utili senza perdite in AWGN e con il fading F.1487 "mp", grazie all'equalizzatore lungo. Falsificazione: perdita di successi in fading o guadagno < 3%.
+1. ~~Iter. 2 — Prefisso ciclico corto~~ PARZIALE: ok in AWGN (−5,7% energia), −19,5% byte con eco 4 ms. (direzione 1): ipotesi che CP 8 invece di 24, con lo stesso tempo totale, dia +5–6% di byte utili senza perdite in AWGN e con il fading F.1487 "mp", grazie all'equalizzatore lungo. Falsificazione: perdita di successi in fading o guadagno < 3%.
 2. ~~Iter. 3 — Bit-flip + CRC~~ RESPINTA.
 3. ~~Iter. 4 — Quantificare U2~~ fatto: vedi U2.
 5. ~~Iter. 6 — C003 firma mista~~ RESPINTA (analitica): ≤ +3,6% con registrazioni della stessa trasmissione; dominata dal concorrente "15% di potenza al codice principale" (+21,4%).
