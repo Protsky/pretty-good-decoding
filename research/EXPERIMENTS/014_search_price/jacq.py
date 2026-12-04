@@ -17,19 +17,22 @@ def joint_known(ws,tags,fks,profs=None,fmax=60.,nb=6,margin=.02):
     import time
     SS=[GG._setup(s,profs,fmax,None,0.,False) for s in segs]          # preparazione su CPU prima di prendere il posto GPU
     cp=SS[0][0]; SS=[S for _,S in SS]
-    fh=GG._slot()
-    while fh is None: time.sleep(.05); fh=GG._slot()
+    fh=GG.wait_slot()                                                   # coda GPU in ordine d'arrivo
     try:
         for S in SS: S['Yg']=cp.asarray(S['Y']); S['Rg']=cp.asarray(S['R'])
         df=SS[0]['df']; step=max(1,int(round(.06/df))); ks=np.arange(int(-fmax/df),int(fmax/df)+1,step)
-        B=GG._batch(SS[0],len(profs)); best=(-1.,); nd=SS[0]['nd']; pps=SS[0]['pps']; allv=[]
+        B=max(1,GG._batch(SS[0],len(profs))//len(SS)); best=(-1.,); nd=SS[0]['nd']; pps=SS[0]['pps']; allv=[]
         for a in range(0,len(ks),B):
-            ii=ks[a:a+B]; tot=None
-            for S in SS:
-                s,m=GG._scores(cp,S,ii,nb); s=s/m[:,:,None,None]; tot=s if tot is None else tot+s
-            flat=tot.reshape(len(ii),-1); i=int(flat.max(1).argmax()); v=float(flat[i].max()); idx=int(flat[i].argmax())
-            jj,ip,d=np.unravel_index(idx,tot.shape[1:]); allv.append(cp.asnumpy(tot.max(axis=(2,3))))
-            if v>best[0]: best=(v,profs[jj],float(ii[i]*df),float(pps[ip]),d/2.)
+            ii=ks[a:a+B]; TB=[GG._tables(cp,S,ii,nb) for S in SS]; offs,mx=TB[0][2],TB[0][3]; pm_b=None
+            for ip,r in enumerate(offs):                                  # niente tabella completa (f,j,ip,d): massimo corrente
+                tot=None
+                for Tp,m,_,_ in TB:
+                    acc=GG._ppm(Tp,r,mx,nd)/m[:,:,None].astype(cp.float32); tot=acc if tot is None else tot+acc
+                flat=tot.reshape(len(ii),-1); i=int(flat.max(1).argmax()); v=float(flat[i].max()); idx=int(flat[i].argmax())
+                jj,d=np.unravel_index(idx,tot.shape[1:]); mj=tot.max(axis=2); pm_b=mj if pm_b is None else cp.maximum(pm_b,mj)
+                if v>best[0]: best=(v,profs[jj],float(ii[i]*df),float(pps[ip]),d/2.)
+                del tot
+            del TB; allv.append(cp.asnumpy(pm_b))
         V=np.concatenate(allv); pm=V.max(0)                       # per profilo: massimo su frequenze
         o=np.sort(pm)[::-1]
         return dict(v=best[0],prof=best[1],f=best[2],ppm=best[3],d=best[4],T=float(o[0]),T2=float(o[1]))
