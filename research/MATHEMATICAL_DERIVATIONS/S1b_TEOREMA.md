@@ -64,3 +64,16 @@ rigorosa dei regimi subottimali, nessuna ipotesi nascosta nella notazione asinto
   (globale 0,268 contro somma 0,250 = ottimo). La somma dei massimi NON è un miglioramento uniforme.
 - Rischio principale: che Jin 2004 contenga già una statistica fotogramma per fotogramma. Va letto (Project Euclid, accesso
   libero, da browser con verifica umana; oppure tesi di dottorato di Jin, Stanford 2003).
+
+## 7. S1c — famiglia a temperatura e collegamento con il Random Energy Model (congettura, 4/12 notte)
+Statistica per blocco S_θ = (1/θ)·log Σ_j e^{θX_j}. Per M gaussiane iid, log Σ_j e^{θX_j} è l'energia libera del
+**Random Energy Model** di Derrida, con transizione di "congelamento" a θ_c = √(2 ln M): per θ > θ_c S_θ ≈ max (fase
+congelata, test S1b); la statistica di Jin 2004 è θ = μ = √(2ρ ln M) < θ_c (fase ad alta temperatura). Nel regime critico
+la correzione LogSumExp − max vale ~ (ln M)/θ, dello stesso ordine di max ≈ √(2 ln M): massimo e verosimiglianza sono
+statistiche asintoticamente diverse. **Congettura S1c**: la frontiera di rivelazione ρ(α; c), c = θ/√(2 ln M), è costante
+per c ≥ 1 (uguale a ρ_SM) e il gap (√α − 1/√2)² è il prezzo della fase congelata rispetto alla temperatura θ = μ.
+Numeri (M = 1e4, `014_search_price/s1c_temperatura.py`, 3000 blocchi per momento): α=0,75: massimo 0,197, migliore 0,169
+(c=0,5) → gap 0,028 contro 0,025 previsto; α=0,5: massimo 0,292, θ=μ 0,270 → scarto 0,022 dove la teoria prevede 0
+(effetto di dimensione finita); temperature troppo alte (c=0,25) peggiorano molto (0,418 a α=0,5).
+Da fare: derivazione analitica di ρ(α; c) usando i risultati sulle fluttuazioni dell'energia libera del REM (es. Bovier,
+Kurkova, Löwe 2002), verifica con M più grande, confronto con il testo di Jin 2004.
