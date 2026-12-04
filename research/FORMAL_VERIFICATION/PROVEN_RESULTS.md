@@ -51,5 +51,10 @@ Una dimostrazione certifica il **modello** (formule), non che il modello descriv
 | V014c | `PGD.excess_expect_le` | E[(S−N)⁺] ≤ e^{−θt}·E[e^{θS}]/(e·θ) + t·η se P(N < t) ≤ η, N ≥ 0 misurabile, e^{θS} integrabile (t = soglia dei valori estremi del rumore) | 2026-12-04 |
 | V014d | `PGD.excess_gauss` | Con il segnale gaussiano di V012 (n blocchi N(1+λ, v) indipendenti): E[(S−N)⁺] ≤ e^{nvθ²/2}/(e·θ)·e^{−θ(t − n(1+λ))} + t·η | 2026-12-04 |
 | V014e | `PGD.separate_threshold_logK` | Catena verso C1 (ipotesi dichiarate: Δ ≤ t·η + C·e^{−θ(t−n(1+λ))}, necessità Δ ≥ c/√K, t·η ≤ c/(2√K)): λ ≥ (t−n)/n + log(c/(2C))/(θn) − log K/(2θn). La soglia del separato scende solo linearmente in log K (contro 1/√K del congiunto, V008d) | 2026-12-04 |
+| V015a | `PGD.pz_integral`, `PGD.sq_le_of_forall` (`Pgdproofs/AntiConc.lean`) | Paley–Zygmund senza Cauchy–Schwarz: Z ≥ 0 misurabile, Z e Z² integrabili, 0 ≤ s ≤ E Z: (E Z − s)² ≤ E[Z²]·P(Z > s) | 2026-12-04 |
+| V015b | `PGD.abs_moment_lower`, `PGD.holder_step` | Sostituto di Hölder: E|X| ≥ V·√(V/Q) con V = E X² > 0, E X⁴ ≤ Q (da x² ≤ (2/3)u|x| + x⁴/(3u²)) | 2026-12-04 |
+| V015c | `PGD.anticoncentration` | Anti-concentrazione: X misurabile di media 0, E X² = V > 0, E X⁴ ≤ Q, 0 ≤ a ≤ B = V√(V/Q)/2 ⇒ P(X ≥ a) ≥ (B − a)²/V | 2026-12-04 |
+| V015d | `PGD.anticonc_sum` | Somma di K registrazioni (ipotesi dichiarate V = Kσ², Q ≤ C·K²σ⁴): se a ≤ c√K·σ con 0 ≤ c ≤ 1/(2√C) allora P(X ≥ a) ≥ (1/(2√C) − c)² | 2026-12-04 |
+| V015e | `PGD.separate_C1` | **C1 per il ricevitore separato**: D = −KΔ + X (sbagliato meno giusto); se P(D ≥ 0) < (1/(2√C) − c)² allora Δ > cσ/√K. Chiude il criterio Δ ≥ c/√K, ipotesi di V014e. Ipotesi residue: σ² > 0 per registrazione (Rényi: Var max = Σ 1/i², non formalizzata), E X⁴ ≤ C K² σ⁴ (indipendenza, non formalizzata), segnale gaussiano (V012) | 2026-12-04 |
 
 Nota V003: Lean verifica gli integrali e l'algebra a partire dalle espressioni dell'informazione di Fisher (modello del tono complesso in AWGN); non deriva quelle espressioni dalla densità. V003c/d (finestra non centrata) restano SYMBOLICALLY VERIFIED.

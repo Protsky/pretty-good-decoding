@@ -77,3 +77,10 @@ import Pgdproofs
 #print axioms PGD.excess_expect_le
 #print axioms PGD.excess_gauss
 #print axioms PGD.separate_threshold_logK
+#print axioms PGD.sq_le_of_forall
+#print axioms PGD.pz_integral
+#print axioms PGD.holder_step
+#print axioms PGD.abs_moment_lower
+#print axioms PGD.anticoncentration
+#print axioms PGD.anticonc_sum
+#print axioms PGD.separate_C1

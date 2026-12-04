@@ -1,0 +1,27 @@
+--- 1) varianza del massimo di M esponenziali
+M=   10  Var MC 1.5006   sum 1/i^2 1.5498
+M=  100  Var MC 1.6160   sum 1/i^2 1.6350
+M= 1000  Var MC 1.6515   sum 1/i^2 1.6439
+M=10000  Var MC 1.6475   sum 1/i^2 1.6448
+--- 2) P(D >= 0) simulata contro il limite (per registrazione: Delta, sigma, curtosi da Monte Carlo)
+lam=0.5 K= 4  Delta=0.0113 sigma=2.337 curtosi=4.01  c=0.010  P(D>=0) MC 0.496  limite 0.0577
+lam=0.5 K= 8  Delta=0.0113 sigma=2.337 curtosi=4.01  c=0.014  P(D>=0) MC 0.494  limite 0.0558
+lam=0.5 K=16  Delta=0.0113 sigma=2.337 curtosi=4.01  c=0.019  P(D>=0) MC 0.492  limite 0.0531
+lam=0.5 K=32  Delta=0.0113 sigma=2.337 curtosi=4.01  c=0.027  P(D>=0) MC 0.485  limite 0.0495
+lam=0.5 K=64  Delta=0.0113 sigma=2.337 curtosi=4.01  c=0.039  P(D>=0) MC 0.484  limite 0.0446
+lam=1.0 K= 4  Delta=0.1151 sigma=2.414 curtosi=4.30  c=0.095  P(D>=0) MC 0.463  limite 0.0212
+lam=1.0 K= 8  Delta=0.1151 sigma=2.414 curtosi=4.30  c=0.135  P(D>=0) MC 0.443  limite 0.0113
+lam=1.0 K=16  Delta=0.1151 sigma=2.414 curtosi=4.30  c=0.191  P(D>=0) MC 0.424  limite 0.0025
+lam=1.0 K=32  Delta=0.1151 sigma=2.414 curtosi=4.30  c=0.270  P(D>=0) MC 0.399  limite -
+lam=1.0 K=64  Delta=0.1151 sigma=2.414 curtosi=4.30  c=0.381  P(D>=0) MC 0.357  limite -
+lam=1.5 K= 4  Delta=0.5022 sigma=2.740 curtosi=5.85  c=0.367  P(D>=0) MC 0.369  limite -
+lam=1.5 K= 8  Delta=0.5022 sigma=2.740 curtosi=5.85  c=0.518  P(D>=0) MC 0.308  limite -
+lam=1.5 K=16  Delta=0.5022 sigma=2.740 curtosi=5.85  c=0.733  P(D>=0) MC 0.237  limite -
+lam=1.5 K=32  Delta=0.5022 sigma=2.740 curtosi=5.85  c=1.037  P(D>=0) MC 0.154  limite -
+lam=1.5 K=64  Delta=0.5022 sigma=2.740 curtosi=5.85  c=1.466  P(D>=0) MC 0.071  limite -
+lam=2.0 K= 4  Delta=1.3539 sigma=3.468 curtosi=6.20  c=0.781  P(D>=0) MC 0.214  limite -
+lam=2.0 K= 8  Delta=1.3539 sigma=3.468 curtosi=6.20  c=1.104  P(D>=0) MC 0.124  limite -
+lam=2.0 K=16  Delta=1.3539 sigma=3.468 curtosi=6.20  c=1.562  P(D>=0) MC 0.051  limite -
+lam=2.0 K=32  Delta=1.3539 sigma=3.468 curtosi=6.20  c=2.208  P(D>=0) MC 0.009  limite -
+lam=2.0 K=64  Delta=1.3539 sigma=3.468 curtosi=6.20  c=3.123  P(D>=0) MC 0.000  limite -
+violazioni (MC < limite) dove il limite si applica: 0 su 8
