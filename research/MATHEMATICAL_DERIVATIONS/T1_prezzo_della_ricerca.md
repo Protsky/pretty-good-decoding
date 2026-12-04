@@ -69,3 +69,8 @@ certificate.
   separato (C1) il guadagno di più registrazioni ha un tetto. Formalizzazione Lean in corso (V009).
 - **Ricevitore congiunto con tempi noti** (`014_search_price/jacq.py`): prima prova a −31,5 dB, K=8, pilota 15% →
   profilo e frequenza giusti (metrica 145 contro 98 del secondo). Confronto appaiato in corso (`run_joint.py`).
+- **C2 dimostrata in Lean** (V009, `Pgdproofs/PilotLaw.lean`, 7 teoremi senza sorry): pilota ottimo, sua crescita con K,
+  guadagno per raddoppio fra −3 e −1,5 dB, tetto con aggancio separato.
+- **H25 prima stima (solo modello, `segno_vita.py`)**: tutta la potenza nella firma (4 bit circa, 18 messaggi), trama da
+  59,7 s: soglia C/N0 ≈ −2,5 dB-Hz con 1 registrazione; con 16 registrazioni −4,1 dB-Hz (ricevitore di oggi) contro
+  −10,5 dB-Hz (congiunto con tempi noti). Da confrontare con le soglie dei toni beacon solo quando avrò una fonte che le dà.
