@@ -144,3 +144,15 @@ import Pgdproofs
 #print axioms PGD.cover_cells_needed
 #print axioms PGD.oscillator_cells
 #print axioms PGD.oscillator_private
+#print axioms PGD.int_exp_gauss
+#print axioms PGD.cell_mean_one
+#print axioms PGD.cell_sq_mean
+#print axioms PGD.second_moment_one
+#print axioms PGD.second_moment_K
+#print axioms PGD.chi2_le_of_small
+#print axioms PGD.impossibility_tv
+#print axioms PGD.boundary_cond
+#print axioms PGD.log_one_add_ge
+#print axioms PGD.boundary_large_K
+#print axioms PGD.boundary_small_K
+#print axioms PGD.max_vs_lr

@@ -90,5 +90,11 @@ Una dimostrazione certifica il **modello** (formule), non che il modello descriv
 | V023b | `PGD.common_loss_le` | (f_c σ_y T)² ≤ 3(1−r)/π² ⇒ potenza coerente ≥ r; con r = 10^{−0,1}: perdita ≤ 1 dB se f_c σ_y T ≤ √(3(1−r))/π ≈ 0,25 (frequenza comune, vale √K, V008d) | 2026-12-04 |
 | V023c | `PGD.cover_cells_needed`, `PGD.oscillator_cells` | Coprire [−W, W] con Mp intervalli di larghezza Δ richiede Mp·Δ ≥ 2W (misura di Lebesgue); con W = f_c σ_y, Δ = 1/T: Mp ≥ 2 f_c σ_y T celle private per passaggio | 2026-12-04 |
 | V023d | `PGD.oscillator_private` | Regime privato: con Mp ≥ 2 f_c σ_y T celle per passaggio vale il limite di V020b (ipotesi di V020b dichiarate) con intercetta crescente in log Mp | 2026-12-04 |
+| V024a | `PGD.cell_mean_one`, `PGD.cell_sq_mean`, `PGD.int_exp_gauss` (`Pgdproofs/NeedleHaystacks.lean`) | S1, ago in K pagliai (celle N(0,1)): E₀[e^{μX−μ²/2}] = 1, E₀[e^{2(μX−μ²/2)}] = e^{μ²} (mgf gaussiana di Mathlib) | 2026-12-04 |
+| V024b | `PGD.second_moment_one` | Celle indipendenti: E₀[L²] = 1 + (e^{μ²} − 1)/M, L = (1/M) Σ_c e^{μX_c − μ²/2} (indipendenza per i termini incrociati, dimostrata) | 2026-12-04 |
+| V024c | `PGD.second_moment_K` | Registrazioni indipendenti: E₀[(∏_k L_k)²] = (E₀[L²])^K (iIndepFun.integral_fun_prod_eq_prod_integral) | 2026-12-04 |
+| V024d | `PGD.chi2_le_of_small`, `PGD.impossibility_tv` | K(e^{μ²}−1)/M ≤ δ ⇒ χ² = E₀[L_K²] − 1 ≤ e^δ − 1; con Le Cam TV ≤ √χ²/2 (ipotesi dichiarata) TV ≤ √(e^δ−1)/2: nessun test distingue H0 da H1 | 2026-12-04 |
+| V024e | `PGD.boundary_cond`, `PGD.log_one_add_ge`, `PGD.boundary_large_K`, `PGD.boundary_small_K` | Impossibile se μ² ≤ log(1 + δM/K); log(1+x) ≥ x/(1+x); regime K ≥ M: basta μ² ≤ (δM/K)/(1+δ); regime K ≤ δM: basta μ² ≤ log(δM/K) | 2026-12-04 |
+| V024f | `PGD.max_vs_lr` | Massimo-poi-somma (V021c: μ² ≥ A²M²/K, ipotesi dichiarate) contro confine del rapporto di verosimiglianza (μ² ≤ δM/K): rapporto di potenza ≥ A²M/δ, cresce come M nel regime K ≥ M | 2026-12-04 |
 
 Nota V003: Lean verifica gli integrali e l'algebra a partire dalle espressioni dell'informazione di Fisher (modello del tono complesso in AWGN); non deriva quelle espressioni dalla densità. V003c/d (finestra non centrata) restano SYMBOLICALLY VERIFIED.
