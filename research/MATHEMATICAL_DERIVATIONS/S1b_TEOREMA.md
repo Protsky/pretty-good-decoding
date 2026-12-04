@@ -77,3 +77,15 @@ Numeri (M = 1e4, `014_search_price/s1c_temperatura.py`, 3000 blocchi per momento
 (effetto di dimensione finita); temperature troppo alte (c=0,25) peggiorano molto (0,418 a α=0,5).
 Da fare: derivazione analitica di ρ(α; c) usando i risultati sulle fluttuazioni dell'energia libera del REM (es. Bovier,
 Kurkova, Löwe 2002), verifica con M più grande, confronto con il testo di Jin 2004.
+
+### 7.1 Derivazione (euristica, negli esponenti di M) del ramo ad alta temperatura
+Con θ = c·√(2 ln M), μ = √(2ρ ln M), K = M^α, c ≤ 1/√2 (fluttuazioni gaussiane della funzione di partizione):
+- funzione di partizione del blocco Z_θ ≈ M·e^{θ²/2}; fluttuazione relativa di log Z: ≈ √((e^{θ²}−1)/M) ≈ M^{c² − 1/2};
+- incremento medio dovuto al segnale: E[log(1 + e^{θ(μ+Z₀)}/Z_θ)] ≈ e^{θμ}/M = M^{2c√ρ − 1};
+- rivelazione se K·incremento ≳ √K·fluttuazione ⇔ α + 2c√ρ − 1 ≥ α/2 + c² − 1/2 ⇔ **√ρ ≥ c/2 + (1−α)/(4c)**;
+- minimo su c in **c* = √((1−α)/2)** ⇒ θ* = μ (la statistica di Jin) e ρ = (1−α)/2: il confine ottimo della fascia centrale.
+Nella fase congelata (c ≥ 1) S_θ ≈ massimo e la frontiera è ρ_SM = (1−√(α/2))². **Lettura**: il gap del test somma-dei-
+massimi è il prezzo di lavorare nella fase congelata del REM invece che alla temperatura θ = μ. (A M = 1e4 gli effetti di
+dimensione finita sono dello stesso ordine dei gap: i numeri di §7 non bastano a verificare questi esponenti.)
+Da fare: (i) ramo intermedio 1/√2 < c < 1 (fluttuazioni dominate dagli estremi); (ii) rigore; (iii) priorità del collegamento
+REM ↔ frontiere di test.
