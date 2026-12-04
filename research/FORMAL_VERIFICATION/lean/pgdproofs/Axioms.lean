@@ -92,3 +92,8 @@ import Pgdproofs
 #print axioms PGD.eff_antitone
 #print axioms PGD.halving_bounds
 #print axioms PGD.ladder_opt
+#print axioms PGD.joint_req_le
+#print axioms PGD.joint_req_tendsto
+#print axioms PGD.separate_req_ge
+#print axioms PGD.gain_ratio
+#print axioms PGD.gain_sqrtK

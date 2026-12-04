@@ -9,3 +9,4 @@ import Pgdproofs.UncertaintyValue
 import Pgdproofs.SeparateLimit
 import Pgdproofs.AntiConc
 import Pgdproofs.LadderDensity
+import Pgdproofs.PassCap

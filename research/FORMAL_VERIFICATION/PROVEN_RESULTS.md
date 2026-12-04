@@ -60,5 +60,9 @@ Una dimostrazione certifica il **modello** (formule), non che il modello descriv
 | V016b | `PGD.exp_neg_le_quad`, `PGD.exp_neg_ge_cubic`, `PGD.eff_bounds` | 1 − x + x²/2 − x³/6 ≤ e^{−x} ≤ 1 − x + x²/2 (x ≥ 0); con x = βD > 0: 1 − x/2 ≤ η ≤ 1 − x/2 + x²/6 | 2026-12-04 |
 | V016c | `PGD.eff_antitone`, `PGD.halving_bounds` | η decresce col passo; con ℓ = 1 − η e 0 < x ≤ 3: (1 − x/6)·ℓ(x)/2 ≤ ℓ(x/2) e ℓ(x/2)·(1 − x/3) ≤ ℓ(x)/2 (dimezzare il passo dimezza la perdita a meno di fattori espliciti) | 2026-12-04 |
 | V016d | `PGD.ladder_opt` | Perdita totale L(D) = A·D + c·log(R/D) (A, c, R > 0): minimo globale su D > 0 in D* = c/A (da log y ≤ y − 1, senza derivate). Il termine c·log J vale solo nel regime limitato dall'aggancio (profili profondi) | 2026-12-04 |
+| V017a | `PGD.joint_req_le`, `PGD.joint_req_tendsto` (`Pgdproofs/PassCap.lean`) | Sistema con K passaggi e aggancio congiunto: S*(K) = (a√K + b)/K ≤ (a+b)/√K per K ≥ 1, e S*(K) → 0 | 2026-12-04 |
+| V017b | `PGD.separate_req_ge` | Aggancio separato con soglia thr ≥ λ₁ − κ log K ≥ 0 (ipotesi, da V014e/V015e) e S ≥ thr/p: per ogni p ∈ (0,1] e ogni vincolo dei dati, S_req ≥ λ₁ − κ log K | 2026-12-04 |
+| V017c | `PGD.gain_ratio` | S_sep/S*_joint ≥ (λ₁ − κ log K)·K/(a√K + b) | 2026-12-04 |
+| V017d | `PGD.gain_sqrtK` | Nel regime 1 ≤ K ≤ e^{λ₁/(2κ)}: S_sep/S*_joint ≥ (λ₁/2)·√K/(a+b) (il guadagno del congiunto cresce almeno come √K finché la soglia del separato resta positiva) | 2026-12-04 |
 
 Nota V003: Lean verifica gli integrali e l'algebra a partire dalle espressioni dell'informazione di Fisher (modello del tono complesso in AWGN); non deriva quelle espressioni dalla densità. V003c/d (finestra non centrata) restano SYMBOLICALLY VERIFIED.
