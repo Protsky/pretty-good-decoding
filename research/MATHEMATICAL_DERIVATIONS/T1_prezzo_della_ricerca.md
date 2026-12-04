@@ -152,3 +152,18 @@ indipendenti.
 log K contro √K con la regola per le reti non trovata). C2 NON TROVATO nella forma p*(K), idea generale nota; algebra
 elementare. Da controllare ancora: Won et al. TAES 2012, MUSTER / collective detection multi-ricevitore,
 Bradley et al. ION GNSS 2010, letteratura radar sulla "collapsing loss".
+
+## Sera del 4/12: catena formale V011–V014 e prime misure appaiate
+- **V011**: coda di Chernoff per la somma di blocchi di rumore esponenziali (prima ipotesi tolta).
+- **V012**: coda inferiore del segnale (modello gaussiano dichiarato) e limite di raggiungibilità T1 completo:
+  P(errore) ≤ MJ·e^{−n(δ−log(1+δ))} + e^{−ns²/(2v)}; condizione sufficiente esplicita su λ.
+- **V013**: conoscere i tempi riduce M; il guadagno che ne viene è fra 5·log10(L/L′) e 10·log10(L/L′) dB, cioè solo
+  **0,5–0,8 dB** per 20 000 → 200 ritardi. Lezione: il guadagno grande NON viene dal restringere la ricerca.
+- **V014**: per il ricevitore separato il vantaggio del profilo giusto è al più Σ_k (S_k − N_k)⁺, la somma degli eccessi del
+  segnale sopra il massimo del rumore della singola registrazione (deterministico); con ipotesi dichiarate la soglia
+  scende solo linearmente in log K. Monte Carlo (M=1e6, n=6): separato λ ≈ 3,76 − 0,43·ln K; congiunto ∝ K^−0,62;
+  differenza 8,4 dB a K=64. Ipotesi aperte: criterio Δ ≥ c/√K (anti-concentrazione dei massimi) e segnale gaussiano.
+- **Il meccanismo, ora chiaro**: il guadagno di più registrazioni viene dal *sommare prima di massimizzare*, possibile
+  solo se le incognite (frequenza, deriva, ritardo) sono comuni o note relativamente.
+- **Misure appaiate (014, solo aggancio, pilota 30%, 12 semi)**: K=2, 4 dB sotto la soglia stimata: separato 3/12,
+  congiunto 12/12 (McNemar p=0,004); K=4, −4 dB: separato **0/12**, congiunto **12/12** (p<0,001).
