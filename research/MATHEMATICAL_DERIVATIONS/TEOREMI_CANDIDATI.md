@@ -66,3 +66,10 @@ guadagna ~logaritmicamente; oltre K_c torna √K con una perdita costante che cr
 **Controllo di priorità C1g**: PARZIALMENTE NOTO (ricerche semi-coerenti a parametri comuni, Prix & Shaltev
 arXiv:1201.4321; SUM-CUSUM contro GLR congiunto, arXiv:1410.3815; collapsing loss radar). Nuova la regola unificata
 comune/privato con le cifre.
+**V021 (crossover)**: regime a piccolo segnale del separato: vantaggio per registrazione ≥ δ/Mp (spostamento di una cella,
+P(cella = massimo) = 1/Mp, verificato 0,0994/0,1 e 0,0014/0,001) ⇒ legge √K con perdita ∝ Mp; punto di passaggio
+**K_c ∝ Mp²** (finestra [(A/λ₁)², (2A/λ₁)²]). Numeri: Mp=10 → K_c ∈ [104, 417], dove la pendenza osservata passa da ~1,0 a
+1,5 dB per raddoppio; Mp=10³ → ~10⁵–10⁶; Mp=10⁶ → ~10¹¹ (fuori da ogni uso pratico). Avvertenza: con le costanti stimate
+la condizione di validità della finestra non è soddisfatta; il teorema è una guida d'ordine di grandezza confermata dai numeri.
+**Enunciato C1 finale**: il ricevitore separato guadagna ~0,3–0,5 dB per raddoppio di K finché K ≲ Mp², poi 1,5 dB con una
+perdita ∝ Mp; quello congiunto 1,5 dB da subito.

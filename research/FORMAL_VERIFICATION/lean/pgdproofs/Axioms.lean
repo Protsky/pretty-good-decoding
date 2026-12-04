@@ -117,3 +117,11 @@ import Pgdproofs
 #print axioms PGD.common_sufficient
 #print axioms PGD.common_per_recording
 #print axioms PGD.c1g_upper
+#print axioms PGD.max_shift_ge
+#print axioms PGD.max_shift_le
+#print axioms PGD.small_signal_ge
+#print axioms PGD.small_signal_le
+#print axioms PGD.small_signal_need
+#print axioms PGD.crossover_low
+#print axioms PGD.crossover_high
+#print axioms PGD.crossover_window

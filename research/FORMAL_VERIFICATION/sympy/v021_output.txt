@@ -1,0 +1,14 @@
+--- 1) q = P(cella del segnale massimo | lam=0)
+Mp=   10: q MC = 0.09940   1/Mp = 0.10000
+Mp= 1000: q MC = 0.00140   1/Mp = 0.00100
+--- 2-4) regimi e crossover
+Mp=   1e+01: sigma=2.967 A=12.2 lam1=1.200 kappa=0.263 | finestra K_c in [104, 417] (valida se <= e^(lam1/(2kappa)) = 9.8)
+   soglia (dB) K=4^0..4^8:   0.88  -1.04  -3.05  -5.22  -7.37 -10.39 -13.45 -15.75 -15.81
+   pendenza per raddoppio:  0.96  1.00  1.08  1.08  1.51  1.53  1.15  0.03
+Mp=   1e+03: sigma=2.458 A=1.01e+03 lam1=2.096 kappa=0.298 | finestra K_c in [2.34e+05, 9.37e+05] (valida se <= e^(lam1/(2kappa)) = 33.8)
+   soglia (dB) K=4^0..4^8:   3.26   2.14   1.12   0.07  -0.96  -2.07  -3.29  -3.94 -25.00
+   pendenza per raddoppio:  0.56  0.51  0.53  0.51  0.56  0.61  0.33 10.53
+Mp=   1e+06: sigma=2.209 A=9.12e+05 lam1=3.341 kappa=0.339 | finestra K_c in [7.45e+10, 2.98e+11] (valida se <= e^(lam1/(2kappa)) = 139)
+   soglia (dB) K=4^0..4^8:   5.26   4.52   3.84   3.18   2.56   1.98   1.40   0.51   0.04
+   pendenza per raddoppio:  0.37  0.34  0.33  0.31  0.29  0.29  0.44  0.24
+Nota: lam_ss = A/sqrt(K) e lam_ls = lam1 - kappa ln K sono le due leggi; la soglia vera ~ min delle due.
