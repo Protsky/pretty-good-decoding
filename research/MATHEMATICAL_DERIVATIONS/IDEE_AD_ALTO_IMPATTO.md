@@ -32,3 +32,17 @@ Impatto: margini "dimostrati" per le modalità di emergenza.
 ## Lezioni dai controlli di priorità (per non ripetere)
 T1 e T4 erano noti (valori estremi; Chandar–Tchamkerten–Tse 2013). La novità realistica sta nelle **combinazioni** con
 quantità operative (numero di passaggi, stabilità dell'oscillatore, densità della scala) e nella certificazione.
+
+### O1 — valori reali e controllo di priorità (4/12 notte)
+- USO di classe spaziale (Asmar 1997, TDA 42-129, https://tda.jpl.nasa.gov/progress_report/42-129/129F.pdf): σ_y ≈ 1e-13
+  a 10–1000 s (Cassini, Mars Observer); invecchiamento 2–7e-11 al giorno, in gran parte deterministico. GRAIL in volo < 1e-13.
+- TCXO dell'Iris (MarCO, CAPSTONE) (Ely, Towfic, Sorensen 2024, https://navi.ion.org/content/71/1/navi.633): specifica
+  < 1e-9 a 1 s (misura ~4e-11 a 1 s); bias sceso di ~50 Hz in 8 h nella prova di laboratorio.
+- Lettura con V023 (σ_y ≤ 3e-12 a 8,4 GHz per frequenza comune entro 1 dB): con USO la parte **residua non modellata**
+  della deriva fra passaggi resta comune (l'invecchiamento si stima come parametro comune, come lo spin-down nelle ricerche
+  di onde gravitazionali); con il TCXO di un CubeSat la deriva fra passaggi (decine di Hz) è privata ⇒ regime C1g.
+- **Priorità: PARZIALMENTE NOTO.** Il criterio "deriva entro un bin del segmento" è noto (onde gravitazionali: Suvorova
+  et al. 2016, arXiv:1606.02412, con inseguimento HMM quando la frequenza vaga; GNSS). Non trovati: la formulazione
+  comune/privata per più passaggi o stazioni di sonde, il crollo del guadagno da √K al regime logaritmico, il requisito
+  d'oscillatore in funzione di K con il confronto USO/OCXO/TCXO. Avvertenza: con frequenza correlata fra passaggi
+  (inseguimento tipo HMM) esiste una via di mezzo fra comune e privato, da modellare.

@@ -2,7 +2,10 @@
 Ogni processo di lavoro usa 1 thread (OpenBLAS/numba/ricevitore) e priorita' bassa, cosi' il PC resta usabile.
 Uso: python lancia.py <runner.py> <cartella-codice> <out.jsonl> <processi>[g] [...]   (suffisso g: quei processi usano anche la GPU)
 I runner riprendono saltando gli id gia' presenti nel file di uscita.
-Misura del 4/12/2026 (Ryzen 7 9800X3D): senza questi limiti 20 processi aprivano ~32 thread ciascuno (OpenBLAS usa tutti i core)."""
+Misura del 4/12/2026 (Ryzen 7 9800X3D): senza questi limiti 20 processi aprivano ~32 thread ciascuno (OpenBLAS usa tutti i core).
+REGOLA GPU (4/12/2026 sera): al massimo ~5 processi 'g' in totale. Ogni processo GPU tiene un contesto CUDA anche mentre aspetta
+in coda; con 11 processi la memoria della GTX 1080 Ti (condivisa con altri programmi) era piena e la GPU rallentava ~10x:
+riducendo da 11 a 5 processi le prove completate in 5 minuti sono passate da 28 a 269."""
 import os, subprocess, sys
 a=sys.argv[1:]
 if not a or len(a)%4: sys.exit(__doc__)
