@@ -30,5 +30,9 @@ Una dimostrazione certifica il **modello** (formule), non che il modello descriv
 | V009b | `PGD.pilot_opt_mono` | p*(K) è crescente in K: con più registrazioni conviene una quota di pilota maggiore | 2026-12-04 |
 | V009c | `PGD.regime_bounds` | 1/2 ≤ S*(2K)/S*(K) ≤ 1/√2 per ogni K>0: ogni raddoppio delle registrazioni vale fra −1,5 dB (aggancio dominante, K grande) e −3 dB (dati dominanti, K piccolo) | 2026-12-04 |
 | V009d | `PGD.separate_cap` | Se l'aggancio separato richiede S ≥ a0/p con a0 indipendente da K, allora S_req ≥ a0 per ogni K e p∈(0,1]: le registrazioni in più non scendono sotto a0 | 2026-12-04 |
+| V010a | `PGD.max_sum_le_sum_max` (`Pgdproofs/JointSeparate.lean`) | max_c Σ_k X_k(c) ≤ Σ_k max_c X_k(c) per ogni tabella finita (M>0 celle): la somma dei massimi per passaggio (ricevitore separato) non è mai sotto il massimo della somma (congiunto) | 2026-12-04 |
+| V010b | `PGD.excess_ratio`, `PGD.excess_ge`, `PGD.excess_eq_iff` | Modello degli eccessi di rumore e_sep = K·u, e_joint = √K·u (K ≥ 1, u > 0): rapporto √K, e_sep ≥ e_joint, uguaglianza sse K = 1 | 2026-12-04 |
+| V010c | `PGD.subgauss_max` | Con coda sub-gaussiana per cella come ipotesi (P(X_c ≥ m+s) ≤ exp(−s²/(2σ²)), s ≥ 0) e limite d'unione (V008a): P(∃c: X_c ≥ m + σ√(2 log(M/ε))) ≤ ε per 0 < ε ≤ M | 2026-12-04 |
+| V010d | `PGD.bit_cost_ratio`, `PGD.bit_cost_pow2` | H26: con esponente di soglia L(J) = log M + log J + c (M > 1, J ≥ 1, c ≥ 0): L(J)/L(1) ≤ 1 + log J/log M; con J = 2^B, L = log M + B·log 2 + c (ogni bit della firma costa log 2 nell'esponente) | 2026-12-04 |
 
 Nota V003: Lean verifica gli integrali e l'algebra a partire dalle espressioni dell'informazione di Fisher (modello del tono complesso in AWGN); non deriva quelle espressioni dalla densità. V003c/d (finestra non centrata) restano SYMBOLICALLY VERIFIED.

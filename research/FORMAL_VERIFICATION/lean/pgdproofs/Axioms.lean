@@ -42,3 +42,10 @@ import Pgdproofs
 #print axioms PGD.pilot_opt_mono
 #print axioms PGD.regime_bounds
 #print axioms PGD.separate_cap
+#print axioms PGD.max_sum_le_sum_max
+#print axioms PGD.excess_ratio
+#print axioms PGD.excess_ge
+#print axioms PGD.excess_eq_iff
+#print axioms PGD.subgauss_max
+#print axioms PGD.bit_cost_ratio
+#print axioms PGD.bit_cost_pow2

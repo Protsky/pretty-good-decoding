@@ -1,0 +1,13 @@
+V010a 20000 tabelle casuali: violazioni 0
+  K= 1 M=2000: E[somma dei max]=   3.45  E[max della somma]=  3.45  rapporto= 1.00  sqrtK=1.00
+  K= 4 M=2000: E[somma dei max]=  13.74  E[max della somma]=  6.87  rapporto= 2.00  sqrtK=2.00
+  K=16 M=2000: E[somma dei max]=  54.79  E[max della somma]= 13.93  rapporto= 3.93  sqrtK=4.00
+  K=64 M=2000: E[somma dei max]= 219.40  E[max della somma]= 27.58  rapporto= 7.95  sqrtK=8.00
+V010b rapporto = sqrt(K); soluzioni K*u=sqrt(K)*u per K>0: [1]
+V010c M=100 eps=0.1: soglia 3.717, P(max>=soglia) misurata 0.0100 <= 0.1: True
+V010c M=10000 eps=0.01: soglia 5.257, P(max>=soglia) misurata 0.0000 <= 0.01: True
+V010d 1+logJ/logM - L(J)/L(1) = c*log(J)/((c + log(M))*log(M))  (>=0 per c>=0)
+V010d 100000 casi: violazioni 0
+V010d log(2^B) - B log 2 = 0
+  M=1e+06: costo relativo per bit log2/logM = 0.0502 (in dB sulla soglia lineare in L: 0.213 dB)
+  M=1e+10: costo relativo per bit log2/logM = 0.0301 (in dB sulla soglia lineare in L: 0.129 dB)

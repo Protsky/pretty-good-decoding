@@ -42,6 +42,7 @@ def gacq_fast(w, profs=None, fmax=60., nb=6, threads=1, fc=0., fstep=.06):
     import modem2 as M2
     profs = tuple(M2.PROFS) if profs is None else profs
     cp, S = _setup(w, profs, fmax, None, fc, False); df = S['df']
+    _late_lock()
     S['Yg'] = cp.asarray(S['Y']); S['Rg'] = cp.asarray(S['R'])
     step = max(1, int(round(fstep/df))); ks = np.arange(int((fc-fmax)/df), int((fc+fmax)/df)+1, step)
     best = {j: (-1.,) for j in profs}; nd = S['nd']; pps = S['pps']; B = _batch(S, len(profs))
@@ -58,6 +59,7 @@ def gacq_grid(w, profs=None, fmax=60., nb=6, threads=1, fstep=.06):
     import modem2 as M2
     profs = tuple(M2.PROFS) if profs is None else profs
     cp, S = _setup(w, profs, fmax, fstep, 0., True); df = S['df']
+    _late_lock()
     S['Yg'] = cp.asarray(S['Y']); S['Rg'] = cp.asarray(S['R'])
     fr = np.arange(-fmax, fmax+1e-9, fstep); ii_all = np.array([int(round(f/df)) for f in fr])
     V = np.zeros((len(fr), len(profs), len(S['pps'])), np.float32); Dl = np.zeros_like(V); B = _batch(S, len(profs))
@@ -87,14 +89,33 @@ def _release(fh):
     try: fh.seek(0); msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
     finally: fh.close()
 
+import threading
+_tl = threading.local()
+def _late_lock():
+    """in modalita' coda (PGD_GPU_WAIT=1) il posto GPU si prende qui, dopo la preparazione su CPU (FFT del segnale):
+    4/12/2026, i processi in coda restavano fermi anche mentre chi aveva il posto lavorava sulla CPU."""
+    if getattr(_tl, 'want', False) and getattr(_tl, 'fh', None) is None:
+        import time
+        fh = _slot()
+        while fh is None: time.sleep(.05); fh = _slot()
+        _tl.fh = fh
+
 def _safe(gpu_fn, cpu_fn):
     """GPU se c'e' un posto libero, altrimenti CPU (stesso risultato, validato); memoria GPU liberata dopo ogni uso.
     Se la GPU esaurisce la memoria si ripiega sulla CPU."""
     def f(*a, **k):
+        if os.environ.get('PGD_GPU_WAIT') == '1':     # coda: aspetta un posto invece di ripiegare sulla CPU (il ripiego
+            import cupy as cp                          # costava ~10x); il posto si prende dopo la preparazione (_late_lock)
+            _tl.want = True; _tl.fh = None
+            try: return gpu_fn(*a, **k)
+            except (cp.cuda.memory.OutOfMemoryError, cp.cuda.runtime.CUDARuntimeError, cp.cuda.cufft.CuFFTError):
+                print('gacq_gpu: memoria GPU esaurita, ripiego sulla CPU', file=__import__('sys').stderr)
+                return cpu_fn(*a, **k)
+            finally:
+                _tl.want = False
+                if _tl.fh is not None:
+                    cp.get_default_memory_pool().free_all_blocks(); cp.fft.config.get_plan_cache().clear(); _release(_tl.fh); _tl.fh = None
         fh = _slot()
-        if fh is None and os.environ.get('PGD_GPU_WAIT') == '1':   # coda: aspetta un posto invece di ripiegare sulla CPU
-            import time                                          # (4/12/2026: il ripiego costava ~10x, prove da 1-2 ore)
-            while fh is None: time.sleep(.2); fh = _slot()
         if fh is None: return cpu_fn(*a, **k)
         import cupy as cp
         try: return gpu_fn(*a, **k)

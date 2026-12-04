@@ -12,7 +12,7 @@ def jobs():
     N=images.names(); J=[]
     for p in(.30,.15):
         for K in(2,4,8):
-            for o in(-8,-6,-4,-2,0):
+            for o in(-2,-4,-6,0,-8):
                 snr=10*np.log10(XS/(p*np.sqrt(K)))+o
                 for s in range(12): J.append(dict(id=f'p{p}_K{K}_o{o}_{s}',tag=f'p{p}_K{K}_o{o}',img=N[s%len(N)],seed=5000+s,p=p,K=K,o=o,snr=round(float(snr),3)))
     for K in(2,8):
