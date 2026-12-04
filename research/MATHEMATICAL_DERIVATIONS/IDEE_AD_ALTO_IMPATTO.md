@@ -100,3 +100,11 @@ distorsione attesa con esponente **γ/(1+γ)** (contro γ se l'SNR fosse noto).
 0,665 / 0,494 / 0,409 contro 0,667 / 0,500 / 0,400 previsti per γ = 0,5 / 1 / 1,5.
 **Da fare**: controllo di priorità (approccio broadcast di Shamai–Steiner, Ng–Gündüz–Goldsmith–Erkip per sorgenti
 gaussiane; qui sorgente a legge di potenza e regime a basso SNR); dimostrazione (Hölder); confronto con la scala di PGD.
+**Controllo di priorità S2: PARZIALMENTE NOTO.** Il nucleo variazionale è pubblicato: Tian, Steiner, Shamai, Diggavi
+(Technion CCIT 665, https://ece.technion.ac.il/wp-content/uploads/2021/01/publication_665-1.pdf), eq. (43):
+I(s) = (b f(s) s²/λ)^{1/(b+1)} con la condizione d/ds[f(s)s²] ≥ 0 — è esattamente la nostra forma generale con I→R, b→γ
+(a basso SNR il vincolo ∫R'/u integrato per parti dà lo stesso funzionale ∫R/u²). Anche Ng–Gündüz–Goldsmith–Erkip
+arXiv:0704.2659, eq. (21)–(25). Tutti per sorgente gaussiana. Non trovati: applicazione a sorgente a legge di potenza nel
+regime a basso SNR, caso esplicito log-uniforme (R ∝ s^{1/(1+γ)}), esponente γ/(1+γ) come prezzo dell'SNR ignoto.
+Da controllare ancora: Ng et al. arXiv:0705.3099 (costi di distorsione convessi generici). Da presentare come estensione
+di Tian et al. eq. (43), citandola.
