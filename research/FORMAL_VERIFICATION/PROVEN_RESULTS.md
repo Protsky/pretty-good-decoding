@@ -34,5 +34,9 @@ Una dimostrazione certifica il **modello** (formule), non che il modello descriv
 | V010b | `PGD.excess_ratio`, `PGD.excess_ge`, `PGD.excess_eq_iff` | Modello degli eccessi di rumore e_sep = K·u, e_joint = √K·u (K ≥ 1, u > 0): rapporto √K, e_sep ≥ e_joint, uguaglianza sse K = 1 | 2026-12-04 |
 | V010c | `PGD.subgauss_max` | Con coda sub-gaussiana per cella come ipotesi (P(X_c ≥ m+s) ≤ exp(−s²/(2σ²)), s ≥ 0) e limite d'unione (V008a): P(∃c: X_c ≥ m + σ√(2 log(M/ε))) ≤ ε per 0 < ε ≤ M | 2026-12-04 |
 | V010d | `PGD.bit_cost_ratio`, `PGD.bit_cost_pow2` | H26: con esponente di soglia L(J) = log M + log J + c (M > 1, J ≥ 1, c ≥ 0): L(J)/L(1) ≤ 1 + log J/log M; con J = 2^B, L = log M + B·log 2 + c (ogni bit della firma costa log 2 nell'esponente) | 2026-12-04 |
+| V011a | `PGD.chernoff_general` (`Pgdproofs/ChernoffTail.lean`) | Chernoff: P(X ≥ a) ≤ e^{−ta}·E[e^{tX}] per t ≥ 0 e e^{tX} integrabile (da Mathlib `measure_ge_le_exp_mul_mgf`) | 2026-12-04 |
+| V011b | `PGD.exp_mgf_integral`, `PGD.mgf_expMeasure_one`, `PGD.integrable_exp_expMeasure_one` | Legge esponenziale di media 1 (`expMeasure 1` di Mathlib): per t < 1, E[e^{tX}] = 1/(1−t) ed e^{tX} è integrabile | 2026-12-04 |
+| V011c | `PGD.mgf_sum_exp` | Somma di n esponenziali di media 1 indipendenti: E[e^{tS}] = (1/(1−t))^n per t < 1 | 2026-12-04 |
+| V011d | `PGD.tail_sum_exp` | Coda della statistica di una cella sotto solo rumore (n blocchi non coerenti): P(S ≥ n(1+δ)) ≤ exp(−n(δ − log(1+δ))) per δ > 0, con l'esponente di V008b. Toglie l'ipotesi sulle code di V008c per il modello a blocchi esponenziali (resta ipotesi in V010c, coda sub-gaussiana) | 2026-12-04 |
 
 Nota V003: Lean verifica gli integrali e l'algebra a partire dalle espressioni dell'informazione di Fisher (modello del tono complesso in AWGN); non deriva quelle espressioni dalla densità. V003c/d (finestra non centrata) restano SYMBOLICALLY VERIFIED.

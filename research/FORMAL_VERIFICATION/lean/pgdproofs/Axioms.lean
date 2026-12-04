@@ -49,3 +49,10 @@ import Pgdproofs
 #print axioms PGD.subgauss_max
 #print axioms PGD.bit_cost_ratio
 #print axioms PGD.bit_cost_pow2
+#print axioms PGD.chernoff_general
+#print axioms PGD.exp_mgf_integral
+#print axioms PGD.gammaPDF_one_one_toReal
+#print axioms PGD.mgf_expMeasure_one
+#print axioms PGD.integrable_exp_expMeasure_one
+#print axioms PGD.mgf_sum_exp
+#print axioms PGD.tail_sum_exp

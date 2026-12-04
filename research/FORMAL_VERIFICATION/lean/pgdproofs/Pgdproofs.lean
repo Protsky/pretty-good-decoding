@@ -3,3 +3,4 @@ import Pgdproofs.DopplerRate
 import Pgdproofs.SearchPrice
 import Pgdproofs.PilotLaw
 import Pgdproofs.JointSeparate
+import Pgdproofs.ChernoffTail
