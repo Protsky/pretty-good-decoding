@@ -11,8 +11,18 @@ Nicchia: collegamenti critici a segnale debolissimo (modalità sicura, antenna a
 coordinate, piccole sonde. Traccia in `HYPOTHESIS_BACKLOG.md` (H16–H20, più H9–H15 e iter. 7–8).
 
 ## Iterazioni
-1–7 e 10 chiuse; 8 (scala fitta, verifica 8b del margine continuo), 9 (Doppler variabile) e 11 (difetti RF) in corso.
-Dettagli in `RESEARCH_LOG.md`. Verifica formale: V001–V005 e `Shannon.lean` dimostrati (`FORMAL_VERIFICATION/PROVEN_RESULTS.md`).
+1–8, 10, 11 chiuse (8b parziale). In corso: 9 fase 2 (ricerca della velocità del Doppler, `res_rate2.jsonl` in pausa
+per dare la GPU alla 014, riprende saltando gli id fatti), 12 (non regressione di `PRODUCT/pgd_next`: A, B, D identici o nel
+rumore; C in corso su CPU; E da fare), 13 (soglia d'aggancio, assorbita dalla 014), **14 (T1 "prezzo della ricerca")**.
+Verifica formale: V001–V010 (`FORMAL_VERIFICATION/PROVEN_RESULTS.md`): V007 ricerca del Doppler, V008 prezzo della ricerca,
+V009 legge del pilota ottimo (C2), V010 separato contro congiunto e costo dei bit nella firma.
+
+## Traccia matematica (dal 4/12 pomeriggio, richiesta dell'utente: teoremi nuovi utili alle agenzie)
+`MATHEMATICAL_DERIVATIONS/T1_prezzo_della_ricerca.md`: modello che prevede la soglia d'aggancio misurata entro ~0,5 dB;
+C1 (separato ~0,3 dB per raddoppio di K, congiunto ~1,5 dB) e C2 (pilota ottimo crescente con K, dimostrata in Lean);
+H26 (bit nella firma quasi gratuiti). Controllo di priorità: T1 noto nella sostanza; dicotomia C1 e forma chiusa C2 non
+trovate in letteratura (da confermare). Lezione: per le immagini il limite a K ≤ 8 è il codice dei dati; il guadagno grande
+dell'aggancio congiunto è nei messaggi brevi (segno di vita, telemetria d'emergenza).
 
 ## Ambiente su questo PC (Windows 11, Ryzen 7 9800X3D 16 thread, 31 GB, GTX 1080 Ti 11 GB)
 - Python `.venv\Scripts\python.exe` (3.12) con CuPy (CUDA 12) per l'aggancio su GPU.
@@ -21,11 +31,11 @@ Dettagli in `RESEARCH_LOG.md`. Verifica formale: V001–V005 e `Shannon.lean` di
 - Lean: `research\FORMAL_VERIFICATION\lean\pgdproofs`, `lake build`; assiomi con `lake env lean Axioms.lean`.
 
 ## Prossima azione esatta
-1. Quando finiscono: confronto appaiato di 007 (`res_p30.jsonl` contro `res_p15.jsonl`, `report.py A B tag`) e di 008
-   (`res_mid.jsonl`: i profili intermedi decodificano a soglia e a −0,5 dB come quelli esistenti?), decisioni e registri.
-2. Iterazione 9 (H16): curva di rottura della baseline al variare della velocità del Doppler (`EXPERIMENTS/009_doppler_rate/`),
-   poi ricevitore con ricerca anche sulla velocità del Doppler; formula della perdita di coerenza verificata in Lean.
-3. Poi H19 (soglia del "segno di vita"), H17 (stazioni indipendenti), H14 (senza tasso fisso).
+1. 014: `analisi.py` su `res_joint.jsonl`/`res_vote.jsonl` (aggancio congiunto con tempi noti contro voto, stessi semi);
+   `smoke_dec.py` e poi `run_dec.py` (decodifica completa con informazione laterale); `run_pil.py` (C2: pilota 7/10/15% a K=8).
+2. Riprendere 009 con 1–2 processi `g` (`PGD_GPU_WAIT=1 PGD_RATEV=2`) e chiudere H16; poi 012 E.
+3. H26 sperimentale (firme di Hadamard + trasformata veloce), H11 (codice a basso tasso: leva vera per le immagini).
+Coda GPU: `PGD_GPU_WAIT=1` (il posto si prende dopo la preparazione su CPU); al massimo 12 processi miei.
 
 ## Riproducibilità
 - Immagini di prova: `research/BENCHMARKS/bench/images.py` (12 da scikit-image + 12 NASA in `research/BENCHMARKS/nasa/`).
