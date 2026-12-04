@@ -18,7 +18,7 @@ XS=7.5e-4; P=.30
 def jobs():
     N=images.names(); J=[]
     for K in (2,4,8):
-        for o in (-4,-2,-6,0):
+        for o in (-4,-8,-2,-6,-10,0):         # -8,-10: la previsione T1 mette il congiunto a -6,6...-7,9 dB (previsione.py)
             snr=10*np.log10(XS/(P*np.sqrt(K)))+o
             for s in range(12): J.append(dict(id=f'N{K}_o{o}_{s}',tag=f'N{K}_o{o}',img=N[s%len(N)],seed=7000+s,K=K,o=o,snr=round(float(snr),3)))
     return J

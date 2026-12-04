@@ -27,3 +27,12 @@ set ARM=com_joint & C:\Users\donat\Desktop\pretty-good-decoding\.venv\Scripts\py
 
 **Prova di funzionamento** (N=2, o=0, seme 7000): `com_joint` profilo 6, frequenza 14,005 Hz, ok (14,6 s);
 `priv_sep` profilo 6, frequenze di entrambe le stazioni giuste, ok (28,8 s).
+
+## Previsione T1 calcolata prima dei dati (`previsione.py`)
+| N | separato (o) | congiunto (o) |
+|---|---|---|
+| 2 | −4,3 | −6,6 |
+| 4 | −3,2 | −7,2 |
+| 8 | −2,0 | −7,6 |
+| 16 | −0,9 | −7,9 |
+Griglia allargata a o ∈ {0, −2, −4, −6, −8, −10} perché con la griglia iniziale il congiunto sarebbe stato 12/12 ovunque.
