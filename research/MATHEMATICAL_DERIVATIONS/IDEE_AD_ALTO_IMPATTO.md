@@ -70,3 +70,21 @@ test di somma globale (Prop. 2.1) raggiunge già l'ordine ottimo μ² ≍ M/K. P
 Beaulieu–Hopkins–McLane (JSAC 1990, intercettazione di salti di frequenza, ricevitore "average likelihood") e Chung (GLR per
 segnali a salti multipli). Lezione: il nucleo di S1 è statistica nota; l'uso pratico (ricevitore a massimo morbido per
 passaggi con incognite private) resta da misurare: braccio `priv_soft` in `015_station_network`.
+
+## S1b — Diagramma di fase esatto del test "somma dei massimi per blocco" (candidato, 4/12 notte)
+**Modello**: K = M^α blocchi, M celle N(0,1) per blocco, una cella per blocco con media μ (posizione uniforme e
+indipendente). Statistica: Σ_k max_c X_{k,c} (= *maximum test* di Addario-Berry et al. 2010 per la classe dei trasversali).
+**Enunciato congetturato** (in unità ρ = μ²/(2 ln M)):
+  ρ_SM(α) = (1 − √(α/2))²  per 0 ≤ α < 2;  μ² ≍ M²/K (a meno di log) per α > 2.
+**Verifica numerica** (`014_search_price/s1b_fase.py`, momenti esatti per blocco, somma normale): μ/√(2 ln M) converge al
+valore previsto: α=0,5 → 0,541/0,528/0,522 (M=1e3/1e5/1e7) contro 0,500; α=1 → 0,328/0,316/0,311 contro 0,293;
+α=1,5 → 0,169/0,152/0,146 contro 0,134 (convergenza lenta, correzioni logaritmiche).
+**Confronto con il confine ottimo** (sparse mixture di Ingster/Donoho–Jin con n = KM, ε = 1/M, β = 1/(1+α), convertito
+in unità di 2 ln M: ρ_opt = (√(1+α) − √α)² per α ≤ 1/3; (1−α)/2 per 1/3 ≤ α ≤ 1; → 0 per α > 1):
+- per 1/3 ≤ α ≤ 1: **ρ_SM − ρ_opt = (√α − 1/√2)²**, un quadrato perfetto: il test del massimo è asintoticamente ottimo
+  **solo per α = 1/2 (K = √M)**, dove le due frontiere sono tangenti; altrove è strettamente peggiore;
+- per α ≤ 1/3 è peggiore di una costante nell'esponente; per 1 < α < 2 il massimo ha soglia ~ √(2 ln M)·(1−√(α/2)) mentre
+  l'ottimo scende polinomialmente: perdita illimitata.
+**Da verificare**: (1) che il confine ottimo del modello a blocchi coincida con quello della sparse mixture (indicazione
+da Castro–Tánczos, arXiv:1702.07899, caso con supporto rinnovato); (2) dimostrazione rigorosa di ρ_SM; (3) letteratura:
+Jin 2004 ("multiple looks"), test del massimo per blocchi.
