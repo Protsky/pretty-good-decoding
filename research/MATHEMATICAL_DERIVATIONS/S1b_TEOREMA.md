@@ -1,0 +1,52 @@
+# S1b — Stato del candidato teorema (separato dalle dimostrazioni algebriche V025)
+
+Documento di lavoro: distingue ciò che è **dimostrato**, ciò che è **verificato numericamente** e ciò che è **congetturato**.
+Le dimostrazioni algebriche (V025-ALG) non dipendono dalla catena probabilistica (V025-PROB): una correzione a quest'ultima
+non le tocca.
+
+## 1. Modello
+- Parametri: M ≥ 2 celle per blocco, K blocchi, ampiezza μ > 0. Regime asintotico: M → ∞, K = ⌊M^α⌋, α ∈ (0, 2) fisso,
+  μ = √(2ρ ln M) con ρ fisso.
+- H0: X_{k,c} iid N(0,1), k = 1..K, c = 1..M.
+- H1: per ogni blocco k una posizione C_k uniforme su {1..M}, indipendente fra blocchi e dal rumore;
+  X_{k,c} = μ·1{c = C_k} + Z_{k,c}, Z iid N(0,1).
+- Statistica in esame: T_SM = Σ_k max_c X_{k,c} (somma dei massimi per blocco; coincide con il *maximum test* di
+  Addario-Berry, Broutin, Devroye, Lugosi 2010 sulla classe dei trasversali).
+- Criterio: P_H0(errore) + P_H1(errore) → 0 (rivelazione riuscita) oppure → 1 (fallita), con soglia scelta al meglio.
+
+## 2. Enunciati
+**(A) Soglia del test somma-dei-massimi — CONGETTURA (V025-PROB in corso, non dimostrata).**
+Per 0 < α < 2: il test riesce se ρ > ρ_SM(α) := (1 − √(α/2))² e fallisce se ρ < ρ_SM(α).
+
+**(B) Confine ottimo — da verificare in letteratura.** Ipotesi di lavoro: coincide con il confine della *sparse mixture*
+(Ingster 1997; Donoho–Jin 2004) con n = KM osservazioni e frazione ε = 1/M, cioè β = 1/(1+α); in unità di 2 ln M:
+ρ_opt(α) = (√(1+α) − √α)² per α ≤ 1/3; (1−α)/2 per 1/3 ≤ α ≤ 1; 0 (scala polinomiale) per α > 1.
+Punto aperto: l'equivalenza fra il modello a blocchi (esattamente un segnale per blocco) e la mistura di Bernoulli.
+
+**(C) Confronto — algebra, V025-ALG.**
+(C1) per 1/3 ≤ α ≤ 1: ρ_SM(α) − (1−α)/2 = (√α − 1/√2)² ≥ 0, uguaglianza sse α = 1/2;
+(C2) tangenza in α = 1/2 (stesso valore 1/4 e stessa derivata −1/2);
+(C3) per 0 < α ≤ 1/3: ρ_SM(α) > (√(1+α) − √α)²;
+(C4) per 1 < α < 2: ρ_SM(α) > 0 = ρ_opt(α).
+
+## 3. Evidenza numerica (non è una dimostrazione del limite)
+`EXPERIMENTS/014_search_price/s1b_fase.py`: momenti esatti per blocco, somma su K con approssimazione normale. Rapporto
+μ/√(2 ln M) alla soglia del 75%: α = 0,5 → 0,541 / 0,528 / 0,522 per M = 10³ / 10⁵ / 10⁷ (previsto 0,500); α = 1 →
+0,328 / 0,316 / 0,311 (previsto 0,293). Convergenza lenta, compatibile con correzioni O(ln ln M / ln M).
+
+## 4. Perché massimo e somma sono ottimi in un solo punto (spiegazione euristica, da rendere rigorosa)
+Nel regime centrale (1/2 < β < 3/4 nella notazione di Donoho–Jin) il test ottimo (Higher Criticism / rapporto di
+verosimiglianza) trae informazione dalle osservazioni vicine al livello **2μ**: sotto H1 il secondo momento del rapporto
+di verosimiglianza è dominato dalle celle col segnale che superano ~2μ (spostamento esponenziale della media gaussiana).
+La somma dei massimi invece "guarda" ogni blocco solo al livello del suo massimo tipico, **√(2 ln M)**. I due livelli
+coincidono quando 2μ = √(2 ln M), cioè ρ = 1/4, e sul confine ottimo ρ_opt = (1−α)/2 = 1/4 ⇔ **α = 1/2**.
+Altrove il massimo legge il blocco al livello sbagliato: troppo alto (α < 1/2, butta via eccedenze utili) o troppo basso
+(α > 1/2, il massimo del rumore copre il segnale). La perdita (√α − 1/√2)² misura lo scarto fra i due livelli.
+Se questa lettura regge, il risultato ha una forma generale: *un test che legge ogni blocco a un livello fisso è ottimo
+esattamente dove quel livello coincide con il livello informativo del rapporto di verosimiglianza*.
+
+## 5. Criteri per dichiararlo una scoperta (concordati con l'utente)
+Teorema con modello esplicito, ipotesi di indipendenza e distribuzione, regime asintotico dichiarato, dimostrazione
+della soglia (A) in entrambe le direzioni, confronto con il confine minimax (B) nello stesso modello, dimostrazione
+rigorosa dei regimi subottimali, nessuna ipotesi nascosta nella notazione asintotica. Più il controllo bibliografico
+(Jin 2004 in particolare).
