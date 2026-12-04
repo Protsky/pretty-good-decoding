@@ -155,4 +155,61 @@ theorem crb_freq (A T N0 : ℝ) (hA : A ≠ 0) (hT : T ≠ 0) (hN : N0 ≠ 0) :
   field_simp
   ring
 
+/-! ### V005 (iter. 8) — perdita da granularità di una scala di profili, regime lineare
+Con SNR = gradino + `u`, `u` uniforme in `[0, D]`, la frazione di byte ottenuta è `exp(-a u)` (`a = ln 10 / 10`);
+la media è `(1 - exp(-aD))/(aD)`. -/
+
+theorem ladder_mean (a D : ℝ) (ha : 0 < a) (hD : 0 < D) :
+    (1 / D) * ∫ u in (0 : ℝ)..D, exp (-a * u) = (1 - exp (-a * D)) / (a * D) := by
+  have hderiv : ∀ x ∈ Set.uIcc (0 : ℝ) D,
+      HasDerivAt (fun u => -exp (-a * u) / a) (exp (-a * x)) x := by
+    intro x _
+    have h0 : HasDerivAt (fun u : ℝ => -a * u) (-a) x := by
+      simpa using (hasDerivAt_id' x).const_mul (-a)
+    have h : HasDerivAt (fun u => exp (-a * u)) (exp (-a * x) * (-a)) x := h0.exp
+    have h2 : HasDerivAt (fun u => -exp (-a * u) / a) (-(exp (-a * x) * (-a)) / a) x :=
+      h.neg.div_const a
+    convert h2 using 1
+    field_simp
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
+    (by apply Continuous.intervalIntegrable; fun_prop)]
+  simp
+  field_simp
+  ring
+
+/-- Limiti: `exp(-x) < (1 - exp(-x))/x < 1` per `x > 0` (caso peggiore < media < scala continua). -/
+theorem ladder_bounds (x : ℝ) (hx : 0 < x) :
+    exp (-x) < (1 - exp (-x)) / x ∧ (1 - exp (-x)) / x < 1 := by
+  have he : 0 < exp (-x) := exp_pos _
+  have h1 : x + 1 < exp x := by linarith [add_one_lt_exp hx.ne']
+  have h2 : -x + 1 < exp (-x) := add_one_lt_exp (by linarith)
+  have hmul : exp (-x) * exp x = 1 := by rw [← exp_add]; simp
+  constructor
+  · rw [lt_div_iff₀ hx]
+    nlinarith
+  · rw [div_lt_one hx]
+    linarith
+
+/-- Monotonia: la frazione media `(1 - exp(-x))/x` è strettamente decrescente su `x > 0`
+(passo più fitto ⇒ più byte in media). -/
+theorem ladder_antitone : StrictAntiOn (fun x : ℝ => (1 - exp (-x)) / x) (Set.Ioi 0) := by
+  have hd : ∀ x : ℝ, 0 < x → HasDerivAt (fun x : ℝ => (1 - exp (-x)) / x)
+      ((exp (-x) * x - (1 - exp (-x))) / x ^ 2) x := by
+    intro x hx
+    have h := ((hasDerivAt_neg x).exp.const_sub 1).div (hasDerivAt_id x) hx.ne'
+    convert h using 1
+    · funext y; simp only [Pi.div_apply, id]
+    · simp only [id]; ring
+  apply strictAntiOn_of_deriv_neg (convex_Ioi 0)
+  · intro x hx
+    exact (hd x hx).continuousAt.continuousWithinAt
+  · intro x hx
+    rw [interior_Ioi] at hx
+    rw [(hd x hx).deriv]
+    apply div_neg_of_neg_of_pos _ (pow_pos hx 2)
+    have h1 : x + 1 < exp x := by linarith [add_one_lt_exp (ne_of_gt hx)]
+    have hmul : exp (-x) * exp x = 1 := by rw [← exp_add]; simp
+    have he : 0 < exp (-x) := exp_pos _
+    nlinarith
+
 end PGD

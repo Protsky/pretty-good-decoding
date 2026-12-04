@@ -12,3 +12,6 @@ import Pgdproofs
 #print axioms PGD.fisher_cross_zero
 #print axioms PGD.fisher_ff
 #print axioms PGD.crb_freq
+#print axioms PGD.ladder_mean
+#print axioms PGD.ladder_bounds
+#print axioms PGD.ladder_antitone
