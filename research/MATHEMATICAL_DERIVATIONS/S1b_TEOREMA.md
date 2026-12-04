@@ -103,3 +103,14 @@ la sua; da qui la Higher Criticism, che adatta la soglia). S1b ne è con buona p
 identificato "massimo per blocco ≈ soglia al livello √(2 ln M)" (in unità di Donoho–Jin s = 1/(1+α), che varia con α).
 Nuovo resta solo: forma esplicita per il modello a blocchi, identità del gap, lettura come ricevitore. **Novità matematica
 debole**; non va presentato come scoperta. Il collegamento con il REM (S1c) è in controllo di priorità.
+
+## 9. Controllo di priorità S1c (REM): PARZIALMENTE NOTO
+- Il dizionario "rapporto di verosimiglianza = funzione di partizione del REM, soglia di rivelazione = transizione di
+  condensazione, troncamento di Ingster = troncamento di Bovier" è pubblicato: Narang, Perkins, Wee, *Optimal Detection of
+  Planted Stars via a Random Energy Model*, arXiv:2602.15585 (2026) (grafi); paradigma analogo per tensori con spike:
+  Chen, Handschy, Lerman, arXiv:1809.06790. Da citare come precedenti diretti.
+- Non trovati: la famiglia di test S_θ indicizzata dalla temperatura nel modello a blocchi K = M^α; la frontiera
+  √ρ ≥ c/2 + (1−α)/(4c) con ottimo in θ* = μ; la lettura del massimo come "prezzo della fase congelata".
+- Con §8 (test a soglia fissa) il quadro è: il contenuto nuovo di S1/S1b/S1c è una formulazione unificata e alcune formule
+  esplicite per il modello a blocchi, non un meccanismo nuovo. Valutazione: materiale per una nota tecnica onesta, non una
+  scoperta matematica.
