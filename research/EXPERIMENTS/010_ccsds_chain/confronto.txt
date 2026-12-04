@@ -1,0 +1,15 @@
+target    SNR |   standard (K,F)     ok   byte   PSNR |  PGD ok   byte   PSNR
+   -20  -20.0 |        (1784, 1)   0/12      0    nan |  12/12     133  24.51
+   -20  -20.5 |        (1784, 1)   0/12      0    nan |   8/12      89  23.90
+   -15  -15.0 |        (3568, 1)  12/12    442  26.43 |  12/12     459  29.11
+   -15  -15.5 |        (3568, 1)  12/12    442  26.43 |  12/12     459  29.11
+   -10  -10.0 |        (7136, 2)  12/12   1776  34.26 |  12/12    1524  34.81
+   -10  -10.5 |        (7136, 2)  12/12   1776  34.26 |  12/12    1524  34.81
+    -5   -5.0 |        (7136, 6)  12/12   5328  41.71 |  12/12    4509  41.99
+    -5   -5.5 |        (7136, 6)  12/12   5328  41.71 |  12/12    4509  41.99
+
+appaiato per immagine, SNR = target (immagine assente = esclusa; conteggio dei casi senza immagine a parte)
+ -20 dB: coppie  0, dPSNR medio +nan dB (min +nan, max +nan), Wilcoxon p=nan | solo PGD 12, solo standard 0
+ -15 dB: coppie 12, dPSNR medio +2.68 dB (min +1.16, max +4.97), Wilcoxon p=0.0005 | solo PGD 0, solo standard 0
+ -10 dB: coppie 12, dPSNR medio +0.55 dB (min -0.08, max +1.41), Wilcoxon p=0.0010 | solo PGD 0, solo standard 0
+  -5 dB: coppie 12, dPSNR medio +0.27 dB (min -0.87, max +3.98), Wilcoxon p=0.9097 | solo PGD 0, solo standard 0

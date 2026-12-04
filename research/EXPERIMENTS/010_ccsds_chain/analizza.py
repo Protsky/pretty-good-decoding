@@ -38,3 +38,15 @@ for t in(-20,-15,-10,-5):
         pv=[r['psnr'] for r in pp if r.get('psnr') is not None]
         sv=[p for p in ps if p is not None]
         print(f'{t:6d} {snr:6.1f} | {str(best):>16s} {ok:3d}/{len(v):<2d} {nb:6.0f} {np.mean(sv) if sv else float("nan"):6.2f} | {po:3d}/{len(pp):<3d} {np.mean([r["bytes"] for r in pp]) if pp else 0:6.0f} {np.mean(pv) if pv else float("nan"):6.2f}')
+# confronto appaiato per immagine (stesse 12 immagini): PSNR PGD - PSNR standard, a SNR = target
+from scipy.stats import wilcoxon
+print('\nappaiato per immagine, SNR = target (immagine assente = esclusa; conteggio dei casi senza immagine a parte)')
+for t in(-20,-15,-10,-5):
+    cand=[(k[1],k[2]) for k in g if k[0]==t and k[3]==t]
+    best=max(cand,key=lambda KF:np.mean([p if p is not None else 0. for p in [psnr_std(r['seed']-5000,r['nbytes']) for r in g[(t,KF[0],KF[1],t)]]]))
+    S={r['seed']-5000:psnr_std(r['seed']-5000,r['nbytes']) for r in g[(t,best[0],best[1],t)]}
+    Pp={r['seed']-1000:r.get('psnr') for r in P if r.get('tag')==f'mono{t}_at' and r['seed']-1000<12}
+    d=[Pp[s]-S[s] for s in range(12) if S.get(s) is not None and Pp.get(s) is not None]
+    only_p=sum(1 for s in range(12) if S.get(s) is None and Pp.get(s) is not None); only_s=sum(1 for s in range(12) if S.get(s) is not None and Pp.get(s) is None)
+    w=wilcoxon(d).pvalue if len(d)>=6 and any(d) else float('nan')
+    print(f'{t:4d} dB: coppie {len(d):2d}, dPSNR medio {np.mean(d) if d else float("nan"):+.2f} dB (min {min(d) if d else float("nan"):+.2f}, max {max(d) if d else float("nan"):+.2f}), Wilcoxon p={w:.4f} | solo PGD {only_p}, solo standard {only_s}')
