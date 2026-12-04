@@ -43,3 +43,14 @@ Classe di novità: A tecnica nota · B combinazione/implementazione nuova · C p
 | H13 | U5 rivisto: stima MMSE dei coefficienti degli strati falliti dalle LLR; per costruzione non peggiora l'MSE atteso rispetto a non usarli | qualità sotto soglia, senza inventare dettagli | alto | classe C; teorema MMSE dimostrabile in Lean |
 | H14 | Trasmissione senza tasso fisso (incrementale nel tempo): il ricevitore si ferma appena il CRC passa | risolve la granularità senza conoscere l'SNR | alto | alternativa a H6 per collegamenti senza bilancio noto |
 | H15 | Equalizzatore migliore per eco lungo, per rendere CP 8 valido anche nel fading md | +5,7% energia anche su HF | medio | segue dall'iter. 2 |
+
+## Traccia "agenzie spaziali" (4 dicembre 2026): cosa servirebbe perché PGD interessi
+Nicchia: collegamenti critici a segnale debolissimo (modalità sicura, antenna a basso guadagno, eventi critici), stazioni multiple
+non coordinate, piccole sonde oltre l'orbita bassa. Non i collegamenti principali ad alto rate (già vicini al limite con CCSDS).
+| ID | Ipotesi | Perché conta | Costo |
+|---|---|---|---|
+| H16 | Robustezza alla **velocità di variazione del Doppler** (Hz/s): oggi il canale del banco ha solo offset costante + deriva di clock; il pilota coerente su 60 s si rompe con un chirp Doppler | requisito per eventi critici e manovre; senza questo PGD non è credibile per lo spazio | medio |
+| H17 | **Ricezione distribuita**: K stazioni economiche, ognuna sotto soglia, con ritardi, offset e oscillatori *indipendenti*; aggancio e combinazione congiunti | rete di stazioni piccole/amatoriali; l'audit v4 avverte che con incognite indipendenti il guadagno dell'aggancio congiunto sparisce: va misurato | medio-alto |
+| H18 | **Confronto equo con lo standard**: stessa energia, banda, durata — CCSDS 122 + turbo CCSDS contro PGD, in bit e in qualità d'immagine | senza questo confronto un'agenzia non legge oltre | alto; CCSDS 122 solo con permesso dell'utente |
+| H19 | **Soglia minima di "segno di vita"**: a quale C/N0 PGD consegna almeno un identificativo/stato verificato (pochi byte con CRC) contro i toni di segnalazione usati nelle modalità sicure | valore diretto in caso di anomalia | basso-medio |
+| H20 | **Prova su catena RF reale** (SDR in trasmissione e ricezione, attenuatori) | passa da simulazione a misura | richiede hardware e permesso |
