@@ -29,4 +29,5 @@ Classe di novità: A tecnica nota · B combinazione/implementazione nuova · C p
 2. ~~Iter. 3 — Bit-flip + CRC~~ RESPINTA.
 3. ~~Iter. 4 — Quantificare U2~~ fatto: vedi U2.
 5. Iter. 6 — Esperimento C003: firma mista (30 chip noti + 30 chip dati) nel profilo profondo.
-4. Iter. 5 — Bilancio di collegamento per spazio profondo (direzione 7).
+4. ~~Iter. 5 — Bilancio spazio profondo~~ fatto.
+6. Iter. 7 — H6: scala di profili fitta / tasso adattivo (perdita da granularità fino a ~5 dB).
