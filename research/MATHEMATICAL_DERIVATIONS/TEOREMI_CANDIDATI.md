@@ -23,3 +23,14 @@ onesta della novità (controllo di letteratura fatto solo dove indicato). Ordine
   nei messaggi brevi.
 - Due risultati negativi registrati: H21 (ricerca del Doppler separabile, nessun guadagno di calcolo) e H26 (firme progettate:
   le casuali sono già al limite di Welch).
+
+## T4 — lunghezza di pareggio dei messaggi brevi (dai dati del beacon, 4/12 sera)
+**Congettura**: con M celle di ricerca e probabilità d'errore ε, l'energia totale per consegnare B bit nella firma è
+E(B) ≈ E₁·(B + B_be), con **B_be = log₂(M/ε)** (≈ 25 bit con tempi noti, ≈ 32 senza). "Farsi trovare costa quanto
+trasmettere B_be bit." Conseguenze: sotto ~25 bit il messaggio paga soprattutto la ricerca; un beacon a 2 bit (toni)
+potrebbe portare 32 bit per soli +3,2 dB di energia totale ((32+25,4)/(2+25,4)).
+**Evidenze**: Monte Carlo del modello B (`014_search_price/t4_lunghezza.py`, soglia 90%, K=1): da 1 a 12 bit E_b/N0 scende di
+9,67 dB contro 9,27 previsti da 10·log10(1+B_be/B); scarto residuo ≤ 0,4 dB. Nel regime a pochi blocchi il limite d'unione
+(V012d/V013) dà λ* ≈ 4L/n, quindi energia n·λ* ≈ 4·ln2·(B + log₂(2M/ε)): la legge è lineare esattamente lì.
+**Da fare**: Lean (V019), misura con il beacon a B = 1, 2, 6, 12 bit, controllo di letteratura (overhead di sincronismo
+"equivalente in bit" nei pacchetti corti).
