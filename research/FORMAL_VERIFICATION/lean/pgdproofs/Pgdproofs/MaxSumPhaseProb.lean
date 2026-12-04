@@ -1,5 +1,6 @@
 import Mathlib
 import Pgdproofs.MaxSumPhaseAlg
+import Pgdproofs.MaxSumTail
 
 /-!
 # V025-PROB — S1b: catena probabilistica per il test somma-dei-massimi (importa ALG, non viceversa)
@@ -15,6 +16,9 @@ Notazione: `M` celle per registrazione, `LM = ln M > 0`, `K = M^α = e^{α·LM}`
 * `need_of_K` (V025-PROB e1): `cσ/√(e^{α LM}) = cσ·e^{−(α/2) LM}`.
 * `maxsum_threshold` (V025-PROB e2): da P1 e P2 (forma esponenziale), `x ≥ 1 − √(α/2 + ε(M))`.
 * `maxsum_threshold_K` (V025-PROB e3): la stessa conclusione con P2 nella forma `Δ ≥ cσ/√K`, `K = e^{α LM}`.
+* `maxsum_threshold_gauss` (V026g): (P1) non più ipotesi: si usa `p1_gauss_clean` (V026, modello gaussiano, con le sue
+  ipotesi H-ind e H-Mill e la condizione di dominanza) con `C = 2L`, `L = √(2 ln M)`, scarto `η` esplicito:
+  `x + η ≥ 1 − √(α/2 + (log(2L) − log cσ)/LM)`. Resta (P2).
 -/
 
 open Real
@@ -49,5 +53,16 @@ theorem maxsum_threshold_K {Δ C cs x α LM : ℝ} (hC : 0 < C) (hcs : 0 < cs) (
     (hup : Δ ≤ C * exp (-((1 - x) ^ 2 * LM))) (hneed : cs / Real.sqrt (exp (α * LM)) ≤ Δ) :
     1 - Real.sqrt (α / 2 + (Real.log C - Real.log cs) / LM) ≤ x :=
   maxsum_threshold hC hcs hLM hup (by rw [← need_of_K]; exact hneed)
+
+/-- V026g: soglia del test somma-dei-massimi con (P1) dimostrata nel modello gaussiano (V026f) invece che assunta. -/
+theorem maxsum_threshold_gauss {Δ cs x η α LM L A : ℝ} (hcs : 0 < cs) (hLM : 0 < LM) (hL0 : 0 < L)
+    (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
+    (hΔ : Δ ≤ x * L * exp (-((1 - x - η) ^ 2 * LM)) + x * L * exp (-A))
+    (hdom : (1 - x - η) ^ 2 * LM ≤ A) (hneed : cs * exp (-(α / 2 * LM)) ≤ Δ) :
+    1 - Real.sqrt (α / 2 + (Real.log (2 * L) - Real.log cs) / LM) ≤ x + η := by
+  have hP1 := p1_gauss_clean hL0 hx0 hx1 hΔ hdom
+  have e : (1 - x - η) ^ 2 = (1 - (x + η)) ^ 2 := by ring
+  rw [e] at hP1
+  exact maxsum_threshold (by positivity) hcs hLM hP1 hneed
 
 end PGD

@@ -166,3 +166,10 @@ import Pgdproofs
 #print axioms PGD.need_of_K
 #print axioms PGD.maxsum_threshold
 #print axioms PGD.maxsum_threshold_K
+#print axioms PGD.tail_adv_le
+#print axioms PGD.split_event
+#print axioms PGD.gauss_upper_tail
+#print axioms PGD.one_sub_pow_le_exp'
+#print axioms PGD.p1_gauss
+#print axioms PGD.p1_gauss_clean
+#print axioms PGD.maxsum_threshold_gauss

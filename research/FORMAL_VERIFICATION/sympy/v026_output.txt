@@ -1,0 +1,23 @@
+--- M = 1e+03: L = sqrt(2 ln M) = 3.717
+ eta=0.1: t=3.345  H-Mill: 1-Phi(t)=4.111e-04 >= 4.067e-04: True  | (M-1)*phi*t/(1+t^2) = 0.406
+   x=0.2 mu=0.743: Delta=2.7581e-03  limite V026e=5.2035e-01  (rapporto   188.67)  dominanza=False  limite pulito 2L e^(..)=2.519e-01
+   x=0.4 mu=1.487: Delta=2.0564e-02  limite V026e=1.2547e+00  (rapporto    61.01)  dominanza=False  limite pulito 2L e^(..)=1.322e+00
+   x=0.6 mu=2.230: Delta=9.4853e-02  limite V026e=2.6831e+00  (rapporto    28.29)  dominanza=False  limite pulito 2L e^(..)=3.992e+00
+   x=0.8 mu=2.974: Delta=3.0150e-01  limite V026e=4.7557e+00  (rapporto    15.77)  dominanza=True  limite pulito 2L e^(..)=6.938e+00
+ eta=0.2: t=2.974  H-Mill: 1-Phi(t)=1.472e-03 >= 1.449e-03: True  | (M-1)*phi*t/(1+t^2) = 1.45
+   x=0.2 mu=0.743: Delta=2.7581e-03  limite V026e=2.3662e-01  (rapporto    85.79)  dominanza=False  limite pulito 2L e^(..)=6.183e-01
+   x=0.4 mu=1.487: Delta=2.0564e-02  limite V026e=8.4188e-01  (rapporto    40.94)  dominanza=True  limite pulito 2L e^(..)=2.462e+00
+   x=0.6 mu=2.230: Delta=9.4853e-02  limite V026e=2.2161e+00  (rapporto    23.36)  dominanza=True  limite pulito 2L e^(..)=5.639e+00
+   x=0.8 mu=2.974: Delta=3.0150e-01  limite V026e=3.6727e+00  (rapporto    12.18)  dominanza=True  limite pulito 2L e^(..)=7.434e+00
+--- M = 1e+05: L = sqrt(2 ln M) = 4.799
+ eta=0.1: t=4.319  H-Mill: 1-Phi(t)=7.848e-06 >= 7.814e-06: True  | (M-1)*phi*t/(1+t^2) = 0.781
+   x=0.2 mu=0.960: Delta=1.1559e-04  limite V026e=4.4272e-01  (rapporto  3830.16)  dominanza=False  limite pulito 2L e^(..)=3.405e-02
+   x=0.4 mu=1.919: Delta=2.8737e-03  limite V026e=9.8658e-01  (rapporto   343.31)  dominanza=False  limite pulito 2L e^(..)=5.397e-01
+   x=0.6 mu=2.879: Delta=3.3287e-02  limite V026e=2.3395e+00  (rapporto    70.28)  dominanza=False  limite pulito 2L e^(..)=3.405e+00
+   x=0.8 mu=3.839: Delta=1.9608e-01  limite V026e=5.1786e+00  (rapporto    26.41)  dominanza=True  limite pulito 2L e^(..)=8.553e+00
+ eta=0.2: t=3.839  H-Mill: 1-Phi(t)=6.181e-05 >= 6.140e-05: True  | (M-1)*phi*t/(1+t^2) = 6.14
+   x=0.2 mu=0.960: Delta=1.1559e-04  limite V026e=1.7278e-02  (rapporto   149.47)  dominanza=True  limite pulito 2L e^(..)=1.521e-01
+   x=0.4 mu=1.919: Delta=2.8737e-03  limite V026e=3.0834e-01  (rapporto   107.30)  dominanza=True  limite pulito 2L e^(..)=1.521e+00
+   x=0.6 mu=2.879: Delta=3.3287e-02  limite V026e=1.8228e+00  (rapporto    54.76)  dominanza=True  limite pulito 2L e^(..)=6.055e+00
+   x=0.8 mu=3.839: Delta=1.9608e-01  limite V026e=3.8471e+00  (rapporto    19.62)  dominanza=True  limite pulito 2L e^(..)=9.597e+00
+violazioni del limite V026e: 0 su 16

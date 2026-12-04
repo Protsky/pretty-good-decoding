@@ -101,5 +101,12 @@ Una dimostrazione certifica il **modello** (formule), non che il modello descriv
 | V025-ALG c | `PGD.low_regime`, `PGD.low_regime_strict` | Per 0 ≤ α ≤ 1/3: (√(1+α) − √α)² ≤ (1 − √(α/2))², stretta per α > 0 | 2026-12-04 |
 | V025-ALG d | `PGD.continuity_regimes` | (√(4/3) − √(1/3))² = 1/3 = (1 − 1/3)/2 | 2026-12-04 |
 | V025-PROB e | `PGD.need_of_K`, `PGD.maxsum_threshold`, `PGD.maxsum_threshold_K` (`Pgdproofs/MaxSumPhaseProb.lean`, importa ALG) | Soglia del test somma-dei-massimi, x = μ/√(2 ln M), K = e^{α ln M}: x ≥ 1 − √(α/2 + ε(M)) con ε(M) = (log C − log cσ)/ln M esplicito. **Ipotesi**: (P1) vantaggio per registrazione Δ ≤ C·e^{−(1−x)² ln M}, C > 0 (coda gaussiana del massimo, non dimostrata); (P2) Δ ≥ cσ/√K, cσ > 0 (necessità, da V015e/V022c con le loro ipotesi); ln M > 0. Nessun o(1) nascosto | 2026-12-04 |
+| V026a | `PGD.tail_adv_le` (`Pgdproofs/MaxSumTail.lean`, importa solo Mathlib) | Modello gaussiano: Δ = E[max(Z₀+μ, N)] − E[N'] ≤ μ·P(N ≤ Z₀ + μ) (con E[max(Z₀,N)] = E[N'], scambiabilità dichiarata) | 2026-12-04 |
+| V026b | `PGD.split_event` | P(N ≤ Z₀+μ) ≤ P(t−μ ≤ Z₀) + P(N ≤ t) per ogni t | 2026-12-04 |
+| V026c | `PGD.gauss_upper_tail` | Z₀ ~ N(0,1), s ≥ 0: P(Z₀ ≥ s) ≤ e^{−s²/2} (Chernoff con mgf_gaussianReal) | 2026-12-04 |
+| V026d | `PGD.one_sub_pow_le_exp'` | (1−q)^m ≤ e^{−mq} per q ≤ 1 | 2026-12-04 |
+| V026e | `PGD.p1_gauss` | (P1) nel modello gaussiano: con t = L(1−η), L = √(2 ln M), μ = xL, 0 ≤ x ≤ 1−η: Δ ≤ μ·e^{−(1−x−η)² ln M} + μ·e^{−(M−1)φ(t)t/(1+t²)}, φ(t) = e^{−(1−η)² ln M}/√(2π). **Ipotesi dichiarate**: (H-ind) P(N ≤ t) ≤ (1−q)^{M−1} (indipendenza delle celle; dimostrabile con V022e); (H-Mill) q ≥ φ(t)t/(1+t²), q ≤ 1 (disuguaglianza di Mill, non in Mathlib); scambiabilità E[max(Z₀,N)] = E[N'] | 2026-12-04 |
+| V026f | `PGD.p1_gauss_clean` | Se (1−x−η)² ln M ≤ (M−1)φ(t)t/(1+t²) (dominanza) e x ≤ 1: Δ ≤ 2√(2 ln M)·e^{−(1−x−η)² ln M}: (P1) con C = 2√(2 ln M) e scarto η espliciti | 2026-12-04 |
+| V026g | `PGD.maxsum_threshold_gauss` (`Pgdproofs/MaxSumPhaseProb.lean`) | V025-PROB senza l'ipotesi (P1): x + η ≥ 1 − √(α/2 + (log(2√(2 ln M)) − log cσ)/ln M), usando V026e/f (con H-ind, H-Mill, dominanza); resta (P2) | 2026-12-04 |
 
 Nota V003: Lean verifica gli integrali e l'algebra a partire dalle espressioni dell'informazione di Fisher (modello del tono complesso in AWGN); non deriva quelle espressioni dalla densità. V003c/d (finestra non centrata) restano SYMBOLICALLY VERIFIED.

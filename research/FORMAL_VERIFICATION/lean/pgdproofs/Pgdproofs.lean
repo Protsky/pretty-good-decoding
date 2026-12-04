@@ -18,4 +18,5 @@ import Pgdproofs.Independence
 import Pgdproofs.OscillatorLaw
 import Pgdproofs.NeedleHaystacks
 import Pgdproofs.MaxSumPhaseAlg
+import Pgdproofs.MaxSumTail
 import Pgdproofs.MaxSumPhaseProb
