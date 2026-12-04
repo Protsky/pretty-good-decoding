@@ -167,3 +167,7 @@ Bradley et al. ION GNSS 2010, letteratura radar sulla "collapsing loss".
   solo se le incognite (frequenza, deriva, ritardo) sono comuni o note relativamente.
 - **Misure appaiate (014, solo aggancio, pilota 30%, 12 semi)**: K=2, 4 dB sotto la soglia stimata: separato 3/12,
   congiunto 12/12 (McNemar p=0,004); K=4, −4 dB: separato **0/12**, congiunto **12/12** (p<0,001).
+- **H26, progetto delle firme (`014_search_price/firme.py`)**: con somma non coerente a blocchi da 10 periodi conta la
+  correlazione per blocco. 64 firme casuali: energia raccolta in media da una firma sbagliata 0,100 (peggiore 0,400); insieme
+  ottimizzato 0,086 (0,367), che coincide con il limite di Welch (J−L)/(L(J−1)) = 0,0857. **Risultato negativo**: le firme
+  casuali sono già quasi ottime, il guadagno del progetto è trascurabile.
