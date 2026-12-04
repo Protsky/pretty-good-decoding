@@ -9,6 +9,8 @@ def ssim(a,b):
 def job(j):
     from bench import images, channels
     import modem2 as M2, gaps as G
+    if os.environ.get('PGD_GPU')=='1':      # aggancio su GPU (validato identico alla CPU: confronta_gpu.py)
+        from bench import gacq_gpu; gacq_gpu.install()
     t=time.time(); r=dict(j)
     try:
         im=images.load(j['img']) if j.get('img') else None
