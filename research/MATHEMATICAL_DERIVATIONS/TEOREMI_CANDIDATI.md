@@ -1,0 +1,25 @@
+# Teoremi candidati legati a PGD (4 dicembre 2026, sera)
+
+Elenco ragionato: per ogni candidato enunciato, perché conta per le agenzie, stato (Lean / numeri / dati), e una stima
+onesta della novità (controllo di letteratura fatto solo dove indicato). Ordine: novità × utilità.
+
+| # | Enunciato (forma breve) | Perché conta | Stato | Novità stimata |
+|---|---|---|---|---|
+| 1 | **C1 – dicotomia separato/congiunto**: con incognite private per registrazione/stazione la soglia d'aggancio scende come ~log K (0,3 dB per raddoppio); con incognite comuni come 1/√K (1,5 dB) | reti di piccole stazioni, più passaggi DSN, sonde in emergenza | Lean V008d (congiunto), V014+V015 (separato, con ipotesi sui momenti dichiarate); Monte Carlo fino a K=64; **dati 014: K=4, −4 dB: 0/12 contro 12/12** | meccanismo noto (collective detection, arraying), legge quantitativa e regola per le reti **non trovate** (controllo approfondito) |
+| 1b | Corollario reti: senza riferimento comune (GPSDO / tempi noti) aggiungere stazioni quasi non aiuta l'aggancio; con riferimento comune ~6 dB a 16 stazioni | progetto di reti amatoriali/universitarie | previsione T1 scritta prima dei dati; esperimento 015 pronto | come 1 |
+| 2 | **T3 – densità ottima della scala di profili**: efficienza della scala a passo D in forma chiusa η(D) = (1−e^{−βD})/(βD) (β = 0,213/dB dai dati) e passo ottimo D* = c/A che bilancia perdita di quantizzazione e prezzo delle firme (log J) | quanti profili deve avere un sistema a degrado graduale | formula chiusa verificata sulla tabella dell'iter. 8 (61,5% contro 63,2% a 5 dB); Lean V016 in corso | combinazione probabilmente nuova (quantizzazione della scala + prezzo della ricerca); da verificare |
+| 3 | **C2 – pilota ottimo crescente con K**: p* = a√K/(a√K+b) | ripartire l'energia della sonda secondo quante volte la si ascolterà | Lean V009; verifica sui dati in corso (pilota 7/10/15% a K=8) | forma p*(K) non trovata; algebra elementare |
+| 4 | **Tetto del guadagno di più passaggi per le immagini**: con aggancio separato il guadagno di K passaggi è limitato (V009d) e, con V014, solo logaritmico; serve aggancio congiunto per sfruttare i passaggi | spiega perché accumulare passaggi rende meno del previsto | catena V009d + V014 + V015 già in Lean (da enunciare come teorema unico) | probabilmente nuovo come enunciato di sistema |
+| 5 | **Soglia certificata del "segno di vita"**: dalla catena V011–V012 una soglia C/N0 con probabilità d'errore garantita ≤ ε per un beacon con J messaggi | margini certificati per le modalità sicure | ingredienti in Lean (V011, V012, V010d); beacon misurato (6 bit a −35,5 dB al 50%, K=1) | il valore è la certificazione, non la matematica |
+| 6 | **Bit nella firma**: ogni bit costa log 2 nell'esponente (V010d); firme casuali già al limite di Welch | beacon con stato invece dei toni | Lean V010d; Welch: noto | basso (Welch noto), utile come regola di progetto |
+| 7 | **Dicotomia anche per la velocità del Doppler**: se la velocità del Doppler è privata per passaggio il prezzo della sua ricerca si paga per passaggio; comune (effemeridi) si paga una volta | eventi critici con dinamica | solo idea | da esplorare |
+| 8 | H13: stima MMSE degli strati falliti non peggiora mai l'MSE atteso | qualità sotto soglia | idea | matematica nota; formalizzazione nuova |
+| 9 | H14: trasmissione senza tasso fisso con arresto al CRC: energia attesa contro tasso fisso con SNR incerto | collegamenti senza bilancio noto | idea | in gran parte nota (codici rateless) |
+
+## Lezioni finora
+- Restringere la ricerca (tempi noti) vale poco: 0,5–0,8 dB (V013). Il guadagno grande viene dal **sommare prima di
+  massimizzare** (C1).
+- Per le immagini con pochi passaggi il limite è il codice dei dati (C2 sui numeri reali); il prezzo della ricerca domina
+  nei messaggi brevi.
+- Due risultati negativi registrati: H21 (ricerca del Doppler separabile, nessun guadagno di calcolo) e H26 (firme progettate:
+  le casuali sono già al limite di Welch).
