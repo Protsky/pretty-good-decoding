@@ -74,3 +74,59 @@ certificate.
 - **H25 prima stima (solo modello, `segno_vita.py`)**: tutta la potenza nella firma (4 bit circa, 18 messaggi), trama da
   59,7 s: soglia C/N0 ≈ −2,5 dB-Hz con 1 registrazione; con 16 registrazioni −4,1 dB-Hz (ricevitore di oggi) contro
   −10,5 dB-Hz (congiunto con tempi noti). Da confrontare con le soglie dei toni beacon solo quando avrò una fonte che le dà.
+
+## C2 applicata ai nostri numeri (`014_search_price/c2_numeri.py`, stima)
+Costanti: aggancio congiunto `a = p·S·√K` alla soglia del modello B (1,54e-4); dati `b = (1−p)·S·K` dalla soglia dell'iter. 7
+(1,18e-2, nell'ipotesi che a K=8 il limite sia la decodifica, come suggerisce il modello A che mette l'aggancio a −29,5 dB).
+
+| K | p* congiunto | S* congiunto | p* separato | S* separato | guadagno |
+|---|---|---|---|---|---|
+| 1 | 0,013 | −19,22 | 0,019 | −19,19 | 0,03 dB |
+| 8 | 0,036 | −28,15 | 0,101 | −27,84 | 0,31 dB |
+| 16 | 0,050 | −31,10 | 0,173 | −30,49 | 0,60 dB |
+| 64 | 0,094 | −36,91 | 0,420 | −34,97 | 1,94 dB |
+
+**Lettura.** (1) Per le immagini con poche registrazioni il limite è la decodifica dei dati: l'aggancio congiunto vale
+0,3 dB a K=8, 2 dB a K=64. (2) La legge spiega l'iter. 7 (15% meglio di 30% a K=8) e prevede l'ottimo attuale a ~10%:
+previsione verificabile. (3) Il guadagno grande è nel regime dei **messaggi brevi** (segno di vita, telemetria
+d'emergenza), dove l'energia è quasi tutta prezzo della ricerca: lì il congiunto vale 3–6 dB (H25).
+(4) Per le immagini la leva vera resta il codice dei dati (H11): lì il divario da Shannon misurato è ≥ 1,58 dB.
+
+## Congettura C1 — perché il ricevitore separato cresce solo come log K (argomento euristico)
+Per registrazione il profilo giusto vale `Y = max(S, N_max)` e uno sbagliato `X ≈ N_max` (massimo di M celle, coda
+esponenziale → Gumbel di scala ~1). La somma su K vince se `K·Δ(λ) ≳ √K·σ·√(2 ln J)`, con `Δ(λ) = E[(S − N_max)^+]`.
+Sotto la soglia della singola registrazione `Δ(λ) ~ exp(−(t_M − λ))`, quindi `λ_A(K) ≈ λ_1 − ½·ln K`: in unità lineari
+la soglia scende di una costante per raddoppio, in dB di ~0,3 dB (misurato nel Monte Carlo: 0,33). Con incognite
+comuni la statistica è una sola somma e vale √K. Dimostrazione formale: da fare (servono code di Gumbel).
+
+## Idea H26 (da esplorare): messaggio d'emergenza nella firma con codici di Hadamard
+Le firme dei profili sono 60 segni ±1. Con 64 firme di Hadamard (6 bit) tutte le correlazioni si calcolano insieme
+con una trasformata di Walsh-Hadamard veloce dentro l'aggancio: il costo d'energia cresce solo come `ln(M·J)`
+(T1), quindi 6 bit di stato costano poco più del solo "segno di vita".
+
+## H26 — i bit nella firma costano quasi nulla (modello, soglia 90%, `014_search_price/h26.py`)
+| K | J messaggi (bit) | C/N0 separato | C/N0 congiunto |
+|---|---|---|---|
+| 1 | 2 (1) | −1,77 | −1,34 |
+| 1 | 4096 (12) | −0,33 | −0,41 |
+| 16 | 2 (1) | −3,92 | −9,61 |
+| 16 | 18 (4,2) | −3,36 | −9,44 |
+| 16 | 1024 (10) | −3,08 | −9,06 |
+Passare da 1 a 10–12 bit di stato costa ~0,5–1,4 dB di C/N0 (prezzo ∝ ln(M·J), con M ≫ J). Con 16 registrazioni e
+tempi noti il messaggio di emergenza da 10 bit sta a −9 dB-Hz contro −3 dB-Hz del ricevitore separato (6 dB).
+Regola di progetto proposta: un beacon a toni con pochi stati spreca l'energia "pagata" per la ricerca; conviene
+caricare la firma con 6–12 bit (codici di Hadamard / firme quasi ortogonali). Va confrontato con i toni reali quando ne
+avrò le soglie da una fonte.
+
+## Controllo di priorità (ricerca web, sola lettura di titoli/abstract — da approfondire)
+- **T1** (costo ∝ log del numero di celle): **noto** nella sostanza (valori estremi, Pfa globale in GNSS). Nuova solo la
+  presentazione con le J firme e come "prezzo energetico".
+- **C1**: il ramo congiunto (√K, perdita d'integrazione non coerente) è **noto** (Borio & Akos 2008; letteratura GNSS
+  sulla post-detection integration). La dicotomia log K contro √K legata a incognite condivise o private per
+  registrazione **non trovata**: probabilmente nuova come enunciato quantitativo.
+- **C2**: la ripartizione pilota/dati è un tema noto (GNSS: BeiDou B1C, Won et al. TAES 2012) ma per un singolo
+  ricevitore; la forma chiusa p*(K) crescente con le registrazioni **non trovata** (confidenza media: è una derivazione
+  elementare, potrebbe stare in rapporti JPL/ESA non indicizzati).
+- **Formalizzazione**: esistono teoremi di Shannon in Coq e probabilità per comunicazioni in HOL; **nessuna** legge di
+  progetto di aggancio/pilota formalizzata in Lean trovata.
+- Da leggere prima di dichiarare novità: tesi di Borio sull'acquisizione GNSS, Won et al. 2012, rapporti TDA 42-103/42-104.
