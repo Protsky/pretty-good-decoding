@@ -142,11 +142,14 @@ def to_bb(w,os=4):
     return np.fft.ifft(Y)*nb/n0
 def mf(z,df,os=4):
     n0=len(z); t=np.arange(n0)/(FB*os); z=z*np.exp(-2j*np.pi*df*t); return np.fft.ifft(np.fft.fft(z)*rrc(np.fft.fftfreq(n0,1/(FB*os))))
+FOLDAVG=False
 FOLD=None   # prefisso ciclico riusato: campioni [FOLD,CP) sommati alla coda del simbolo (energia recuperata)
 def win(r):
     """blocchi (NS,L) -> simboli in frequenza; con FOLD somma la parte pulita del prefisso alla coda (fino a +0.39 dB)"""
     w=r[:,CP:].copy()
-    if FOLD is not None: w[:,N-CP+FOLD:]+=r[:,FOLD:CP]
+    if FOLD is not None:
+        if FOLDAVG: w[:,N-CP+FOLD:]=(w[:,N-CP+FOLD:]+r[:,FOLD:CP])/2   # media: meno rumore, nessuna diafonia (SNR alto)
+        else: w[:,N-CP+FOLD:]+=r[:,FOLD:CP]                           # somma: tutta l'energia (SNR basso)
     return np.fft.fft(w,axis=1)/np.sqrt(N)
 def sample(z,t0,ppm,os=4):
     from scipy.ndimage import map_coordinates

@@ -9,7 +9,8 @@ MONO=np.array([0,0,0,1.,0])
 PROFS=list(range(7))+list(range(8,14))   # profilo 7 (pilota 10%) escluso: fallito nelle prove
 def setp(i,off=OFF,share=None):
     deep=i in(6,7); share=(MONO if (i>=8 or deep) else SHARE) if share is None else share; tg=-20 if deep else TARGETS[i%8]; Mo.A_PIL=(.30 if i==6 else .10) if deep else (.10 if tg<=-15 else .06); Mo.A_AN=(.02 if tg>=0 else .006) if (i<6) else 0.
-    Mo.FOLD=(int(__import__('os').environ.get('PGD_FOLD','10')) if tg<=-5 else None) if __import__('os').environ.get('PGD_FOLD','10')!='off' else None
+    fe=__import__('os').environ.get('PGD_FOLD','10'); Mo.FOLD=None if fe=='off' else int(fe); Mo.FOLDAVG=tg>-5
+    if Mo.FOLDAVG and __import__('os').environ.get('PGD_FOLDAVG','1')=='0': Mo.FOLD=None
     a=share/share.sum()*(1-Mo.A_PIL-Mo.A_AN); thr=tg+off+10*np.log10(2500/FB); s=10**(thr/10)
     sz=[];al=[];acc=Mo.A_AN+a.sum()
     for l in range(len(a)):
