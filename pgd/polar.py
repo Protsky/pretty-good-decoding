@@ -15,11 +15,16 @@ def _phi(x):
     big = np.sqrt(np.pi / x) * np.exp(-x / 4) * (1 - 10 / (7 * np.maximum(x, 60.)))
     return np.where(lx < _LX[-1], np.exp(np.interp(lx, _LX, _LY)), big)
 def _phiinv(y):
-    # inversa numerica monotona (bisezione vettoriale in log)
-    y = np.clip(y, 1e-300, 1.); lo = np.full(y.shape, np.log(1e-7)); hi = np.full(y.shape, 9.)
-    for _ in range(60):
-        m = (lo + hi) / 2; v = _phi(np.exp(m)); big = v > y; lo = np.where(big, m, lo); hi = np.where(big, hi, m)
-    return np.exp((lo + hi) / 2)
+    """inversa per interpolazione della tabella (phi monotona decrescente); coda: Newton sull'asintotica"""
+    y = np.clip(y, 1e-300, 1.); ly = np.log(y)
+    x = np.exp(np.interp(-ly, -_LY, _LX))
+    tail = ly < _LY[-1]
+    if tail.any():
+        t = np.full(int(tail.sum()), 60.); lt = ly[tail]
+        for _ in range(40):
+            f = .5 * np.log(np.pi / t) + np.log1p(-10 / (7 * t)) - t / 4 - lt; t = np.maximum(t + f / (.5 / t + .25), 1.)
+        x[tail] = t
+    return x
 def ga(m):
     """m: medie LLR dei bit codificati (ordine del decodificatore) -> medie dei canali sintetici u_phi"""
     Z = np.asarray(m, float)[None, :]
@@ -58,7 +63,7 @@ def _fb(st, taps):
         if taps[j]: r ^= (st >> j) & 1
     return r
 @njit(cache=True)
-def scl(ch, frozen, L, taps=np.zeros(0, np.int64)):
+def scl(ch, frozen, L, taps):
     """ch: LLR dei bit codificati (N=2^n), frozen: maschera (1=congelato).
     Ritorna (decisioni per percorso sui bit informativi [L,K], metriche [L], attivo [L]) ordinati per metrica."""
     N = len(ch); n = 0
@@ -203,7 +208,8 @@ def conv(u, taps):
         if t: v[j + 1:] ^= u[:len(u) - j - 1]
     return v
 PAC = np.array([0, 1, 1, 0, 1, 1], np.int64)     # 1+D^2+D^3+D^5+D^6 (0o133)
-def decode(ch, K, design, L=32, check=None, taps=np.zeros(0, np.int64)):
+NOTAPS = np.zeros(0, np.int64)
+def decode(ch, K, design, L=32, check=None, taps=NOTAPS):
     N = len(ch); A = info_set(N, K, design); fr = np.ones(N, np.int8); fr[A] = 0
     out, pm, ok = scl(np.ascontiguousarray(ch, dtype=np.float64), fr, L, taps)
     for i in range(L):

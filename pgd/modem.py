@@ -89,7 +89,7 @@ def fec_dec(c,l,b):
         n=nc(k); h,ok=Tb.decode(np.bincount(np.arange(M)%n,c,n),k,24,lambda h:crc_ok(h,l,b)); return h,ok
     import polar as Pl
     N,A=pol_info(k); ch=np.bincount(pol_map(N,M),c,N); fr=np.ones(N,np.int8); fr[A]=0
-    out,pm,ok=Pl.scl(np.ascontiguousarray(ch,dtype=np.float64),fr,LIST)
+    out,pm,ok=Pl.scl(np.ascontiguousarray(ch,dtype=np.float64),fr,LIST,Pl.NOTAPS)
     for i in range(LIST):
         if not ok[i]: break
         h=out[i].astype(np.int64)
