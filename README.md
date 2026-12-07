@@ -86,11 +86,11 @@ python iq.py decode capture.cu8 --rate 240000 --offset 25000 received.png
 
 | `--target` | Works down to about | Picture size | Typical use |
 |---|---|---|---|
-| `5` | +5 dB | ~23 kB | clean link, best quality |
-| `0` | 0 dB | ~10 kB | phone → computer in a room |
-| `-10` | −10 dB | ~1.2 kB | very quiet / far away |
-| `-20` | −20 dB | ~130 B | thumbnail, deep noise |
-| `-25` | needs several recordings combined | ~100 B | below −25 dB |
+| `5` | +5 dB | ~24 kB | clean link, best quality |
+| `0` | 0 dB | ~10.6 kB | phone → computer in a room |
+| `-10` | −10 dB | ~1.35 kB | very quiet / far away |
+| `-20` | −20 dB | ~145 B | thumbnail, deep noise |
+| `-25` | needs several recordings combined | ~110 B | below −25 dB |
 
 - Default: layered, so the quality drops in steps when the signal is weaker than planned.
 - `--mono`: all power in one layer. Better quality at the target, but nothing below it.
@@ -104,7 +104,7 @@ python iq.py decode capture.cu8 --rate 240000 --offset 25000 received.png
 ## Version 2: what changed and what it is worth
 
 Two changes, both measured on the same simulated channels (random start, ±40 Hz offset, ±40 ppm clock drift),
-old and new receiver side by side (`tools/bench.py`):
+old and new receiver side by side (`tools/bench.py`), with the version 1 picture sizes:
 
 - **Channel code**: the CCSDS-polynomial turbo code + repetition is replaced by a **polar code with CRC-aided
   list decoding** (list 32, Gaussian-approximation construction, 2^15 with repetition or 2^18 punctured).
@@ -119,6 +119,10 @@ old and new receiver side by side (`tools/bench.py`):
 | `-10` layered at −11 dB: bytes recovered (PSNR) | 104 B (15.8 dB) | **864 B (20.7 dB)** |
 | `0` layered at −1 dB: bytes recovered (PSNR) | 967 B (21.9 dB) | **2319 B (24.4 dB)** |
 | `-10 --mono`, HF fading (2 paths, 0.5 Hz Doppler) at −9 dB: complete pictures | 0 % | **75 %** |
+
+The margin gained is then spent on **larger pictures at the same `--target`**: +10 % bytes at −20…−5 dB,
++3…4 % at 0 and +5 dB. Checked: `-20 --mono` now carries 147 B (was 133 B) and still decodes 12/12 at −20 dB
+(50 % at −20.75 dB); `-10 --mono` carries 1666 B (was 1524 B) and decodes 12/12 at −10.5 dB.
 
 Code alone (known channel, `tools/genie.py`): the polar code beats the old turbo code by 0.25 dB on the 133-byte
 layer and by 0.1–0.17 dB on 1.5–4.5 kB layers. Version 2 cannot decode version 1 recordings by default:
@@ -183,4 +187,5 @@ Più registrazioni della stessa trasmissione si possono decodificare insieme per
 **Versione 2**: codice polare con decodifica a lista (al posto del turbo) e riuso dell'energia del prefisso
 ciclico in ricezione. Misurato: +0,55 dB sul profilo `-20 --mono` (50 % di immagini complete a −21,15 dB invece
 di −20,6 dB), 864 byte invece di 104 sul profilo `-10` a −11 dB, 75 % di immagini complete invece di 0 % con
-fading HF a −9 dB. Le registrazioni della versione 1 si decodificano con `--turbo`.
+fading HF a −9 dB. Il margine guadagnato diventa immagini più grandi a parità di `--target` (+10 % di byte
+sotto −5 dB, +3…4 % sopra). Le registrazioni della versione 1 si decodificano con `--turbo`.

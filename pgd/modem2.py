@@ -11,6 +11,8 @@ def setp(i,off=OFF,share=None):
     deep=i in(6,7); share=(MONO if (i>=8 or deep) else SHARE) if share is None else share; tg=-20 if deep else TARGETS[i%8]; Mo.A_PIL=(.30 if i==6 else .10) if deep else (.10 if tg<=-15 else .06); Mo.A_AN=(.02 if tg>=0 else .006) if (i<6) else 0.
     fe=__import__('os').environ.get('PGD_FOLD','10'); Mo.FOLD=None if fe=='off' else int(fe); Mo.FOLDAVG=tg>-5
     if Mo.FOLDAVG and __import__('os').environ.get('PGD_FOLDAVG','1')=='0': Mo.FOLD=None
+    # margine recuperato dalla versione 2 (codice polare + prefisso riusato): profili piu' capienti a parita' di soglia
+    gcut=0. if Mo.CODE=='turbo' else float(__import__('os').environ.get('PGD_GCUT', '0.4' if tg<=-5 else '0.2'))
     a=share/share.sum()*(1-Mo.A_PIL-Mo.A_AN); thr=tg+off+10*np.log10(2500/FB); s=10**(thr/10)
     sz=[];al=[];acc=Mo.A_AN+a.sum()
     for l in range(len(a)):
@@ -18,7 +20,7 @@ def setp(i,off=OFF,share=None):
         acc-=a[l]; sinr=a[l]*s[l]/(1+acc*s[l])
         gap=1.7; B=0
         for _ in range(4):
-            R=.5*np.log2(1+sinr*10**(-gap/10)); B=int(R*M/8)-4; gap=2.9 if B<40 else 2.3 if B<90 else 2.05 if B<250 else 1.75 if B<900 else 1.65
+            R=.5*np.log2(1+sinr*10**(-(gap-gcut)/10)); B=int(R*M/8)-4; gap=2.9 if B<40 else 2.3 if B<90 else 2.05 if B<250 else 1.75 if B<900 else 1.65
         if B<14:                      # troppo poco per uno strato: la potenza passa allo strato successivo
             if l+1<len(a): a[l+1]+=a[l]; acc+=0
             continue
