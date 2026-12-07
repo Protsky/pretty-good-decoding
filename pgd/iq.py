@@ -202,7 +202,7 @@ def decode(z,fs,offset,verbose=True,fmax=5000,gaps=True,direct=False):
     if verbose: print(f"pilota {d['q']:.1f} sigma, errore {d['f']:+.1f} Hz, deriva {d['drift']:+.3f} Hz/s, percorso {tag}, bin filtrati {nn}",flush=True)
     return o,n,al,log,gi,d,a
 if __name__=='__main__':
-    a=sys.argv[1:]; dr='--direct' in a; a=[q for q in a if q!='--direct']; o={'--rate':240000.,'--offset':25000.,'--range':5000.}
+    a=sys.argv[1:]; dr='--direct' in a; Mo.CODE='turbo' if '--turbo' in a else Mo.CODE; a=[q for q in a if q not in('--direct','--turbo')]; o={'--rate':240000.,'--offset':25000.,'--range':5000.}
     for k in o:
         if k in a: i=a.index(k); o[k]=float(a[i+1]); del a[i:i+2]
     if len(a)!=3 or a[0]!='decode': sys.exit(__doc__)

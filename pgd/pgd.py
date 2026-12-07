@@ -7,6 +7,7 @@
   --target: -20 -15 -10 -5 0 5, oppure -25 = profondo (pilota forte, per sommare passaggi)
   --freq HZ: in decode, scostamento atteso del segnale se l'oscillatore e' calibrato (ricerca +-2 Hz invece di +-60)
   --mono: tutta la potenza su un punto di lavoro (nessun margine sotto soglia)
+  --turbo: codice turbo della versione 1 (per decodificare registrazioni vecchie); default: codice polare
 """
 import sys, numpy as np, source as S, modem as Mo, modem2 as M2
 from scipy.io import wavfile
@@ -30,7 +31,9 @@ def main():
         if k in a: i=a.index(k); o[k]=float(a[i+1]); del a[i:i+2]
     if o['--freq'] is not None:
         import eqlong; eqlong.FC=o['--freq']
-    fade='--fading' in a; mono='--mono' in a; video='--video' in a; a=[x for x in a if x not in('--fading','--mono','--video')]
+    fade='--fading' in a; mono='--mono' in a; video='--video' in a
+    if '--turbo' in a: Mo.CODE='turbo'
+    a=[x for x in a if x not in('--fading','--mono','--video','--turbo')]
     if video: mono=True
     if len(a)<3 or a[0] not in('encode','decode','sim') or int(o['--target']) not in M2.TARGETS[:6]+[-25]: sys.exit(__doc__)
     if a[0]=='decode':

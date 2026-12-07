@@ -101,6 +101,34 @@ python iq.py decode capture.cu8 --rate 240000 --offset 25000 received.png
 - Medium or even low volume is fine: in our tests a barely audible signal still decoded.
 - Start recording a few seconds before playing; the silence is found automatically.
 
+## Version 2: what changed and what it is worth
+
+Two changes, both measured on the same simulated channels (random start, ±40 Hz offset, ±40 ppm clock drift),
+old and new receiver side by side (`tools/bench.py`):
+
+- **Channel code**: the CCSDS-polynomial turbo code + repetition is replaced by a **polar code with CRC-aided
+  list decoding** (list 32, Gaussian-approximation construction, 2^15 with repetition or 2^18 punctured).
+  The 32-bit CRC per layer is unchanged: still no invented pictures.
+- **Cyclic prefix reuse**: the receiver adds the clean part of each symbol's cyclic prefix to the symbol tail,
+  recovering energy that was thrown away (up to +0.23 dB). Receiver-only.
+
+| Test | Version 1 | Version 2 |
+|---|---|---|
+| `-20 --mono`, AWGN: SNR for 50 % complete pictures | −20.6 dB | **−21.15 dB** (+0.55 dB) |
+| `-20 --mono`: Eb/N0 at 50 % (all overheads: pilot, prefix, CRC, unknown time/frequency/clock) | +0.87 dB | **+0.32 dB** |
+| `-10` layered at −11 dB: bytes recovered (PSNR) | 104 B (15.8 dB) | **864 B (20.7 dB)** |
+| `0` layered at −1 dB: bytes recovered (PSNR) | 967 B (21.9 dB) | **2319 B (24.4 dB)** |
+| `-10 --mono`, HF fading (2 paths, 0.5 Hz Doppler) at −9 dB: complete pictures | 0 % | **75 %** |
+
+Code alone (known channel, `tools/genie.py`): the polar code beats the old turbo code by 0.25 dB on the 133-byte
+layer and by 0.1–0.17 dB on 1.5–4.5 kB layers. Version 2 cannot decode version 1 recordings by default:
+use `--turbo` for those (and to transmit to a version 1 receiver).
+
+How far from the theoretical limit (`-20 --mono`, 1064 payload bits in 60 s): the Shannon limit is
+Eb/N0 = −1.59 dB; the fixed overheads cost 0.76 dB (10 % pilot 0.46, unused prefix 0.17, CRC 0.13), so a perfect
+code and receiver would sit near −0.8 dB. Version 2 is at +0.32 dB. For comparison, FT8 decodes 77 bits at
+−21 dB in 12.6 s, i.e. Eb/N0 ≈ +5 dB.
+
 ## Measured results (honest summary)
 
 - Phone → laptop through the air, profile `0` at very low volume: full image (10 182 / 10 182 bytes),
@@ -112,10 +140,24 @@ python iq.py decode capture.cu8 --rate 240000 --offset 25000 received.png
 
 ## How it works (short)
 
-Wavelet image coder with embedded bit-planes → turbo code (CCSDS polynomials) with a CRC per
-layer → superimposed layers with successive cancellation → chirp multicarrier (DAFT) audio
-with a superimposed pilot. The receiver uses coherent pilot acquisition, list decoding checked
-by the CRC, a long-echo equaliser and gap-aware timing recovery.
+Wavelet image coder with embedded bit-planes → polar code with a CRC per layer (list decoding;
+`--turbo`: the version 1 turbo code with CCSDS polynomials) → superimposed layers with successive
+cancellation → chirp multicarrier (DAFT) audio with a superimposed pilot. The receiver uses coherent
+pilot acquisition, cyclic-prefix energy reuse, list decoding checked by the CRC, a long-echo equaliser
+and gap-aware timing recovery.
+
+**Benchmarks** (from the repository root):
+
+```bash
+python tools/bench.py -20 1 -21.5,-21,-20.5 12 photo.png
+```
+
+```bash
+PGD_CODE=turbo PGD_FOLD=off python tools/bench.py -20 1 -21.5,-21,-20.5 12 photo.png
+```
+
+The second line runs the version 1 code and receiver for comparison. `tools/genie.py` measures the
+channel code alone.
 
 ## License
 
@@ -137,3 +179,8 @@ non basta, non inventa nulla.
 
 Con segnale debole usa `--target -10` o `--target -20`: immagine più piccola ma più robusta.
 Più registrazioni della stessa trasmissione si possono decodificare insieme per scendere ancora sotto il rumore.
+
+**Versione 2**: codice polare con decodifica a lista (al posto del turbo) e riuso dell'energia del prefisso
+ciclico in ricezione. Misurato: +0,55 dB sul profilo `-20 --mono` (50 % di immagini complete a −21,15 dB invece
+di −20,6 dB), 864 byte invece di 104 sul profilo `-10` a −11 dB, 75 % di immagini complete invece di 0 % con
+fading HF a −9 dB. Le registrazioni della versione 1 si decodificano con `--turbo`.
