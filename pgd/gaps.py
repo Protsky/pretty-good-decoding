@@ -97,7 +97,7 @@ class RxG(Q.RxL):
         s.w=w
         if sync is None: Mo.Rx.__init__  ; M2.Rx2.__init__(s,w)
         else:
-            s.sync=sync; s.j=j; s.q=0; M2.setp(j); r=Mo.sample(Mo.mf(Mo.to_bb(w),sync[0]),sync[2],sync[1]); s.Y=np.fft.fft(r[:,CP:],axis=1)/np.sqrt(N); s.reset()
+            s.sync=sync; s.j=j; s.q=0; M2.setp(j); r=Mo.sample(Mo.mf(Mo.to_bb(w),sync[0]),sync[2],sync[1]); s.Y=Mo.win(r); s.reset()
         s.prep(w); tt=(s.sync[2]+np.arange(-Q.GD,NS*L+Q.GD)*(1+s.sync[1]*1e-6))*FS/FB; g=int(.0006*FS)
         cm=np.concatenate([[0],np.cumsum(m)]); i=np.clip(np.round(tt).astype(int),g,len(m)-g-1); frac=(cm[i+g+1]-cm[i-g])/(2*g+1); ok=(tt>g)&(tt<len(m)-g-1)
         s.mask=np.where(ok&(frac>.99),1.,0.); s.ms=s.mask[Q.GD:Q.GD+NS*L].reshape(NS,L)[:,CP:]
@@ -169,7 +169,7 @@ def decode_once(r):
                 else: x,v=r.soft_long()
             except (ValueError,np.linalg.LinAlgError): continue
             oth=max(r.Pu-Mo.A_L[l],0); q=np.empty(M); q[::2]=x.real.ravel(); q[1::2]=x.imag.ravel(); D=q*np.repeat((2*np.sqrt(Mo.A_L[l]/2)/((v+oth)/2)*np.ones((1,N))).ravel(),2)
-            t=Mo.ra_dec(np.bincount(np.arange(M)%Mo.nc(k),(D*sg)[pm],Mo.nc(k)),pi,k,80,l,b); bits=((t<0).astype(int))^Mo.scr(l,k); raw=np.packbits(bits).tobytes()
+            h,_=Mo.fec_dec((D*sg)[pm],l,b); bits=h^Mo.scr(l,k); raw=np.packbits(bits).tobytes()
             if zlib.crc32(raw[:b]).to_bytes(4,'big')==raw[b:]: ok=True; mode=md; break
         if not ok: alive=False; break
         log.append(mode); got+=raw[:b]; r.add(Mo.layer_syms(bits,l),Mo.A_L[l])

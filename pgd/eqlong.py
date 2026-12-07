@@ -34,7 +34,7 @@ class RxL(M2.Rx2):
             _,dp,df,dt=max(g)
         p2=p+dp; t2=t+dt-dp*1e-6*NS*L/2-6.; return (f+df,p2,t2)
     def usesync(s,w,sy):
-        s.sync=sy; r=Mo.sample(Mo.mf(Mo.to_bb(w),sy[0]),sy[2],sy[1]); s.Y=np.fft.fft(r[:,CP:],axis=1)/np.sqrt(N); s.reset(); s.prep(w)
+        s.sync=sy; r=Mo.sample(Mo.mf(Mo.to_bb(w),sy[0]),sy[2],sy[1]); s.Y=Mo.win(r); s.reset(); s.prep(w)
     def xknown(s):
         x=np.fft.ifft(s.K,axis=1)*np.sqrt(N); x=np.concatenate([x[:,-CP:],x],1).ravel()
         return np.concatenate([np.zeros(GD),x,np.zeros(GD)])
@@ -89,7 +89,7 @@ def listdec(use,ws,ll=0):
             r.reset(); r.fw=width
             if trk: r.track()
             r.chan(); x,v=r.soft(); oth=max(r.Pu-Mo.A_L[0],0); q=np.empty(M); q[::2]=x.real.ravel(); q[1::2]=x.imag.ravel(); D+=q*np.repeat((2*np.sqrt(Mo.A_L[0]/2)/((v+oth)/2)*np.ones((1,N))).ravel(),2)
-        h,ok=Tb.decode(np.bincount(np.arange(M)%Mo.nc(k),(D*sg)[pm],Mo.nc(k)),k,24,lambda h:Mo.crc_ok(h,0,b)); return ok
+        h,ok=Mo.fec_dec((D*sg)[pm],0,b); return ok
     for stage in('orig','coer','glob'):
         if stage!='orig':
             for r in use:
@@ -151,7 +151,7 @@ def receive(ws,verbose=False,longeq=True,deep=True):
         for r in use:
             x,v=soft(r); oth=max(r.Pu-Mo.A_L[l],0); q=np.empty(M); q[::2]=x.real.ravel(); q[1::2]=x.imag.ravel()
             D+=q*np.repeat((2*np.sqrt(Mo.A_L[l]/2)/((v+oth)/2)*np.ones((1,N))).ravel(),2)
-        t=Mo.ra_dec(np.bincount(np.arange(M)%Mo.nc(k),(D*sg)[pm],Mo.nc(k)),pi,k,80,l,Mo.SIZES[l]); bits=((t<0).astype(int))^Mo.scr(l,k); raw=np.packbits(bits).tobytes(); return bits,raw
+        h,_=Mo.fec_dec((D*sg)[pm],l,Mo.SIZES[l]); bits=h^Mo.scr(l,k); raw=np.packbits(bits).tobytes(); return bits,raw
     def short(r):
         if not (getattr(r,'notrk',False) and r.known<.5): r.track()
         r.chan(); return r.soft()

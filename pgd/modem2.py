@@ -9,6 +9,7 @@ MONO=np.array([0,0,0,1.,0])
 PROFS=list(range(7))+list(range(8,14))   # profilo 7 (pilota 10%) escluso: fallito nelle prove
 def setp(i,off=OFF,share=None):
     deep=i in(6,7); share=(MONO if (i>=8 or deep) else SHARE) if share is None else share; tg=-20 if deep else TARGETS[i%8]; Mo.A_PIL=(.30 if i==6 else .10) if deep else (.10 if tg<=-15 else .06); Mo.A_AN=(.02 if tg>=0 else .006) if (i<6) else 0.
+    Mo.FOLD=(int(__import__('os').environ.get('PGD_FOLD','10')) if tg<=-5 else None) if __import__('os').environ.get('PGD_FOLD','10')!='off' else None
     a=share/share.sum()*(1-Mo.A_PIL-Mo.A_AN); thr=tg+off+10*np.log10(2500/FB); s=10**(thr/10)
     sz=[];al=[];acc=Mo.A_AN+a.sum()
     for l in range(len(a)):
@@ -89,7 +90,7 @@ def refine(z4,f0,pp,t0):
 class Rx2(Mo.Rx):
     def __init__(s,w):
         z4,f,pp,t,j,q=acquire(w); s.q=q; s.j=j; setp(j); f,pp,t,r=refine(z4,f,pp,t); s.sync=(f,pp,t)
-        s.Y=np.fft.fft(r[:,CP:],axis=1)/np.sqrt(N); s.reset()
+        s.Y=Mo.win(r); s.reset()
     def reset(s): s.K=np.sqrt(Mo.A_PIL)*np.fft.fft(Mo.PIL,axis=1)/np.sqrt(N); s.known=Mo.A_PIL; s.width=None
 def receive(ws):
     rx=[w if isinstance(w,Rx2) else Rx2(w) for w in ws]

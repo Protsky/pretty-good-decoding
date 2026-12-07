@@ -59,9 +59,45 @@ def nc(k): return Tb.ncoded(k)
 def crc_ok(bits,l,b):
     raw=np.packbits((bits^scr(l,(b+4)*8)).astype(np.uint8)).tobytes(); return zlib.crc32(raw[:b]).to_bytes(4,'big')==raw[b:]
 def pack(b): return np.frombuffer(b+zlib.crc32(b).to_bytes(4,'big'),np.uint8)
+# ---- codice di canale per strato: polare con lista e CRC (default) o turbo (PGD_CODE=turbo) ----
+import os as _os, functools as _ft
+CODE=_os.environ.get('PGD_CODE','polar'); LIST=int(_os.environ.get('PGD_LIST','32'))
+def pol_N(k): return 32768 if k<=4096 else 262144
+@_ft.lru_cache(16)
+def pol_map(N,Mx):
+    """bit codificato per ogni dimensione reale: ripetizione ciclica (N<=M) o foratura a bit invertiti (N>M)"""
+    if N<=Mx: return np.arange(Mx)%N
+    m=int(np.log2(N)); br=np.zeros(N,np.int64)
+    for i in range(m): br|=((np.arange(N)>>i)&1)<<(m-1-i)
+    keep=np.ones(N,bool); keep[br[:N-Mx]]=False; return np.nonzero(keep)[0]
+@_ft.lru_cache(16)
+def _rel(N,Mx,dq):
+    import polar as Pl
+    mp=pol_map(N,Mx); per=2*10**(dq/10); return np.argsort(-Pl.ga(np.bincount(mp,np.full(len(mp),per),N)),kind='stable')
+def pol_info(k):
+    """insieme informativo: costruzione GA al punto di lavoro nominale (SINR per dim. reale, passo 1 dB)"""
+    N=pol_N(k); R=k/(M/2); s=(2**R-1)*10**(.1)      # SINR per simbolo complesso alla soglia (+1 dB)
+    dq=int(round(10*np.log10(s))); return N,np.sort(_rel(N,M,dq)[:k])
+def fec_enc(bits):
+    if CODE=='turbo': return np.resize(1-2.*Tb.encode(np.asarray(bits,np.int64)),M)
+    import polar as Pl
+    k=len(bits); N,A=pol_info(k); u=np.zeros(N,np.int64); u[A]=bits; return 1-2.*Pl.encode_u(u)[pol_map(N,M)]
+def fec_dec(c,l,b):
+    """c: LLR per dimensione reale (ordine del codice, segni tolti). -> (bit, CRC ok)"""
+    k=(b+4)*8
+    if CODE=='turbo':
+        n=nc(k); h,ok=Tb.decode(np.bincount(np.arange(M)%n,c,n),k,24,lambda h:crc_ok(h,l,b)); return h,ok
+    import polar as Pl
+    N,A=pol_info(k); ch=np.bincount(pol_map(N,M),c,N); fr=np.ones(N,np.int8); fr[A]=0
+    out,pm,ok=Pl.scl(np.ascontiguousarray(ch,dtype=np.float64),fr,LIST)
+    for i in range(LIST):
+        if not ok[i]: break
+        h=out[i].astype(np.int64)
+        if crc_ok(h,l,b): return h,True
+    return out[0].astype(np.int64),False
 def layer_syms(bits,l):
-    k=len(bits); pi,pm,sg=perms(l,k); c=1-2.*ra_enc(bits^scr(l,k),pi)
-    d=np.empty(M); d[pm]=np.resize(c,M); d*=sg
+    k=len(bits); pi,pm,sg=perms(l,k); c=fec_enc(bits^scr(l,k))
+    d=np.empty(M); d[pm]=c; d*=sg
     return (d[::2]+1j*d[1::2]).reshape(NS,N)/np.sqrt(2)
 # ---- strato analogico: allocazione dal solo stato digitale ----
 def an_alloc(v):
@@ -106,6 +142,12 @@ def to_bb(w,os=4):
     return np.fft.ifft(Y)*nb/n0
 def mf(z,df,os=4):
     n0=len(z); t=np.arange(n0)/(FB*os); z=z*np.exp(-2j*np.pi*df*t); return np.fft.ifft(np.fft.fft(z)*rrc(np.fft.fftfreq(n0,1/(FB*os))))
+FOLD=None   # prefisso ciclico riusato: campioni [FOLD,CP) sommati alla coda del simbolo (energia recuperata)
+def win(r):
+    """blocchi (NS,L) -> simboli in frequenza; con FOLD somma la parte pulita del prefisso alla coda (fino a +0.39 dB)"""
+    w=r[:,CP:].copy()
+    if FOLD is not None: w[:,N-CP+FOLD:]+=r[:,FOLD:CP]
+    return np.fft.fft(w,axis=1)/np.sqrt(N)
 def sample(z,t0,ppm,os=4):
     from scipy.ndimage import map_coordinates
     p=(t0+np.arange(NS*L)*(1+ppm*1e-6))*os
@@ -169,7 +211,7 @@ class Rx:
         if sync is None:
             f,p,t,q=acquire(z); s.q=q; f,p,t,r=refine(z,f,p,t)
         else: f,p,t=sync; r=sample(mf(z,f),t,p); s.q=0
-        s.sync=(f,p,t); s.Y=np.fft.fft(r[:,CP:],axis=1)/np.sqrt(N)
+        s.sync=(f,p,t); s.Y=win(r)
         s.K=np.sqrt(A_PIL)*np.fft.fft(PIL,axis=1)/np.sqrt(N); s.known=A_PIL
         s.width=None
     def add(s,X,a,an=False):
@@ -222,8 +264,7 @@ def receive(ws,sync=None,verbose=False):
             r.track(); r.chan(); x,v=r.soft(); oth=max(r.Pu-A_L[l],0)
             q=np.empty((M,)); q[::2]=x.real.ravel(); q[1::2]=x.imag.ravel()
             D+=q*np.repeat((2*np.sqrt(A_L[l]/2)/((v+oth)/2)*np.ones((1,N))).ravel(),2)
-        c=(D*sg)[pm]; n=nc(k); lch=np.bincount(np.arange(M)%n,c,n)
-        t=ra_dec(lch,pi,k,80,l,b); bits=((t<0).astype(int))^scr(l,k); raw=np.packbits(bits).tobytes()
+        h,_=fec_dec((D*sg)[pm],l,b); bits=h^scr(l,k); raw=np.packbits(bits).tobytes()
         if zlib.crc32(raw[:b]).to_bytes(4,'big')!=raw[b:]: alive=False; break
         got+=raw[:b]
         X=layer_syms(bits,l)
