@@ -246,7 +246,7 @@ old and new receiver side by side (`tools/bench.py`), with the version 1 picture
 
 The margin gained is then spent on **larger pictures at the same `--target`**: +10 % bytes at −20…−5 dB,
 +3…4 % at 0 and +5 dB. Checked: `-20 --mono` now carries 147 B (was 133 B) and still decodes 12/12 at −20 dB
-(50 % at −20.75 dB, −21.0 dB with the adaptive channel estimate below); `-10 --mono` carries 1666 B (was 1524 B) and decodes 12/12 at −10.5 dB.
+(50 % at −20.75 dB, −21.0 dB with the adaptive channel estimate described under "Telemetry and commands"); `-10 --mono` carries 1666 B (was 1524 B) and decodes 12/12 at −10.5 dB.
 
 Code alone (known channel, `tools/genie.py`): the polar code beats the old turbo code by 0.25 dB on the 133-byte
 layer and by 0.1–0.17 dB on 1.5–4.5 kB layers. Version 2 cannot decode version 1 recordings by default:
