@@ -1,0 +1,20 @@
+C:\Users\donat\Desktop\pretty-good-decoding\research\FORMAL_VERIFICATION\sympy\v014_separate_limit.py:19: RuntimeWarning: overflow encountered in power
+  th=np.linspace(.01,.99,99); mgf=(np.exp(lam*th/(1-th))/(1-th))**n
+--- 1) eccesso atteso per registrazione contro il limite V014c (eta = 0,05)
+lam=1.0  E[(S-N)+] MC 8.733e-03   limite 1.274e+00   (t=24.05, segnale medio 12.0)
+lam=2.0  E[(S-N)+] MC 2.802e-01   limite 2.298e+00   (t=24.05, segnale medio 18.0)
+lam=3.0  E[(S-N)+] MC 1.778e+00   limite 5.397e+00   (t=24.05, segnale medio 24.0)
+lam=4.0  E[(S-N)+] MC 5.234e+00   limite 1.007e+01   (t=24.05, segnale medio 30.0)
+lam=5.0  E[(S-N)+] MC 1.025e+01   limite 1.544e+01   (t=24.06, segnale medio 36.0)
+lam=6.0  E[(S-N)+] MC 1.594e+01   limite 2.120e+01   (t=24.05, segnale medio 42.0)
+violazioni: 0
+--- 2) soglia al 50% (energia per blocco lam, lineare e dB)
+K= 1  separato lam=3.948 ( 5.96 dB)   congiunto lam=4.003 ( 6.02 dB)
+K= 2  separato lam=3.420 ( 5.34 dB)   congiunto lam=2.465 ( 3.92 dB)
+K= 4  separato lam=3.038 ( 4.83 dB)   congiunto lam=1.545 ( 1.89 dB)
+K= 8  separato lam=2.739 ( 4.38 dB)   congiunto lam=0.992 (-0.03 dB)
+K=16  separato lam=2.483 ( 3.95 dB)   congiunto lam=0.656 (-1.83 dB)
+K=32  separato lam=2.285 ( 3.59 dB)   congiunto lam=0.439 (-3.57 dB)
+K=64  separato lam=2.106 ( 3.23 dB)   congiunto lam=0.302 (-5.21 dB)
+separato: lam ~ 3.755 -0.430*ln K (residuo max 0.193)  -> lineare in log K
+congiunto: lam ~ K^-0.622  (legge sqrt: -0,5)

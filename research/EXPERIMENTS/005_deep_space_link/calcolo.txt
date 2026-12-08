@@ -1,0 +1,12 @@
+lambda 3.56 cm | HGA 2,1 m: 42.8 dBi | DSN 70 m: 73.6 dBi
+Pluto, 1 TWTA: C/N0 = 35.2 dB-Hz -> con Eb/N0 richiesto 1.0 dB: 2620 bit/s
+Pluto, 1 TWTA: C/N0 = 35.2 dB-Hz -> con Eb/N0 richiesto 3.0 dB: 1653 bit/s
+Valori dichiarati: 1-4 kbit/s (ARRL, JHU) -> il modello e coerente se la stima cade in quell intervallo
+
+Mappatura su PGD: SNR_2500 = C/N0 - 10log10(2500); payload mono da misure v4 (60 s) 
+Pluto 32 AU, HGA                             C/N0   35.2 dB-Hz | SNR(2500 Hz)   +1.2 dB | limite di Shannon    4758.5 b/s | PGD mono profilo 0: 11940 B/60 s = 1592 b/s (33% del limite)
+Giove 5,2 AU, HGA                            C/N0   51.0 dB-Hz | SNR(2500 Hz)  +17.0 dB | limite di Shannon  180205.1 b/s | PGD mono profilo 5: 26172 B/60 s = 3490 b/s (2% del limite)
+Marte 2,5 AU, HGA                            C/N0   57.3 dB-Hz | SNR(2500 Hz)  +23.3 dB | limite di Shannon  779639.3 b/s | PGD mono profilo 5: 26172 B/60 s = 3490 b/s (0% del limite)
+Marte 2,5 AU, antenna a basso guadagno (5 dBi) C/N0   19.6 dB-Hz | SNR(2500 Hz)  -14.4 dB | limite di Shannon     130.6 b/s | PGD mono profilo -20: 133 B/60 s = 18 b/s (14% del limite)
+Giove 5,2 AU, basso guadagno (5 dBi)         C/N0   13.2 dB-Hz | SNR(2500 Hz)  -20.8 dB | limite di Shannon      30.2 b/s | PGD: sotto -20 dB; servirebbero ~2 passaggi sommati per il profilo -20 (aggancio congiunto: verificato fino a -33 dB)
+Pluto 32 AU, basso guadagno (5 dBi)          C/N0   -2.6 dB-Hz | SNR(2500 Hz)  -36.6 dB | limite di Shannon       0.8 b/s | PGD: impossibile (sotto ogni soglia provata)

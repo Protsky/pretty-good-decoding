@@ -1,0 +1,13 @@
+fadmd_strati0   n= 36 successi  35-> 33 (solo A 3, solo B 1, McNemar p=0.625) | dPSNR appaiato -2.449 dB (Wilcoxon p=0.028) | tempo mediano 33->39 s
+fadmp_strati0   n= 12 successi  12-> 12 (solo A 0, solo B 0, McNemar p=1.000) | dPSNR appaiato +0.000 dB (Wilcoxon p=1.000) | tempo mediano 26->67 s
+mono-10_at      n= 24 successi  24-> 24 (solo A 0, solo B 0, McNemar p=1.000) | dPSNR appaiato +0.000 dB (Wilcoxon p=1.000) | tempo mediano 17->17 s
+mono-10_m05     n= 12 successi  12-> 12 (solo A 0, solo B 0, McNemar p=1.000) | dPSNR appaiato +0.000 dB (Wilcoxon p=1.000) | tempo mediano 22->31 s
+mono-20_at      n= 24 successi  24-> 24 (solo A 0, solo B 0, McNemar p=1.000) | dPSNR appaiato +0.000 dB (Wilcoxon p=1.000) | tempo mediano 19->21 s
+mono-20_m05     n= 12 successi   8-> 10 (solo A 0, solo B 2, McNemar p=0.500) | dPSNR appaiato +0.000 dB (Wilcoxon p=1.000) | tempo mediano 64->20 s
+mono0_at        n= 24 successi  24-> 24 (solo A 0, solo B 0, McNemar p=1.000) | dPSNR appaiato +0.000 dB (Wilcoxon p=1.000) | tempo mediano 22->22 s
+mono0_m05       n= 12 successi  11-> 11 (solo A 1, solo B 1, McNemar p=1.000) | dPSNR appaiato -1.123 dB (Wilcoxon p=0.750) | tempo mediano 36->35 s
+rumore          n=  6 successi   0->  0 (solo A 0, solo B 0, McNemar p=1.000) | dPSNR appaiato +nan dB (Wilcoxon p=1.000) | tempo mediano 91->83 s
+
+fadmd_strati0 (36 seed appaiati), byte totali: CP24 300874, CP8 242142 (-19,5%); per seed CP24 meglio 9, CP8 meglio 1
+(test del segno p=0,022); immagine completa (9081 B) 33 contro 26. PSNR appaiato -2,45 dB (Wilcoxon p=0,028).
+A = baseline e1_v4 (Mac, CP24) + res_cp24.jsonl (fadmd); B = res_cp8.jsonl. Semi e realizzazioni di canale identici.

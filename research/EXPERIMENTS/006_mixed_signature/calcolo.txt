@@ -1,0 +1,11 @@
+== C003: firma mista contro concorrenti (bit utili in piu rispetto a 824 bit di payload) ==
+SNR -27 dB: Ep/N0 per passaggio 19.5 dB, per chip 1.7 dB, Eb/N0 operativo del codice principale +3.06 dB
+   (a) stessa trasmissione x8:   30.0 bit ->  +3.6%
+   (b) 8 trasmissioni con firme diverse:  161.0 bit -> +19.5%  (Eb/N0 equivalente dei chip dati +3.46 dB)
+   (c) 15% di potenza al codice principale:  176.6 bit -> +21.4%
+   aggancio: (a),(b),(c) perdono tutti 3,0 dB di energia nota per l aggancio coerente
+SNR -28 dB: Ep/N0 per passaggio 18.5 dB, per chip 0.7 dB, Eb/N0 operativo del codice principale +2.06 dB
+   (a) stessa trasmissione x8:   30.0 bit ->  +3.6%
+   (b) 8 trasmissioni con firme diverse:  136.4 bit -> +16.6%  (Eb/N0 equivalente dei chip dati +3.19 dB)
+   (c) 15% di potenza al codice principale:  176.6 bit -> +21.4%
+   aggancio: (a),(b),(c) perdono tutti 3,0 dB di energia nota per l aggancio coerente

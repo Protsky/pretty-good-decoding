@@ -8,3 +8,15 @@ __pycache__/
 *.stop
 .venv/
 .DS_Store
+
+# Lean / Mathlib (si rigenera con lake exe cache get)
+.lake/
+research/FORMAL_VERIFICATION/lean/**/.lake/
+
+# file di errore degli esperimenti
+research/EXPERIMENTS/**/err_*.txt
+research/EXPERIMENTS/**/*_err.txt
+# documenti di terzi scaricati (restano solo in locale)
+research/LITERATURE/*.pdf
+# stazione: dati rigenerabili (WAV della simulazione, immagini ricevute)
+research/PRODUCT/stazione/dati/

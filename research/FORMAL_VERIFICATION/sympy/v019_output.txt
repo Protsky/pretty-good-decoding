@@ -1,0 +1,11 @@
+M=4.40e+06 eps=0.1 K= 1: B_be= 26.4 bit | E(32)/E(2) =  2.88 dB (limite V019c  3.44 dB, bit x16 costano 2.88 dB) | E_b da B=1 a 12: -9.47 dB
+M=4.40e+06 eps=0.1 K=16: B_be= 26.4 bit | E(32)/E(2) =  2.13 dB (limite V019c  6.53 dB, bit x16 costano 2.13 dB) | E_b da B=1 a 12: -9.82 dB
+M=4.40e+06 eps=0.001 K= 1: B_be= 33.0 bit | E(32)/E(2) =  2.49 dB (limite V019c  2.97 dB, bit x16 costano 2.49 dB) | E_b da B=1 a 12: -9.68 dB
+M=4.40e+06 eps=0.001 K=16: B_be= 33.0 bit | E(32)/E(2) =  1.86 dB (limite V019c  5.84 dB, bit x16 costano 1.86 dB) | E_b da B=1 a 12: -9.97 dB
+M=4.40e+08 eps=0.1 K= 1: B_be= 33.0 bit | E(32)/E(2) =  2.49 dB (limite V019c  2.97 dB, bit x16 costano 2.49 dB) | E_b da B=1 a 12: -9.68 dB
+M=4.40e+08 eps=0.1 K=16: B_be= 33.0 bit | E(32)/E(2) =  1.86 dB (limite V019c  5.84 dB, bit x16 costano 1.86 dB) | E_b da B=1 a 12: -9.97 dB
+M=4.40e+08 eps=0.001 K= 1: B_be= 39.7 bit | E(32)/E(2) =  2.20 dB (limite V019c  2.61 dB, bit x16 costano 2.20 dB) | E_b da B=1 a 12: -9.83 dB
+M=4.40e+08 eps=0.001 K=16: B_be= 39.7 bit | E(32)/E(2) =  1.66 dB (limite V019c  5.29 dB, bit x16 costano 1.66 dB) | E_b da B=1 a 12: -10.08 dB
+Monte Carlo (t4_lunghezza.py, M=2001*11*200, eps=0,1, K=1): da B=1 a B=12 E_b scende 9,67 dB
+limite certificato stesso caso: E_b(1)/E_b(12) = 9.47 dB; previsione 10log10((1+B_be)/(1+B_be/12)) = 9.33 dB
+energia per bit asintotica certificata 4 log 2 = 2.773 (nat; = 4x il limite ln2 di -1,59 dB: prezzo di Chernoff/unione, +6,02 dB)

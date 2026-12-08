@@ -1,0 +1,14 @@
+C:\Users\donat\Desktop\pretty-good-decoding\research\FORMAL_VERIFICATION\sympy\v028_ladder_power.py:19: RuntimeWarning: divide by zero encountered in power
+  Rf=lambda p: np.cumsum(uu*p); Jf=lambda p: np.sum(w*Rf(p)**-gg)
+stazionarieta: gamma*(1/s)*R^(-gamma-1) - lam/s^2 = 0
+densita: R'(u)/u - C/(1+gamma) u^(1/(1+gamma)-2) = 0
+distorsione: R^-gamma / (C^-gamma s^(-gamma/(1+gamma))) = 1
+violazioni della tangente V028a su 100000 casi: 0
+p* = [0.5607 0.2052 0.1341 0.0999 0.     0.     0.     0.    ]
+g  = [-6.3608 -6.3608 -6.3608 -6.3608 -6.3608 -5.7247 -4.4526 -2.5443]
+KKT: g_i sui livelli attivi (dovrebbero essere uguali a -lambda): [-6.36081 -6.36081 -6.36081 -6.36081]  min g su tutti >= -lambda: True
+J(p*) = 6.360808 <= min su 20000 punti casuali del simplesso 6.494080: True
+--- confronto con 017_ladder_power/variazionale.py (pendenza log R/log s attesa 1/(1+gamma))
+gamma=0.5: pendenza numerica 0.665  previsione 1/(1+gamma) = 0.667  | esponente distorsione gamma/(1+gamma) = 0.333
+gamma=1.0: pendenza numerica 0.494  previsione 1/(1+gamma) = 0.500  | esponente distorsione gamma/(1+gamma) = 0.500
+gamma=1.5: pendenza numerica 0.409  previsione 1/(1+gamma) = 0.400  | esponente distorsione gamma/(1+gamma) = 0.600

@@ -1,0 +1,6 @@
+'PGD.Shannon.cap_lt_infinite_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PGD.Shannon.capBits_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PGD.Shannon.ebn0_gt_log_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PGD.Shannon.cap_strictMono_passes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PGD.Shannon.ebn0_gt_log_two_passes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PGD.Shannon.audit_worst_case' depends on axioms: [propext, Classical.choice, Quot.sound]

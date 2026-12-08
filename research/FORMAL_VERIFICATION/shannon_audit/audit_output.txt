@@ -1,0 +1,134 @@
+Righe lette: 1039 da 9 file; prove riuscite controllate: 869; righe solo-rumore: 78
+
+Margine MINIMO (dB) per gruppo, sui bit utili (senza CRC); negativo = violazione apparente
+file                                         gruppo            n    SNR  K CP bit max  Eb/N0 |   a2250   a2385       b  b_dati   c_bin   c_gau | (b)+CRC fading
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+research/BENCHMARKS/baseline/e1_v3.jsonl     mono-20_at       48  -20.0  1 24    1064  +1.48 |   +3.06   +3.06   +3.07   +2.22   +2.57   +2.57 |   +2.94  +0.00
+research/BENCHMARKS/baseline/e1_v3.jsonl     mono-20_m05      22  -20.5  1 24    1064  +0.98 |   +2.56   +2.56   +2.57   +1.72   +2.07   +2.07 |   +2.44  +0.00
+research/BENCHMARKS/baseline/e1_v3.jsonl     mono-10_at       24  -10.0  1 24   12192  +0.88 |   +2.34   +2.35   +2.48   +1.82   +2.19   +2.19 |   +2.47  +0.00
+research/BENCHMARKS/baseline/e1_v3.jsonl     mono-10_m05      24  -10.5  1 24   12192  +0.38 |   +1.84   +1.85   +1.98   +1.32   +1.69   +1.69 |   +1.97  +0.00
+research/BENCHMARKS/baseline/e1_v3.jsonl     mono0_at         24    0.0  1 24   95520  +1.94 |   +2.42   +2.49   +3.54   +2.88   +2.30   +2.37 |   +3.53  +0.00
+research/BENCHMARKS/baseline/e1_v3.jsonl     mono0_m05        21   -0.5  1 24   63680  +3.21 |   +4.07   +4.11   +4.80   +4.14   +3.98   +4.00 |   +4.79  +0.00
+research/BENCHMARKS/baseline/e1_v3.jsonl     strati0_at       24    0.0  1 24   72648  +3.13 |   +3.89   +3.94   +4.73   +3.97   +3.79   +3.82 |   +4.72  +0.00
+research/BENCHMARKS/baseline/e1_v3.jsonl     strati0_m5       24   -5.0  1 24    7736  +7.86 |   +9.37   +9.37   +9.45   +8.70   +9.18   +9.18 |   +9.40  +0.00
+research/BENCHMARKS/baseline/e1_v3.jsonl     fadmp_strati0    24    2.0  1 24   72648  +5.13 |   +5.89   +5.94   +6.73   +5.97   +5.79   +5.82 |   +6.72  +0.03
+research/BENCHMARKS/baseline/e1_v4.jsonl     mono-20_at       24  -20.0  1 24    1064  +1.48 |   +3.06   +3.06   +3.07   +2.22   +2.57   +2.57 |   +2.94  +0.00
+research/BENCHMARKS/baseline/e1_v4.jsonl     mono-20_m05      15  -20.5  1 24    1064  +0.98 |   +2.56   +2.56   +2.57   +1.72   +2.07   +2.07 |   +2.44  +0.00
+research/BENCHMARKS/baseline/e1_v4.jsonl     mono-10_at       24  -10.0  1 24   12192  +0.88 |   +2.34   +2.35   +2.48   +1.82   +2.19   +2.19 |   +2.47  +0.00
+research/BENCHMARKS/baseline/e1_v4.jsonl     mono-10_m05      24  -10.5  1 24   12192  +0.38 |   +1.84   +1.85   +1.98   +1.32   +1.69   +1.69 |   +1.97  +0.00
+research/BENCHMARKS/baseline/e1_v4.jsonl     mono0_at         24    0.0  1 24   95520  +1.94 |   +2.42   +2.49   +3.54   +2.88   +2.30   +2.37 |   +3.53  +0.00
+research/BENCHMARKS/baseline/e1_v4.jsonl     mono0_m05        21   -0.5  1 24   63680  +3.21 |   +4.07   +4.11   +4.80   +4.14   +3.98   +4.00 |   +4.79  +0.00
+research/BENCHMARKS/baseline/e1_v4.jsonl     strati0_at       24    0.0  1 24   72648  +3.13 |   +3.89   +3.94   +4.73   +3.97   +3.79   +3.82 |   +4.72  +0.00
+research/BENCHMARKS/baseline/e1_v4.jsonl     strati0_m5       24   -5.0  1 24    7736  +7.86 |   +9.37   +9.37   +9.45   +8.70   +9.18   +9.18 |   +9.40  +0.00
+research/BENCHMARKS/baseline/e1_v4.jsonl     fadmp_strati0    24    2.0  1 24   72648  +5.13 |   +5.89   +5.94   +6.73   +5.97   +5.79   +5.82 |   +6.72  +0.03
+arch/EXPERIMENTS/002_short_cp/res_cp24.jsonl fadmd_strati0    35    3.0  1 24   72648  +6.13 |   +6.89   +6.94   +7.73   +6.97   +6.79   +6.82 |   +7.72  +0.03
+earch/EXPERIMENTS/002_short_cp/res_cp8.jsonl mono-20_at       24  -20.0  1  8    1064  +1.22 |   +2.80   +2.80   +2.81   +2.22   +2.31   +2.31 |   +2.68  +0.00
+earch/EXPERIMENTS/002_short_cp/res_cp8.jsonl mono-20_m05      10  -20.5  1  8    1064  +0.72 |   +2.30   +2.30   +2.31   +1.72   +1.81   +1.81 |   +2.18  +0.00
+earch/EXPERIMENTS/002_short_cp/res_cp8.jsonl mono-10_at       24  -10.0  1  8   12192  +0.63 |   +2.08   +2.08   +2.22   +1.82   +1.92   +1.92 |   +2.21  +0.00
+earch/EXPERIMENTS/002_short_cp/res_cp8.jsonl mono-10_m05      12  -10.5  1  8   12192  +0.13 |   +1.58   +1.58   +1.72   +1.32   +1.42   +1.42 |   +1.71  +0.00
+earch/EXPERIMENTS/002_short_cp/res_cp8.jsonl mono0_at         24    0.0  1  8   95520  +1.69 |   +2.10   +2.17   +3.28   +2.88   +1.96   +2.04 |   +3.28  +0.00
+earch/EXPERIMENTS/002_short_cp/res_cp8.jsonl mono0_m05        11   -0.5  1  8   63680  +2.95 |   +3.76   +3.81   +4.54   +4.14   +3.67   +3.70 |   +4.54  +0.00
+earch/EXPERIMENTS/002_short_cp/res_cp8.jsonl fadmp_strati0    12    2.0  1  8   72648  +4.88 |   +5.58   +5.63   +6.47   +5.97   +5.48   +5.52 |   +6.46  +0.03
+earch/EXPERIMENTS/002_short_cp/res_cp8.jsonl fadmd_strati0    33    3.0  1  8   72648  +5.88 |   +6.58   +6.63   +7.47   +6.97   +6.48   +6.52 |   +7.46  +0.02
+h/EXPERIMENTS/007_deep_pilot15/res_p15.jsonl deep-26           3  -26.0  8 24    1008  +4.74 |   +6.32   +6.32   +6.33   +5.24   +5.82   +5.82 |   +6.20  +0.00
+h/EXPERIMENTS/007_deep_pilot15/res_p30.jsonl deep-26           3  -26.0  8 24     824  +5.62 |   +7.20   +7.20   +7.21   +5.27   +6.65   +6.65 |   +7.04  +0.00
+ERIMENTS/002_short_cp/A_cp24_combinato.jsonl mono-20_at       24  -20.0  1 24    1064  +1.48 |   +3.06   +3.06   +3.07   +2.22   +2.57   +2.57 |   +2.94  +0.00
+ERIMENTS/002_short_cp/A_cp24_combinato.jsonl mono-20_m05      15  -20.5  1 24    1064  +0.98 |   +2.56   +2.56   +2.57   +1.72   +2.07   +2.07 |   +2.44  +0.00
+ERIMENTS/002_short_cp/A_cp24_combinato.jsonl mono-10_at       24  -10.0  1 24   12192  +0.88 |   +2.34   +2.35   +2.48   +1.82   +2.19   +2.19 |   +2.47  +0.00
+ERIMENTS/002_short_cp/A_cp24_combinato.jsonl mono-10_m05      24  -10.5  1 24   12192  +0.38 |   +1.84   +1.85   +1.98   +1.32   +1.69   +1.69 |   +1.97  +0.00
+ERIMENTS/002_short_cp/A_cp24_combinato.jsonl mono0_at         24    0.0  1 24   95520  +1.94 |   +2.42   +2.49   +3.54   +2.88   +2.30   +2.37 |   +3.53  +0.00
+ERIMENTS/002_short_cp/A_cp24_combinato.jsonl mono0_m05        21   -0.5  1 24   63680  +3.21 |   +4.07   +4.11   +4.80   +4.14   +3.98   +4.00 |   +4.79  +0.00
+ERIMENTS/002_short_cp/A_cp24_combinato.jsonl strati0_at       24    0.0  1 24   72648  +3.13 |   +3.89   +3.94   +4.73   +3.97   +3.79   +3.82 |   +4.72  +0.00
+ERIMENTS/002_short_cp/A_cp24_combinato.jsonl strati0_m5       24   -5.0  1 24    7736  +7.86 |   +9.37   +9.37   +9.45   +8.70   +9.18   +9.18 |   +9.40  +0.00
+ERIMENTS/002_short_cp/A_cp24_combinato.jsonl fadmp_strati0    24    2.0  1 24   72648  +5.13 |   +5.89   +5.94   +6.73   +5.97   +5.79   +5.82 |   +6.72  +0.03
+ERIMENTS/002_short_cp/A_cp24_combinato.jsonl fadmd_strati0    35    3.0  1 24   72648  +6.13 |   +6.89   +6.94   +7.73   +6.97   +6.79   +6.82 |   +7.72  +0.03
+
+Minimo globale: a2250 +1.58 dB, a2385 +1.58 dB, b +1.72 dB, b_dati +1.32 dB, c_bin +1.42 dB, c_gau +1.42 dB
+Minimo globale (b) con CRC contato come informazione: +1.71 dB
+Massimo guadagno di potenza del fading (realizzazioni dei semi, segnale surrogato): +0.03 dB
+
+Prove a livello di codice (Eb/N0 data, BPSK, R=1/30) - punti con almeno un frame decodificato:
+file                                   tipo      K bit contati   Eb/N0  succ | (a)R=1/30    (b) (c-bin)
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6     896 K (con CRC)   -0.80  0.08 |     +0.69  +0.79   +1.07
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6     896 K-32 (utili)  -0.64  0.08 |     +0.85  +0.95   +1.24
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6     896 K (con CRC)   -0.50  0.43 |     +0.99  +1.09   +1.07
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6     896 K-32 (utili)  -0.34  0.43 |     +1.15  +1.25   +1.23
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6     896 K (con CRC)   +0.10  1.00 |     +1.59  +1.69   +1.05
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6     896 K-32 (utili)  +0.26  1.00 |     +1.75  +1.85   +1.21
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6     896 K (con CRC)   -0.20  0.80 |     +1.29  +1.39   +1.12
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6     896 K-32 (utili)  -0.04  0.80 |     +1.45  +1.55   +1.28
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6     896 K (con CRC)   +0.40  1.00 |     +1.89  +1.99   +1.35
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6     896 K-32 (utili)  +0.56  1.00 |     +2.05  +2.15   +1.51
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2     896 K (con CRC)   -0.80  0.15 |     +0.69  +0.79   +0.98
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2     896 K-32 (utili)  -0.64  0.15 |     +0.85  +0.95   +1.15
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2     896 K (con CRC)   -0.50  0.58 |     +0.99  +1.09   +0.98
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2     896 K-32 (utili)  -0.34  0.58 |     +1.15  +1.25   +1.14
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2     896 K (con CRC)   +0.10  1.00 |     +1.59  +1.69   +1.05
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2     896 K-32 (utili)  +0.26  1.00 |     +1.75  +1.85   +1.21
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2     896 K (con CRC)   -0.20  0.93 |     +1.29  +1.39   +0.96
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2     896 K-32 (utili)  -0.04  0.93 |     +1.45  +1.55   +1.11
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2     896 K (con CRC)   +0.40  1.00 |     +1.89  +1.99   +1.35
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2     896 K-32 (utili)  +0.56  1.00 |     +2.05  +2.15   +1.51
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc4     896 K (con CRC)   -0.20  0.05 |     +1.29  +1.39   +1.73
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc4     896 K-32 (utili)  -0.04  0.05 |     +1.45  +1.55   +1.91
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc4     896 K (con CRC)   +0.10  0.27 |     +1.59  +1.69   +1.78
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc4     896 K-32 (utili)  +0.26  0.27 |     +1.75  +1.85   +1.95
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc4     896 K (con CRC)   +0.40  0.70 |     +1.89  +1.99   +1.80
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc4     896 K-32 (utili)  +0.56  0.70 |     +2.05  +2.15   +1.96
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc6     896 K (con CRC)   +0.40  0.02 |     +1.89  +1.99   +2.45
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc6     896 K-32 (utili)  +0.56  0.02 |     +2.05  +2.15   +2.63
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6    3232 K (con CRC)   -0.80  0.03 |     +0.69  +0.79   +0.94
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6    3232 K-32 (utili)  -0.76  0.03 |     +0.74  +0.83   +0.99
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6    3232 K (con CRC)   -0.50  0.52 |     +0.99  +1.09   +1.00
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6    3232 K-32 (utili)  -0.46  0.52 |     +1.04  +1.13   +1.04
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6    3232 K (con CRC)   -0.20  0.98 |     +1.29  +1.39   +1.03
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6    3232 K-32 (utili)  -0.16  0.98 |     +1.34  +1.43   +1.07
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6    3232 K (con CRC)   +0.40  1.00 |     +1.89  +1.99   +1.60
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6    3232 K-32 (utili)  +0.44  1.00 |     +1.94  +2.03   +1.64
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6    3232 K (con CRC)   +0.10  1.00 |     +1.59  +1.69   +1.30
+rch/BENCHMARKS/baseline/turbo_mc.jsonl tb6    3232 K-32 (utili)  +0.14  1.00 |     +1.64  +1.73   +1.34
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2    3232 K (con CRC)   -0.50  0.85 |     +0.99  +1.09   +0.87
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2    3232 K-32 (utili)  -0.46  0.85 |     +1.04  +1.13   +0.91
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2    3232 K (con CRC)   -0.20  1.00 |     +1.29  +1.39   +1.00
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2    3232 K-32 (utili)  -0.16  1.00 |     +1.34  +1.43   +1.04
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2    3232 K (con CRC)   -0.80  0.08 |     +0.69  +0.79   +0.88
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2    3232 K-32 (utili)  -0.76  0.08 |     +0.74  +0.83   +0.93
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2    3232 K (con CRC)   +0.10  1.00 |     +1.59  +1.69   +1.30
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2    3232 K-32 (utili)  +0.14  1.00 |     +1.64  +1.73   +1.34
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2    3232 K (con CRC)   +0.40  1.00 |     +1.89  +1.99   +1.60
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc2    3232 K-32 (utili)  +0.44  1.00 |     +1.94  +2.03   +1.64
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc4    3232 K (con CRC)   +0.10  0.05 |     +1.59  +1.69   +1.82
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc4    3232 K-32 (utili)  +0.14  0.05 |     +1.64  +1.73   +1.86
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc4    3232 K (con CRC)   +0.40  0.83 |     +1.89  +1.99   +1.78
+rch/BENCHMARKS/baseline/turbo_mc.jsonl mc4    3232 K-32 (utili)  +0.44  0.83 |     +1.94  +2.03   +1.82
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   1096 K (con CRC)   -0.40  0.60 |     +1.09  +1.19   +1.06
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   1096 K-32 (utili)  -0.27  0.60 |     +1.22  +1.32   +1.20
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   1096 K (con CRC)   -0.20  0.95 |     +1.29  +1.39   +0.95
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   1096 K-32 (utili)  -0.07  0.95 |     +1.42  +1.52   +1.08
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   1096 K (con CRC)   -0.60  0.25 |     +0.89  +0.99   +1.07
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   1096 K-32 (utili)  -0.47  0.25 |     +1.02  +1.12   +1.21
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   1096 K (con CRC)   +0.00  1.00 |     +1.49  +1.59   +1.00
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   1096 K-32 (utili)  +0.13  1.00 |     +1.62  +1.72   +1.13
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   8136 K (con CRC)   -0.40  0.95 |     +1.09  +1.19   +0.96
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   8136 K-32 (utili)  -0.38  0.95 |     +1.11  +1.21   +0.98
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   8136 K (con CRC)   -0.20  1.00 |     +1.29  +1.39   +1.11
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   8136 K-32 (utili)  -0.18  1.00 |     +1.31  +1.41   +1.12
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   8136 K (con CRC)   +0.00  1.00 |     +1.49  +1.59   +1.31
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   8136 K-32 (utili)  +0.02  1.00 |     +1.51  +1.61   +1.32
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   8136 K (con CRC)   -0.60  0.10 |     +0.89  +0.99   +1.00
+rch/EXPERIMENTS/003_crc_flip/res.jsonl flip   8136 K-32 (utili)  -0.58  0.10 |     +0.91  +1.01   +1.02
+Minimo livello codice: a +0.69 dB, b +0.79 dB, c_bin +0.87 dB
+
+Coerenza byte/strati (setp ricostruito): tutti coerenti
+Anomalie: nessuna
+
+Violazioni apparenti dei limiti (a)/(b): 0
+Prove sotto l'approssimazione normale (c) (non rigorosa): 0
+
+Parametri: T(CP=24) = 59.7907 s (480*280/2250 = 59.7333), T(CP=8) = 56.3773 s
+   profilo  8 mono-20   strati [133]
+   profilo 10 mono-10   strati [1524]
+   profilo 12 mono0     strati [3980, 3980, 3980]
+   profilo  4 strati0   strati [43, 191, 733, 4057, 4057, 1101]
+   profilo  6 deep 30%  strati [103]
+   deep 15%       strati [126]

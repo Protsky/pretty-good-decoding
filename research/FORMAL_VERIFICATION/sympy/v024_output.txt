@@ -1,0 +1,27 @@
+--- 1) secondo momento del rapporto di verosimiglianza sotto H0
+M=  10 mu=0.5: E0[L^2] MC 1.0280  formula 1.0284 | K=4: E0[L_K^2] MC 1.1147  (1+chi2)^4 1.1185
+M=  10 mu=1.0: E0[L^2] MC 1.1708  formula 1.1718 | K=4: E0[L_K^2] MC 1.8597  (1+chi2)^4 1.8856
+M=  10 mu=1.5: E0[L^2] MC 1.8143  formula 1.8488 | K=4: E0[L_K^2] MC 7.9475  (1+chi2)^4 11.6825
+M= 100 mu=0.5: E0[L^2] MC 1.0030  formula 1.0028 | K=4: E0[L_K^2] MC 1.0121  (1+chi2)^4 1.0114
+M= 100 mu=1.0: E0[L^2] MC 1.0173  formula 1.0172 | K=4: E0[L_K^2] MC 1.0700  (1+chi2)^4 1.0705
+M= 100 mu=1.5: E0[L^2] MC 1.0858  formula 1.0849 | K=4: E0[L_K^2] MC 1.3834  (1+chi2)^4 1.3852
+--- 2-3) confini (delta = 0,1)
+M=100: sigma per registrazione ~ 0.606
+  K=    1: mu^2 LR (impossibile sotto)   2.3979 (  3.80 dB) | massimo (serve sopra) mu^2 ~   3.67e+03 ( 35.65 dB) | rapporto  31.85 dB
+  K=    4: mu^2 LR (impossibile sotto)   1.2528 (  0.98 dB) | massimo (serve sopra) mu^2 ~        918 ( 29.63 dB) | rapporto  28.65 dB
+  K=   16: mu^2 LR (impossibile sotto)   0.4855 ( -3.14 dB) | massimo (serve sopra) mu^2 ~        229 ( 23.61 dB) | rapporto  26.74 dB
+  K=   64: mu^2 LR (impossibile sotto)   0.1452 ( -8.38 dB) | massimo (serve sopra) mu^2 ~       57.4 ( 17.59 dB) | rapporto  25.97 dB
+  K=  256: mu^2 LR (impossibile sotto)   0.0383 (-14.17 dB) | massimo (serve sopra) mu^2 ~       14.3 ( 11.57 dB) | rapporto  25.73 dB
+  K= 1024: mu^2 LR (impossibile sotto)   0.0097 (-20.12 dB) | massimo (serve sopra) mu^2 ~       3.59 (  5.55 dB) | rapporto  25.67 dB
+  K= 4096: mu^2 LR (impossibile sotto)   0.0024 (-26.13 dB) | massimo (serve sopra) mu^2 ~      0.896 ( -0.48 dB) | rapporto  25.65 dB
+M=1000: sigma per registrazione ~ 0.497
+  K=    1: mu^2 LR (impossibile sotto)   4.6151 (  6.64 dB) | massimo (serve sopra) mu^2 ~   2.47e+05 ( 53.92 dB) | rapporto  47.28 dB
+  K=    4: mu^2 LR (impossibile sotto)   3.2581 (  5.13 dB) | massimo (serve sopra) mu^2 ~   6.16e+04 ( 47.90 dB) | rapporto  42.77 dB
+  K=   16: mu^2 LR (impossibile sotto)   1.9810 (  2.97 dB) | massimo (serve sopra) mu^2 ~   1.54e+04 ( 41.88 dB) | rapporto  38.91 dB
+  K=   64: mu^2 LR (impossibile sotto)   0.9410 ( -0.26 dB) | massimo (serve sopra) mu^2 ~   3.85e+03 ( 35.86 dB) | rapporto  36.12 dB
+  K=  256: mu^2 LR (impossibile sotto)   0.3298 ( -4.82 dB) | massimo (serve sopra) mu^2 ~        963 ( 29.84 dB) | rapporto  34.65 dB
+  K= 1024: mu^2 LR (impossibile sotto)   0.0932 (-10.31 dB) | massimo (serve sopra) mu^2 ~        241 ( 23.82 dB) | rapporto  34.12 dB
+  K= 4096: mu^2 LR (impossibile sotto)   0.0241 (-16.18 dB) | massimo (serve sopra) mu^2 ~       60.2 ( 17.79 dB) | rapporto  33.97 dB
+Nota: il confine del massimo vale nel regime a piccolo segnale (V021); a K piccolo il massimo funziona con mu ~ sqrt(2 ln M)
+(regime a grande segnale), quindi il rapporto qui e' rilevante solo per K grande. La legge 10log10(M) del rapporto e' visibile:
+da M=100 a M=1000 il rapporto cresce di ~10 dB a K fisso grande.

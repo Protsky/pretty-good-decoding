@@ -1,0 +1,13 @@
+V009a a p*: a/(p*sqrtK)-S* = 0, b/((1-p*)K)-S* = 0
+V009b dp*/dK = a*b/(2*(K**(3/2)*a**2 + sqrt(K)*b**2 + 2*K*a*b)) (>0)
+V009c S*(2K)/S*(K) = (sqrt(2)*sqrt(K)*a + b)/(2*(sqrt(K)*a + b)); limite K->oo: sqrt(2)/2 ; K->0+: 1/2
+V009a S_req >= S* su 100000 casi casuali: violazioni 0
+V009c 1/2 <= rapporto <= 1/sqrt2 su 100000 casi: violazioni 0
+Curva normalizzata a=b=1: K, p*, S* [dB], guadagno per raddoppio [dB]
+  K=  1  p*=0.500  S*=   3.01 dB
+  K=  2  p*=0.586  S*=   0.82 dB  raddoppio  -2.19 dB
+  K=  4  p*=0.667  S*=  -1.25 dB  raddoppio  -2.07 dB
+  K=  8  p*=0.739  S*=  -3.20 dB  raddoppio  -1.95 dB
+  K= 16  p*=0.800  S*=  -5.05 dB  raddoppio  -1.85 dB
+  K= 32  p*=0.850  S*=  -6.82 dB  raddoppio  -1.77 dB
+  K= 64  p*=0.889  S*=  -8.52 dB  raddoppio  -1.70 dB
