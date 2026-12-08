@@ -241,6 +241,27 @@ error check, and the frame has no headers or sync words at all.
 - Medium or even low volume is fine: in our tests a barely audible signal still decoded.
 - Start recording a few seconds before playing; the silence is found automatically.
 
+## Home test: a phone plays the probe
+
+`tools/probe_kit.py` turns real space pictures into a "probe pass": the audio a probe would send, one picture per
+minute, each with telemetry (picture number, mission time, battery, temperature). With no pictures given it uses
+real space pictures that ship with scikit-image (two crops of the Hubble Deep Field, the lunar surface, a NASA
+astronaut portrait); any picture works, e.g. public-domain pictures from images.nasa.gov.
+
+```bash
+python tools/probe_kit.py kit                       # kit/pass.wav: 4 pictures, about 5 minutes
+python pgd/record.py received.wav 330               # laptop = ground station: start recording...
+                                                    # ...then play kit/pass.wav on the phone
+python pgd/pgd.py scan received.wav kit/got         # every picture and its telemetry
+python tools/probe_kit.py --check kit kit/got       # what arrived, compared with what was sent
+```
+
+`--target -10` (or `-15`) simulates a farther probe: smaller pictures, but they survive a much quieter or more
+distant phone. With `--key key.bin` the telemetry is authenticated and `kit/uplink_cmd.wav` holds a command for the
+other direction (laptop speaker → phone recorder → `pgd.py decode --listen --key key.bin`).
+Simulated check (phone → air → laptop at −3 dB, 25 Hz offset, 60 ppm clock, 48 kHz recording): 4/4 pictures and
+4/4 telemetry lines received with the default `--target 0`.
+
 ## Version 2: what changed and what it is worth
 
 Two changes, both measured on the same simulated channels (random start, ±40 Hz offset, ±40 ppm clock drift),
