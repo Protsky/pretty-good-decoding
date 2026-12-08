@@ -79,7 +79,7 @@ On the probe side:
 python pgd.py decode recording.wav out.png --key key.bin --listen
 ```
 
-`--listen` makes the receiver look only for messages and commands. It prints `COMMAND ACCEPTED (authenticated, counter N): PWR ON`, or rejects the frame. A plain,
+`--listen` makes the receiver look only for messages and commands: same sensitivity, about half the time on frames it cannot decode. It prints `COMMAND ACCEPTED (authenticated, counter N): PWR ON`, or rejects the frame. A plain,
 unauthenticated short message (up to 15 bytes, CRC-32 only) is `python pgd.py msg "hello" msg.wav`.
 
 **Try it without any hardware (adds noise for you, SNR in dB):**
@@ -138,6 +138,8 @@ If the telemetry is cut by a lost layer it is dropped, never shown partially.
 With `--key key.bin` at encode time the telemetry also carries a 64-bit HMAC-SHA256 tag (8 more bytes,
 signalled by a third CRC seed); `decode --key key.bin` prints `AUTHENTIC` or `TAG MISMATCH`, so spoofed
 housekeeping data cannot pass for the probe's own.
+On the probe, `encode --key key.bin` also starts the telemetry with `ACK=N;`, the counter of the last command
+it accepted: the ground station gets an authenticated acknowledgement with every picture, at no extra cost.
 
 Measured (`tools/bench.py` with `PGD_TLM`, 8 channels per point, 19 bytes of telemetry):
 

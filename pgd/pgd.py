@@ -10,7 +10,8 @@ Pictures (about 60 s of audio each):
   --target  -20 -15 -10 -5 0 5, or -25 = deep (strong pilot, made for combining recordings)
   --mono    all power on one working point (no margin below the target)
   --tlm     telemetry carried inside the picture signal (no extra air time); decode prints it.
-            With --key the telemetry also carries a 64-bit HMAC tag that decode verifies
+            With --key the telemetry also carries a 64-bit HMAC tag that decode verifies, and
+            starts with ACK=N, the last command accepted on this side (key.bin.last)
   --freq HZ in decode: expected offset if the oscillator is calibrated (search +-2 Hz instead of +-60)
   --turbo   version 1 channel code (old recordings / version 1 receivers); default: polar code
 
@@ -27,7 +28,14 @@ from scipy.io import wavfile
 from scipy.signal import resample_poly
 from math import gcd
 def rd(p):
-    fs,w=wavfile.read(p); w=w.astype(float); w=w.mean(1) if w.ndim>1 else w
+    fs,w=wavfile.read(p)
+    if np.issubdtype(w.dtype,np.integer) and w.size:
+        full=np.iinfo(w.dtype).max; clip=np.mean(np.abs(w.astype(float))>=full-1)
+        if clip>.001: print(f'warning: {p}: {100*clip:.1f} % of samples clipped; lower the recording level',file=sys.stderr)
+    w=w.astype(float); w=w.mean(1) if w.ndim>1 else w
+    if len(w)<fs: raise ValueError(f'{p}: {len(w)/max(fs,1):.2f} s of audio; a transmission lasts about 60 s')
+    if not np.all(np.isfinite(w)): raise ValueError(f'{p}: invalid samples (NaN or infinite)')
+    if not np.any(w): raise ValueError(f'{p}: the recording is silent')
     g=gcd(fs,Mo.FS); w=resample_poly(w,Mo.FS//g,fs//g) if fs!=Mo.FS else w
     return w/(np.sqrt(np.mean(w**2))+1e-12)
 def wr(p,w): wavfile.write(p,Mo.FS,(w/np.abs(w).max()*.9*32767).astype(np.int16))
@@ -75,8 +83,13 @@ def main():
         try: Mo.TLM=open(tlm[1:],'rb').read() if tlm.startswith('@') else tlm.encode()
         except OSError as e: sys.exit(f'cannot read telemetry: {e}')
         if not 0<len(Mo.TLM)<=255: sys.exit('telemetry must be 1..255 bytes')
-        Mo.TLM_AUTH=Mo.KEY is not None                  # with --key the telemetry carries a 64-bit HMAC tag
     cmd=a[0] if a else ''
+    if cmd in('encode','sim') and Mo.KEY is not None:     # probe side: acknowledge the last accepted command
+        import os
+        if os.path.exists(keyf+'.last'):
+            ack=f'ACK={_read_int(keyf+".last")};'.encode(); Mo.TLM=ack+(Mo.TLM or b'')
+            if len(Mo.TLM)>255: sys.exit('telemetry plus acknowledgement longer than 255 bytes')
+        Mo.TLM_AUTH=bool(Mo.TLM)
     if cmd=='keygen' and len(a)==2:
         import os
         if os.path.exists(a[1]): sys.exit(f'{a[1]} exists: refusing to overwrite a key')
