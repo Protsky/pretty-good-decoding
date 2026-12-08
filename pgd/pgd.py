@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Pretty Good Decoding (pgd) - pictures, telemetry and commands as sound, below the noise.
 
+  pgd.py info                                                 profiles, sizes, telemetry room
+  pgd.py scan long.wav outprefix [--key key.bin] [--listen]   find every frame in a long recording
+
 Pictures (about 60 s of audio each):
   pgd.py encode photo.jpg out.wav [--target -10] [--mono] [--papr 5] [--tlm TEXT|@file]
   pgd.py encode clip.mp4 out.wav --video [--target -10]       32 frames 128x128 (2 per s), mono mode
@@ -75,7 +78,7 @@ def report(keyf):
         j,raw=Mo.RX_MSG; c,txt=M2.msg_parse(raw,j==15); show=txt.decode(errors='replace')
         if j==14: print('message (CRC-32 checked, not authenticated):',show); return True
         lf=keyf+'.last'; last=_read_int(lf)
-        if c<=last: sys.exit(f'authentic command REJECTED: counter {c} <= {last} (replay)')
+        if c<=last: print(f'authentic command REJECTED: counter {c} <= {last} (replay)',file=sys.stderr); return 'rejected'
         _atomic(lf,str(c)); print(f'COMMAND ACCEPTED (authenticated, counter {c}):',show); return True
     if Mo.RX_TLM_DATA is not None:
         st={None:'CRC-32 checked, not authenticated' if Mo.RX_TLM!=2 else 'authenticated frame, but no --key to verify it',True:'AUTHENTIC',False:'TAG MISMATCH: do not trust'}[Mo.RX_TLM_OK]
@@ -96,6 +99,15 @@ def main():
         except OSError as e: sys.exit(f'cannot read telemetry: {e}')
         if not 0<len(Mo.TLM)<=255: sys.exit('telemetry must be 1..255 bytes')
     cmd=a[0] if a else ''
+    if cmd=='info':
+        print('profile            bytes  layers  telemetry in layer 0 (max; 8 B less with --key)')
+        for t in M2.TARGETS[:6]+[-25]:
+            for mono in((False,True) if t!=-25 else (False,)):
+                j=6 if t==-25 else M2.TARGETS.index(t)+(8 if mono else 0); sz=M2.setp(j)
+                nm=('--target -25 (deep)' if t==-25 else f'--target {t}'+(' --mono' if mono else '')); print(f'{nm:<19}{sum(sz):>6}  {len(sz):>6}  {min(max(sz[0]-1,0),255):>10} B' + ('   combine several recordings' if t==-25 else ''))
+        print(f'msg                {M2.MSG_B-1:>6}       1                            plain text, CRC-32')
+        print(f'cmd                {M2.CMD_MAX:>6}       1                            64-bit HMAC, anti-replay counter')
+        print('each frame lasts about 60 s; measured 50 % points: -20 --mono about -20.8 dB, cmd about -29.2 dB (SNR in 2500 Hz)'); return
     if cmd in('encode','sim') and Mo.KEY is not None:     # probe side: acknowledge the last accepted command
         import os
         if os.path.exists(keyf+'.last'):
@@ -119,6 +131,23 @@ def main():
         z=np.zeros(Mo.FS//2); wr(a[2],np.r_[z,x,z])
         if c is not None: _atomic(cf,str(max(c,_read_int(cf))))
         print(f"{'command' if c else 'message'} of {len(txt)} bytes"+(f', counter {c}' if c else '')+f' -> {a[2]} ({len(x)/Mo.FS:.0f} s)'); return
+    if cmd=='scan' and len(a)==3:          # long continuous recording: every frame found, once
+        import gaps, hashlib
+        try: w=rd(a[1])
+        except (OSError,ValueError) as e: sys.exit(f'cannot read recording: {e}')
+        win,hop=95*Mo.FS,35*Mo.FS; seen=set(); found=0; pos=list(range(0,max(len(w)-win,0)+1,hop))
+        if pos[-1]+win<len(w): pos.append(max(len(w)-win,0))
+        for k,p0 in enumerate(pos):
+            seg=w[p0:p0+win]; seg=seg/(np.sqrt(np.mean(seg**2))+1e-12)
+            im,n,al,rx,log,gi=gaps.receive_auto([seg])
+            if Mo.RX_MSG is not None: key=('m',)+tuple(Mo.RX_MSG)
+            elif im is not None: key=('i',hashlib.sha256(im.round().astype(np.uint8).tobytes()).hexdigest()[:16])
+            else: continue
+            if key in seen: continue
+            seen.add(key); found+=1; print(f'--- frame {found}, window starting at {p0/Mo.FS:.0f} s')
+            if not report(keyf) and im is not None:
+                out=f'{a[2]}_{found}.png'; from PIL import Image; Image.fromarray(im.round().astype(np.uint8)).save(out); print(f'{n}/{sum(Mo.SIZES)} bytes verified -> {out}')
+        print(f'{found} frame(s) found in {len(w)/Mo.FS:.0f} s of audio'); return
     video=fl['--video']; mono=fl['--mono'] or video
     if len(a)<3 or cmd not in('encode','decode','sim') or target not in M2.TARGETS[:6]+[-25]: sys.exit(__doc__)
     if cmd=='decode':
@@ -127,7 +156,9 @@ def main():
         try: ws=[rd(p) for p in a[1:-1]]
         except (OSError,ValueError) as e: sys.exit(f'cannot read recording: {e}')
         im,n,al,rx,log,gi=gaps.receive_auto(ws)
-        if report(keyf): return
+        r_=report(keyf)
+        if r_=='rejected': sys.exit(1)
+        if r_: return
         if gi: print(f"gap mode: {gi['segmenti']} audio segments stitched together")
         for p,r in zip(a[1:-1],rx):
             pr=('deep' if r.j in(6,7) else f'{M2.TARGETS[r.j%8]} dB'+(' mono' if r.j>=8 else '')) if r.j in M2.PROFS[:13] else '?'

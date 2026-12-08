@@ -79,7 +79,15 @@ On the probe side:
 python pgd.py decode recording.wav out.png --key key.bin --listen
 ```
 
-`--listen` makes the receiver look only for messages and commands: same sensitivity, about half the time on frames it cannot decode. It prints `COMMAND ACCEPTED (authenticated, counter N): PWR ON`, or rejects the frame. A plain,
+`--listen` makes the receiver look only for messages and commands: same sensitivity, about half the time on frames it cannot decode. For a long, continuous recording
+(a probe that is always listening), `scan` finds every frame in it, once each:
+
+```bash
+python pgd.py scan long.wav found --key key.bin --listen
+```
+
+It decodes 95 s windows every 35 s (about 40 s of computing per window on one core), prints commands, messages
+and telemetry, and saves pictures as `found_N.png`. It prints `COMMAND ACCEPTED (authenticated, counter N): PWR ON`, or rejects the frame. A plain,
 unauthenticated short message (up to 15 bytes, CRC-32 only) is `python pgd.py msg "hello" msg.wav`.
 
 **Try it without any hardware (adds noise for you, SNR in dB):**
@@ -112,6 +120,8 @@ python iq.py decode capture.cu8 --rate 240000 --offset 25000 received.png
 ```
 
 ## Choosing `--target`
+
+`python pgd.py info` lists every profile with its size and the room for telemetry in its most robust layer.
 
 `--target` is the signal-to-noise ratio (in 2500 Hz) you expect. Lower = more robust, less detail.
 
@@ -165,6 +175,10 @@ counter (4 B) | length (1 B) | command (up to 7 B) | tag, high half (4 B)  +  ta
   atomically). The sender keeps its own counter in `key.bin.ctr`.
 - The key file is created with mode 600 and never overwritten. Commands are authenticated, not
   encrypted: anyone can read them, nobody without the key can make the probe accept one.
+- Not covered: confidentiality (nothing is encrypted), jamming, and replay of an old *telemetry* frame
+  (put a time or a sequence number in the telemetry; the `ACK=N` field already moves forward with every
+  accepted command). Commands and telemetry use separate HMAC domains, so one can never be passed off as the
+  other. Keep the key off any shared or synced folder; anyone holding it can command the probe.
 
 Measured in simulation (random start, ±40 Hz offset, ±40 ppm clock drift, `tools/bench_msg.py`,
 12 channels per point):

@@ -212,6 +212,7 @@ if __name__=='__main__':
     try: z,fs=load(a[1],int(o['--rate']))
     except (OSError,ValueError) as e: sys.exit(f'cannot read recording: {e}')
     im,n,al,log,gi,d,_=decode(z,fs,o['--offset'],fmax=o['--range'],direct=dr)
-    if Ci.report(keyf): sys.exit(0)
+    r_=Ci.report(keyf)
+    if r_: sys.exit(1 if r_=='rejected' else 0)
     if im is None: sys.exit('no layer passed its CRC: no picture written')
     from PIL import Image; print(f'{n}/{sum(Mo.SIZES)} bytes verified, analog residual: {"yes" if al else "no"}',log,gi); Image.fromarray(im.round().astype(np.uint8)).save(a[2])
