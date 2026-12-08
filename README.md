@@ -79,8 +79,11 @@ On the probe side:
 python pgd.py decode recording.wav out.png --key key.bin --listen
 ```
 
-`--listen` makes the receiver look only for messages and commands: same sensitivity, about half the time on frames it cannot decode. For a long, continuous recording
-(a probe that is always listening), `scan` finds every frame in it, once each:
+It prints `COMMAND ACCEPTED (authenticated, counter N): PWR ON`, or rejects the frame. `--listen` makes the
+receiver look only for messages and commands: same sensitivity, about half the time on frames it cannot decode.
+A plain, unauthenticated short message (up to 15 bytes, CRC-32 only) is `python pgd.py msg "hello" msg.wav`.
+
+For a long, continuous recording (a probe that is always listening), `scan` finds every frame in it, once each:
 
 ```bash
 python pgd.py scan long.wav found --key key.bin --listen
@@ -92,8 +95,6 @@ and telemetry, and saves pictures as `found_N.png`.
 Add `--json` to `decode`, `scan` or `iq.py decode` for one JSON object per frame (type, counter, text and hex
 data, telemetry and its authentication status, SNR, offset), for ground-station software; the exit code is 1 when
 nothing was decoded or a command was rejected.
- It prints `COMMAND ACCEPTED (authenticated, counter N): PWR ON`, or rejects the frame. A plain,
-unauthenticated short message (up to 15 bytes, CRC-32 only) is `python pgd.py msg "hello" msg.wav`.
 
 **Telemetry without a picture, at the lowest energy** (probe → ground beacon, 7 bytes, same 16-byte frame as a
 command, so it decodes at the same −29 dB):
