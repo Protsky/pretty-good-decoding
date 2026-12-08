@@ -2,6 +2,7 @@
 """Banco di prova dei messaggi corti / comandi autenticati (16 byte in un fotogramma di 60 s).
   python tools/bench_msg.py AUTH SNR1,SNR2,.. CANALI [fade]
 AUTH=1: comando con HMAC (profilo 15); 0: messaggio con CRC (profilo 14). SNR in 2500 Hz.
+PGD_LISTEN=1: ricevitore che cerca solo i profili dei messaggi (--listen).
 Stampa la frazione di messaggi ricevuti, i falsi (contenuto sbagliato accettato) e Eb/N0 per bit utile (128 bit)."""
 import sys, os, time
 for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'): os.environ.setdefault(_v, '1')
@@ -9,6 +10,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pgd'))
 os.environ.setdefault('CIRRUS_TH', '1')
 import modem as Mo, modem2 as M2, channel as C, gaps
+if os.environ.get('PGD_LISTEN') == '1': M2.PROFS[:] = list(M2.MSGP)   # probe side: only message profiles
 from multiprocessing import Pool
 KEY = bytes(range(32))
 def one(a):

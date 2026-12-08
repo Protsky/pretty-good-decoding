@@ -29,7 +29,7 @@ Python 3.12 or newer.
 pip install -r requirements.txt
 ```
 
-`ffmpeg` is needed only for video. `sounddevice` is needed only for `record.py`.
+`pytest` is needed only for the tests. `ffmpeg` is needed only for video. `sounddevice` is needed only for `record.py`.
 
 ## Use
 
@@ -76,10 +76,10 @@ python pgd.py cmd "PWR ON" cmd.wav --key key.bin
 On the probe side:
 
 ```bash
-python pgd.py decode recording.wav out.png --key key.bin
+python pgd.py decode recording.wav out.png --key key.bin --listen
 ```
 
-It prints `COMMAND ACCEPTED (authenticated, counter N): PWR ON`, or rejects the frame. A plain,
+`--listen` makes the receiver look only for messages and commands. It prints `COMMAND ACCEPTED (authenticated, counter N): PWR ON`, or rejects the frame. A plain,
 unauthenticated short message (up to 15 bytes, CRC-32 only) is `python pgd.py msg "hello" msg.wav`.
 
 **Try it without any hardware (adds noise for you, SNR in dB):**
@@ -135,6 +135,9 @@ the picture budget (20 bytes = 1.5 % of the `-10` profile) and exactly the same 
 picture. In the layered profiles it lands in layer 0, the most robust one, so housekeeping data survives a
 link far too weak for the picture.
 If the telemetry is cut by a lost layer it is dropped, never shown partially.
+With `--key key.bin` at encode time the telemetry also carries a 64-bit HMAC-SHA256 tag (8 more bytes,
+signalled by a third CRC seed); `decode --key key.bin` prints `AUTHENTIC` or `TAG MISMATCH`, so spoofed
+housekeeping data cannot pass for the probe's own.
 
 Measured (`tools/bench.py` with `PGD_TLM`, 8 channels per point, 19 bytes of telemetry):
 
@@ -175,6 +178,11 @@ do with 160 bits in this frame (finite-length normal approximation, 50 % success
 whole system sits 3.3 dB from that bound. Of these, 1.55 dB is the pilot (30 % of the power, needed to find
 the signal with unknown time, frequency and clock) and 0.17 dB the unused cyclic prefix. Code alone, with
 a known channel: 80 % at −29 dB.
+
+Repeating a command and combining the recordings works, but with losses: 3 repeats at −31 dB gave 1/4, 6 repeats
+at −33 dB 1/4 (same offset and drift on all repeats). Three repeats at −31 dB cost the same energy as one frame at
+−26.2 dB, which always decodes, so for the lowest energy send once, at the needed level; repeat only when the
+transmitter's peak power is the limit.
 
 For context, a CCSDS telecommand travels in a CLTU with its own start and tail sequences around BCH or
 LDPC codewords, and the CCSDS security layer usually adds a 128-bit MAC. Here the authentication tag is the
@@ -229,7 +237,7 @@ code and receiver would sit near −0.8 dB. Version 2 is at +0.32 dB. For compar
 
 ## How it works (short)
 
-Wavelet image coder with embedded bit-planes → polar code with a CRC per layer (list decoding;
+Wavelet image coder with embedded bit-planes (telemetry prepended) → polar code with a CRC per layer (list decoding;
 `--turbo`: the version 1 turbo code with CCSDS polynomials) → superimposed layers with successive
 cancellation → chirp multicarrier (DAFT) audio with a superimposed pilot. The receiver uses coherent
 pilot acquisition, cyclic-prefix energy reuse, list decoding checked by the CRC, a long-echo equaliser
@@ -247,6 +255,23 @@ PGD_CODE=turbo PGD_FOLD=off python tools/bench.py -20 1 -21.5,-21,-20.5 12 photo
 
 The second line runs the version 1 code and receiver for comparison. `tools/genie.py` measures the
 channel code alone.
+
+Commands and messages (`1` = authenticated command, `0` = plain message; add `PGD_LISTEN=1` for a
+receiver that looks only for message profiles), and pictures with telemetry:
+
+```bash
+python tools/bench_msg.py 1 -27,-28,-29 12
+```
+
+```bash
+PGD_TLM="T=21.4 V=7.92" python tools/bench.py -10 0 -19,-21 8 photo.png
+```
+
+**Tests** (about 10 minutes; the end-to-end ones run the full transmitter, channel and receiver; `-k "not end_to_end and not noise_gives"` runs the fast ones in a second):
+
+```bash
+python -m pytest tests
+```
 
 ## License
 

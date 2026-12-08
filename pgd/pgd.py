@@ -9,7 +9,8 @@ Pictures (about 60 s of audio each):
                                                                adds noise for you (SNR in 2500 Hz)
   --target  -20 -15 -10 -5 0 5, or -25 = deep (strong pilot, made for combining recordings)
   --mono    all power on one working point (no margin below the target)
-  --tlm     telemetry carried inside the picture signal (no extra air time); decode prints it
+  --tlm     telemetry carried inside the picture signal (no extra air time); decode prints it.
+            With --key the telemetry also carries a 64-bit HMAC tag that decode verifies
   --freq HZ in decode: expected offset if the oscillator is calibrated (search +-2 Hz instead of +-60)
   --turbo   version 1 channel code (old recordings / version 1 receivers); default: polar code
 
@@ -19,6 +20,7 @@ Short messages and authenticated commands (16 bytes in one 60 s frame, ~7 dB bel
                                                                64-bit HMAC-SHA256 tag, anti-replay counter
   pgd.py msg "text" out.wav                                   plain message, max 15 bytes (CRC-32)
   pgd.py decode rec.wav [...] out.png [--key key.bin]         verifies commands; rejects replays (key.bin.last)
+  --listen  in decode: look only for messages/commands (probe side: faster, fewer false alarms)
 """
 import sys, numpy as np, source as S, modem as Mo, modem2 as M2
 from scipy.io import wavfile
@@ -63,15 +65,17 @@ def main():
     a=sys.argv[1:]
     papr=_opt(a,'--papr',float,5.); target=_opt(a,'--target',int,-10); freq=_opt(a,'--freq',float)
     tlm=_opt(a,'--tlm'); keyf=_opt(a,'--key'); ctr=_opt(a,'--ctr',int)
-    fl={f:(f in a) for f in('--fading','--mono','--video','--turbo')}; a=[x for x in a if x not in fl]
+    fl={f:(f in a) for f in('--fading','--mono','--video','--turbo','--listen')}; a=[x for x in a if x not in fl]
     if keyf: Mo.KEY=_load_key(keyf)
     if fl['--turbo']: Mo.CODE='turbo'
+    if fl['--listen']: M2.PROFS[:]=list(M2.MSGP)      # probe: look only for messages and commands
     if freq is not None:
         import eqlong; eqlong.FC=freq
     if tlm is not None:
         try: Mo.TLM=open(tlm[1:],'rb').read() if tlm.startswith('@') else tlm.encode()
         except OSError as e: sys.exit(f'cannot read telemetry: {e}')
         if not 0<len(Mo.TLM)<=255: sys.exit('telemetry must be 1..255 bytes')
+        Mo.TLM_AUTH=Mo.KEY is not None                  # with --key the telemetry carries a 64-bit HMAC tag
     cmd=a[0] if a else ''
     if cmd=='keygen' and len(a)==2:
         import os
@@ -104,7 +108,9 @@ def main():
             lf=keyf+'.last'; last=_read_int(lf)
             if c<=last: sys.exit(f'authentic command REJECTED: counter {c} <= {last} (replay)')
             _atomic(lf,str(c)); print(f'COMMAND ACCEPTED (authenticated, counter {c}):',show); return
-        if Mo.RX_TLM_DATA is not None: print('telemetry:',Mo.RX_TLM_DATA.decode(errors='replace'))
+        if Mo.RX_TLM_DATA is not None:
+            st={None:'CRC-32 checked, not authenticated' if Mo.RX_TLM!=2 else 'authenticated frame, but no --key to verify it',True:'AUTHENTIC',False:'TAG MISMATCH: do not trust'}[Mo.RX_TLM_OK]
+            print(f'telemetry ({st}):',Mo.RX_TLM_DATA.decode(errors='replace'))
         if gi: print(f"gap mode: {gi['segmenti']} audio segments stitched together")
         for p,r in zip(a[1:-1],rx):
             pr=('deep' if r.j in(6,7) else f'{M2.TARGETS[r.j%8]} dB'+(' mono' if r.j>=8 else '')) if r.j in M2.PROFS[:13] else '?'

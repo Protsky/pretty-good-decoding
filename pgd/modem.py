@@ -59,39 +59,56 @@ def nc(k): return Tb.ncoded(k)
 # ---- controllo di ogni strato (4 byte in coda): CRC32, oppure HMAC per i comandi autenticati ----
 # Telemetria: lo strato 0 porta il CRC con un seme diverso -> il ricevitore sa che il flusso inizia con
 # [n][n byte di telemetria]. Nessun bit di segnalazione in piu'; i fotogrammi senza telemetria restano identici alla v2.
-TSEED=0x7E1E7E1E
+TSEED=0x7E1E7E1E; TSEED_A=0x7E1E7E1F   # seme CRC dello strato 0: telemetria / telemetria autenticata
 TLM=b''          # TX: telemetria da accodare all'immagine
-RX_TLM=False     # RX: lo strato 0 ricevuto porta telemetria
+TLM_AUTH=False   # TX: aggiungi alla telemetria un tag HMAC di 64 bit (serve KEY)
+RX_TLM=False     # RX: lo strato 0 ricevuto porta telemetria (1) o telemetria autenticata (2)
+RX_TLM_OK=None   # RX: esito della verifica del tag (None: nessun tag o nessuna chiave)
 AUTHP=False      # profilo corrente = comando autenticato (HMAC-SHA256 a 64 bit al posto del CRC)
 KEY=None         # chiave condivisa sonda/terra
 RX_MSG=None; RX_TLM_DATA=None
 def mac(body):
     """HMAC-SHA256 troncato a 64 bit, con separazione di dominio"""
     import hmac; return hmac.new(KEY,b'PGD-CMD1'+body,'sha256').digest()[:8]
+def tlm_tag(t):
+    import hmac; return hmac.new(KEY,b'PGD-TLM1'+t,'sha256').digest()[:8]
+def tlm_prefix():
+    if not TLM: return b''
+    if TLM_AUTH:
+        if KEY is None: raise ValueError('authenticated telemetry needs a key')
+        return bytes([len(TLM)])+TLM+tlm_tag(TLM)
+    return bytes([len(TLM)])+TLM
 def chk(b,l,alt=False):
     if AUTHP:      # comando: gli ultimi 4 byte del carico + i 4 di coda formano un tag di 64 bit
         if KEY is None or len(b)<5: return None
         import hmac; m=mac(b[:-4]); return m[4:] if hmac.compare_digest(m[:4],b[-4:]) else None
-    return zlib.crc32(b,TSEED if alt else 0).to_bytes(4,'big')
+    return zlib.crc32(b,(TSEED_A if alt==2 else TSEED) if alt else 0).to_bytes(4,'big')
 def crc_chk(raw,b,l):
     global RX_TLM
     t=raw[b:b+4]
     if chk(raw[:b],l)==t:
-        if l==0: RX_TLM=False
+        if l==0: RX_TLM=0
         return True
-    if l==0 and not AUTHP and chk(raw[:b],l,True)==t: RX_TLM=True; return True
+    if l==0 and not AUTHP:
+        for f in(1,2):
+            if chk(raw[:b],l,f)==t: RX_TLM=f; return True
     return False
 def crc_ok(bits,l,b):
     raw=np.packbits((bits^scr(l,(b+4)*8)).astype(np.uint8)).tobytes(); return crc_chk(raw,b,l)
-def pack(b,l=1): return np.frombuffer(b+chk(b,l,bool(TLM) and l==0),np.uint8)
+def pack(b,l=1): return np.frombuffer(b+chk(b,l,(2 if TLM_AUTH else 1) if (TLM and l==0) else 0),np.uint8)
 def _img(got):
     global RX_TLM_DATA; RX_TLM_DATA,img=split(got); return img
 def split(got):
     """flusso ricevuto -> (telemetria o None, byte dell'immagine)"""
+    global RX_TLM_OK
+    RX_TLM_OK=None
     if not RX_TLM or not got: return None,got
-    n=got[0]
-    if len(got)<1+n: return None,b''
-    return got[1:1+n],got[1+n:]
+    n=got[0]; e=1+n+(8 if RX_TLM==2 else 0)
+    if len(got)<e: return None,b''
+    t=got[1:1+n]
+    if RX_TLM==2 and KEY is not None:
+        import hmac; RX_TLM_OK=hmac.compare_digest(tlm_tag(t),got[1+n:e])
+    return t,got[e:]
 # ---- codice di canale per strato: polare con lista e CRC (default) o turbo (PGD_CODE=turbo) ----
 import os as _os, functools as _ft
 CODE=_os.environ.get('PGD_CODE','polar'); LIST=int(_os.environ.get('PGD_LIST','32')); SLIST=int(_os.environ.get('PGD_SLIST','512'))
@@ -150,7 +167,7 @@ def rrc(f):
     b=FB/2; f=np.abs(f); lo=b*(1-RO);hi=b*(1+RO)
     return np.where(f<=lo,1.,np.where(f>=hi,0.,np.sqrt(.5*(1+np.cos(np.pi*(np.clip(f,lo,hi)-lo)/(hi-lo))))))
 def transmit(im,papr_db=None,comp=None,layers=6,only=None,coef=None):
-    pre=bytes([len(TLM)])+TLM if TLM else b''
+    pre=tlm_prefix()
     if len(pre)>=sum(SIZES): raise ValueError(f'telemetry too long for this profile (max {sum(SIZES)-2} bytes)')
     c=S.analyze(im) if coef is None else coef; img,_=S.encode(c,sum(SIZES)-len(pre)); buf=np.concatenate([np.frombuffer(pre,np.uint8),img]); X=np.zeros((NS,N),complex); p=0
     for l,b in enumerate(SIZES):

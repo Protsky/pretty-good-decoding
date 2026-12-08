@@ -1,4 +1,4 @@
-"""Tests: python -m pytest tests  (the end-to-end ones take about a minute)."""
+"""Tests: python -m pytest tests  (about 10 minutes; the end-to-end ones run the whole link)."""
 import os, sys
 for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'): os.environ.setdefault(_v, '1')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pgd'))
@@ -9,7 +9,7 @@ KEY = bytes(range(32))
 
 @pytest.fixture(autouse=True)
 def clean_state():
-    Mo.KEY = None; Mo.TLM = b''; M2.setp(0); yield; Mo.KEY = None; Mo.TLM = b''
+    Mo.KEY = None; Mo.TLM = b''; Mo.TLM_AUTH = False; M2.setp(0); yield; Mo.KEY = None; Mo.TLM = b''; Mo.TLM_AUTH = False
 
 def test_polar_clean_roundtrip():
     rg = np.random.default_rng(0)
@@ -29,6 +29,14 @@ def test_split():
     Mo.RX_TLM = True; assert Mo.split(b'\x03abcIMG') == (b'abc', b'IMG')
     assert Mo.split(b'\x09ab') == (None, b'')          # telemetry cut by a lost layer: nothing invented
     Mo.RX_TLM = False; assert Mo.split(b'\x03abcIMG') == (None, b'\x03abcIMG')
+
+def test_authenticated_telemetry():
+    Mo.KEY = KEY; Mo.TLM = b'V=7.9'; Mo.TLM_AUTH = True; pre = Mo.tlm_prefix(); assert len(pre) == 1 + 5 + 8
+    p = Mo.pack(pre + b'IMAGE', 0).tobytes(); assert Mo.crc_chk(p, len(pre) + 5, 0) and Mo.RX_TLM == 2
+    assert Mo.split(pre + b'IMAGE') == (b'V=7.9', b'IMAGE') and Mo.RX_TLM_OK is True
+    forged = pre[:2] + b'X' + pre[3:]; Mo.split(forged + b'IMAGE'); assert Mo.RX_TLM_OK is False
+    Mo.KEY = bytes(32); Mo.split(pre + b'IMAGE'); assert Mo.RX_TLM_OK is False
+    Mo.KEY = None; assert Mo.split(pre + b'IMAGE') == (b'V=7.9', b'IMAGE') and Mo.RX_TLM_OK is None
 
 def test_command_tag():
     Mo.KEY = KEY; M2.setp(15); raw = M2.msg_payload(b'PWR ON', 42); p = Mo.pack(raw, 0).tobytes()

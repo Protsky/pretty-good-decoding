@@ -12,7 +12,7 @@ MSGP=(14,15)          # 14 = messaggio in chiaro (CRC32), 15 = comando autentica
 MSG_B=16; MSG_PIL=float(__import__('os').environ.get('PGD_MPIL','.30'))
 CUR=0
 def setp(i,off=OFF,share=None):
-    global CUR; CUR=i; Mo.AUTHP=False; Mo.RX_TLM=False
+    global CUR; CUR=i; Mo.AUTHP=False; Mo.RX_TLM=0
     if i in MSGP:
         Mo.A_PIL=MSG_PIL; Mo.A_AN=0.; fe=__import__('os').environ.get('PGD_FOLD','10'); Mo.FOLD=None if fe=='off' else int(fe); Mo.FOLDAVG=False
         Mo.SIZES=[MSG_B]; Mo.A_L=np.array([1-Mo.A_PIL]); Mo.AUTHP=i==15
