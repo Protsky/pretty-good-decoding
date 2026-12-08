@@ -195,8 +195,8 @@ success) is 20.2 dB, so the whole system sits 2.3 dB from that bound. Of these, 
 the power, needed to find the signal with unknown time, frequency and clock) and 0.17 dB the unused cyclic
 prefix: the code and the receiver together lose about 0.6 dB.
 
-Repeating a command and combining the recordings works, but with losses (before the channel-estimate change
-below: 3 repeats at −31 dB gave 1/4). Three repeats at −31 dB cost the same energy as one frame at −26.2 dB,
+Repeating a command and combining the recordings works, but with losses: 3 repeats at −31 dB gave 1/4, and so
+did 6 repeats at −33 dB, because each repeat still estimates its own channel at its own, very low, level. Three repeats at −31 dB cost the same energy as one frame at −26.2 dB,
 which always decodes, so for the lowest energy send once, at the needed level; repeat only when the
 transmitter's peak power is the limit.
 
