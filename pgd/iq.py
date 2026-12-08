@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""CIRRUS da IQ (RTL-SDR).
-  iq.py decode file.cu8 --rate 240000 --offset 25000 out.png     offset = portante soppressa USB rispetto al centro (Hz)
-  iq.py decode file.wav --offset 25000 out.png                   WAV IQ (SDR++, SDR#, GQRX...)
-  --range 5000  ampiezza di ricerca (Hz)   --direct  niente ricerca: oscillatore entro +-60 Hz e stabile"""
+"""Decode from SDR IQ recordings (RTL-SDR and others).
+  iq.py decode file.cu8 --rate 240000 --offset 25000 out.png     offset = USB suppressed carrier vs. centre (Hz)
+  iq.py decode file.wav --offset 25000 out.png                   IQ WAV (SDR++, SDR#, GQRX...)
+  --range 5000  search width (Hz)   --direct  no search: oscillator within +-60 Hz and stable
+  --key key.bin verify commands / authenticated telemetry   --turbo  version 1 code"""
 import sys, numpy as np, modem as Mo, gaps as G, pgd as Ci
 from modem import FB,PER,L,CP,N,PT
 from numba import njit, prange
@@ -168,7 +169,7 @@ def decode(z,fs,offset,verbose=True,fmax=5000,gaps=True,direct=False):
         if g:
             o,n,al,r,gi=G.receive(a); log=['buchi']
         else: o,n,al,rx,log=Q.receive([a]); gi=None
-        if best is None or n+al>best[1]+best[2]: best=(o,n,al,log,gi,tag,f,a)
+        if best is None or n+al>best[1]+best[2]: best=(o,n,al,log,gi,tag,f,a,(Mo.RX_MSG,Mo.RX_TLM_DATA,Mo.RX_TLM,Mo.RX_TLM_OK))
         return al
     ok=False
     if gaps and v>9:          # controllo rapido: il pilota mostra salti di tempo? allora prima la modalita' buchi
@@ -198,14 +199,19 @@ def decode(z,fs,offset,verbose=True,fmax=5000,gaps=True,direct=False):
         if not ok:
             vf,fff,_,_=search(x,fmax,free=True); ok=use(fine(x,fff,free=True),'ricerca libera+buchi',True)
             if not ok: ok=use(fff,'retta libera+buchi',True)
-    o,n,al,log,gi,tag,f,a=best; d=dict(q=float(v),f=float(f(np.array([T/2]))[0]),drift=float((f(np.array([T*.9]))-f(np.array([T*.1])))[0]/(T*.8)),via=tag,notch=nn)
+    o,n,al,log,gi,tag,f,a,(Mo.RX_MSG,Mo.RX_TLM_DATA,Mo.RX_TLM,Mo.RX_TLM_OK)=best; d=dict(q=float(v),f=float(f(np.array([T/2]))[0]),drift=float((f(np.array([T*.9]))-f(np.array([T*.1])))[0]/(T*.8)),via=tag,notch=nn)
     if verbose: print(f"pilota {d['q']:.1f} sigma, errore {d['f']:+.1f} Hz, deriva {d['drift']:+.3f} Hz/s, percorso {tag}, bin filtrati {nn}",flush=True)
     return o,n,al,log,gi,d,a
 if __name__=='__main__':
     a=sys.argv[1:]; dr='--direct' in a; Mo.CODE='turbo' if '--turbo' in a else Mo.CODE; a=[q for q in a if q not in('--direct','--turbo')]; o={'--rate':240000.,'--offset':25000.,'--range':5000.}
+    keyf=Ci._opt(a,'--key')
+    if keyf: Mo.KEY=Ci._load_key(keyf)
     for k in o:
         if k in a: i=a.index(k); o[k]=float(a[i+1]); del a[i:i+2]
     if len(a)!=3 or a[0]!='decode': sys.exit(__doc__)
-    z,fs=load(a[1],int(o['--rate'])); im,n,al,log,gi,d,_=decode(z,fs,o['--offset'],fmax=o['--range'],direct=dr)
-    if im is None: sys.exit('nessuno strato verificato dal CRC: nessuna immagine scritta')
-    from PIL import Image; print(f'{n}/{sum(Mo.SIZES)} byte verificati, residuo analogico: {"si" if al else "no"}',log,gi); Image.fromarray(im.round().astype(np.uint8)).save(a[2])
+    try: z,fs=load(a[1],int(o['--rate']))
+    except (OSError,ValueError) as e: sys.exit(f'cannot read recording: {e}')
+    im,n,al,log,gi,d,_=decode(z,fs,o['--offset'],fmax=o['--range'],direct=dr)
+    if Ci.report(keyf): sys.exit(0)
+    if im is None: sys.exit('no layer passed its CRC: no picture written')
+    from PIL import Image; print(f'{n}/{sum(Mo.SIZES)} bytes verified, analog residual: {"yes" if al else "no"}',log,gi); Image.fromarray(im.round().astype(np.uint8)).save(a[2])

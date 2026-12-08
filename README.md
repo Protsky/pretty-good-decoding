@@ -18,7 +18,7 @@ authenticated commands go the other way, to the probe, at even lower signal leve
 - Several recordings of the same transmission can be combined to go below the noise even further.
 - **Telemetry** (up to 255 bytes) travels inside the picture signal: no extra air time, no extra
   energy, and it sits in the most robust layer, so it usually arrives even when the picture does not.
-- **Commands to the probe**: 16-byte frames that decode about 7 dB below the most robust picture,
+- **Commands to the probe**: 16-byte frames that decode about 8.5 dB below the most robust picture,
   authenticated with a 64-bit HMAC-SHA256 tag and protected against replay.
 
 ## Install
@@ -169,22 +169,37 @@ counter (4 B) | length (1 B) | command (up to 7 B) | tag, high half (4 B)  +  ta
 Measured in simulation (random start, ±40 Hz offset, ±40 ppm clock drift, `tools/bench_msg.py`,
 12 channels per point):
 
-| SNR in 2500 Hz | −27 dB | −28 dB | −29 dB | −30 dB |
-|---|---|---|---|---|
-| commands accepted | 83 % (12/12 in a second set of channels) | 58 % | 25 % | 0 % |
-| wrong or forged commands accepted | 0 | 0 | 0 | 0 |
+| SNR in 2500 Hz | −28 dB | −29 dB | −30 dB |
+|---|---|---|---|
+| commands accepted | 92 % | 58 % | 8 % |
+| wrong or forged commands accepted | 0 | 0 | 0 |
 
-The 50 % point is about −28.2 dB, **7.5 dB below the most robust single-recording picture** (`-20 --mono`,
-−20.75 dB). Received energy per frame at that point: E/N0 ≈ 23.5 dB. The best any code and receiver could
-do with 160 bits in this frame (finite-length normal approximation, 50 % success) is 20.2 dB, so the
-whole system sits 3.3 dB from that bound. Of these, 1.55 dB is the pilot (30 % of the power, needed to find
-the signal with unknown time, frequency and clock) and 0.17 dB the unused cyclic prefix. Code alone, with
-a known channel: 80 % at −29 dB.
+The 50 % point is about −29.2 dB, **8.5 dB below the most robust single-recording picture** (`-20 --mono`,
+about −20.8 dB). Received energy per frame at that point: E/N0 ≈ 22.5 dB, i.e. Eb/N0 ≈ +1.5 dB per payload bit.
+The best any code and receiver could do with 160 bits in this frame (finite-length normal approximation, 50 %
+success) is 20.2 dB, so the whole system sits 2.3 dB from that bound. Of these, 1.55 dB is the pilot (30 % of
+the power, needed to find the signal with unknown time, frequency and clock) and 0.17 dB the unused cyclic
+prefix: the code and the receiver together lose about 0.6 dB.
 
-Repeating a command and combining the recordings works, but with losses: 3 repeats at −31 dB gave 1/4, 6 repeats
-at −33 dB 1/4 (same offset and drift on all repeats). Three repeats at −31 dB cost the same energy as one frame at
-−26.2 dB, which always decodes, so for the lowest energy send once, at the needed level; repeat only when the
+Repeating a command and combining the recordings works, but with losses (before the channel-estimate change
+below: 3 repeats at −31 dB gave 1/4). Three repeats at −31 dB cost the same energy as one frame at −26.2 dB,
+which always decodes, so for the lowest energy send once, at the needed level; repeat only when the
 transmitter's peak power is the limit.
+
+**Channel estimate at very low SNR.** The receiver estimates the channel on up to 28 delay taps. At −29 dB the
+old per-tap Wiener shrinkage let noise through on the empty taps (relative estimate error −3 to −6 dB, about
+1 dB of loss). Taps are now kept only if their power clears a threshold set from the averaging length (Gamma
+quantile, false alarm ~10⁻³ per frame), and the strongest tap is always kept. Same channels, old vs new:
+
+| Test | Old estimate | New estimate |
+|---|---|---|
+| commands at −29 dB | 25 % | **58 %** |
+| commands at −28 dB | 58 % | **92 %** |
+| `-20 --mono` at −20.5 / −21 dB, complete pictures | 83 % / 25 % | **100 % / 42 %** |
+| `0` layered at −1 dB, bytes recovered | 1539 B | **2066 B** |
+| `-10 --mono`, HF fading at −9 dB, complete pictures | 5/12 | 4/12 (within noise) |
+
+`PGD_TAPSEL=0` restores the old estimate.
 
 For context, a CCSDS telecommand travels in a CLTU with its own start and tail sequences around BCH or
 LDPC codewords, and the CCSDS security layer usually adds a 128-bit MAC. Here the authentication tag is the

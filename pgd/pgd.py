@@ -15,7 +15,7 @@ Pictures (about 60 s of audio each):
   --freq HZ in decode: expected offset if the oscillator is calibrated (search +-2 Hz instead of +-60)
   --turbo   version 1 channel code (old recordings / version 1 receivers); default: polar code
 
-Short messages and authenticated commands (16 bytes in one 60 s frame, ~7 dB below the most robust picture):
+Short messages and authenticated commands (16 bytes in one 60 s frame, ~8.5 dB below the most robust picture):
   pgd.py keygen key.bin                                       shared ground/probe key (32 random bytes)
   pgd.py cmd "COMMAND" out.wav --key key.bin [--ctr N]        authenticated command: max 7 bytes,
                                                                64-bit HMAC-SHA256 tag, anti-replay counter
@@ -69,6 +69,18 @@ def _load_key(path):
     if len(k)<16: sys.exit('key too short (at least 16 bytes; use: pgd.py keygen key.bin)')
     if os.name=='posix' and os.stat(path).st_mode&0o077: print(f'warning: {path} is readable by other users (chmod 600 {path})',file=sys.stderr)
     return k
+def report(keyf):
+    """after a receive: print telemetry; handle a message/command (True if the frame was one)"""
+    if Mo.RX_MSG is not None:
+        j,raw=Mo.RX_MSG; c,txt=M2.msg_parse(raw,j==15); show=txt.decode(errors='replace')
+        if j==14: print('message (CRC-32 checked, not authenticated):',show); return True
+        lf=keyf+'.last'; last=_read_int(lf)
+        if c<=last: sys.exit(f'authentic command REJECTED: counter {c} <= {last} (replay)')
+        _atomic(lf,str(c)); print(f'COMMAND ACCEPTED (authenticated, counter {c}):',show); return True
+    if Mo.RX_TLM_DATA is not None:
+        st={None:'CRC-32 checked, not authenticated' if Mo.RX_TLM!=2 else 'authenticated frame, but no --key to verify it',True:'AUTHENTIC',False:'TAG MISMATCH: do not trust'}[Mo.RX_TLM_OK]
+        print(f'telemetry ({st}):',Mo.RX_TLM_DATA.decode(errors='replace'))
+    return False
 def main():
     a=sys.argv[1:]
     papr=_opt(a,'--papr',float,5.); target=_opt(a,'--target',int,-10); freq=_opt(a,'--freq',float)
@@ -115,15 +127,7 @@ def main():
         try: ws=[rd(p) for p in a[1:-1]]
         except (OSError,ValueError) as e: sys.exit(f'cannot read recording: {e}')
         im,n,al,rx,log,gi=gaps.receive_auto(ws)
-        if Mo.RX_MSG is not None:
-            j,raw=Mo.RX_MSG; c,txt=M2.msg_parse(raw,j==15); show=txt.decode(errors='replace')
-            if j==14: print('message (CRC-32 checked, not authenticated):',show); return
-            lf=keyf+'.last'; last=_read_int(lf)
-            if c<=last: sys.exit(f'authentic command REJECTED: counter {c} <= {last} (replay)')
-            _atomic(lf,str(c)); print(f'COMMAND ACCEPTED (authenticated, counter {c}):',show); return
-        if Mo.RX_TLM_DATA is not None:
-            st={None:'CRC-32 checked, not authenticated' if Mo.RX_TLM!=2 else 'authenticated frame, but no --key to verify it',True:'AUTHENTIC',False:'TAG MISMATCH: do not trust'}[Mo.RX_TLM_OK]
-            print(f'telemetry ({st}):',Mo.RX_TLM_DATA.decode(errors='replace'))
+        if report(keyf): return
         if gi: print(f"gap mode: {gi['segmenti']} audio segments stitched together")
         for p,r in zip(a[1:-1],rx):
             pr=('deep' if r.j in(6,7) else f'{M2.TARGETS[r.j%8]} dB'+(' mono' if r.j>=8 else '')) if r.j in M2.PROFS[:13] else '?'

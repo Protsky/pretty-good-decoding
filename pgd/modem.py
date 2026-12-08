@@ -3,7 +3,14 @@ pilota + 6 strati digitali (RA rate 1/5 + ripetizione) + strato analogico."""
 import numpy as np, zlib, source as S, turbo as Tb
 from numba import njit
 FS=12000; FB=2250; N=256; CP=24; NS=480; L=N+CP; FC=1500.; PER=8; M=2*N*NS; RO=.06
+import os as _os0, functools as _ft0
 TAP0=8
+TAPSEL=_os0.environ.get('PGD_TAPSEL','1')=='1'   # stima del canale: soglia adattiva sui ritardi (0 = versione 2)
+@_ft0.lru_cache(64)
+def _tapthr(w):
+    """soglia (multipli della potenza di rumore) per la media di un ritardo su neff campioni indipendenti"""
+    from scipy.stats import gamma
+    ne=max(1.,NS/(2*np.sqrt(np.pi)*w)); return float(gamma.isf(1e-3/28,a=ne,scale=1/ne))
 SIZES=[40,160,400,1400,3000,4500,5000]       # byte per strato
 SHAPE=np.array([0,5.,10.,15.,20.,25.,29.])  # soglie relative (dB)
 A_PIL=.12; A_AN=.02; GAP=[3.2,2.2,1.9,1.7,1.6,1.6,1.6]
@@ -303,7 +310,12 @@ class Rx:
                 d=convolve1d(den.mean(1,keepdims=True),kr,axis=0,mode='constant')
                 nv=(np.abs(nu/d)[:,40:N-10]**2).mean()
                 g=nu/d; g[:,26:N-2]=0       # finestra dei ritardi
-                pw=(np.abs(g)**2).mean(0); pw=np.maximum(pw-nv,0); g=g*(pw/(pw+nv+1e-15)); return np.fft.fft(g,axis=1),(nv*pw/(pw+nv+1e-15)).sum()
+                pw=(np.abs(g)**2).mean(0)
+                if TAPSEL:      # ritardi tenuti solo se sopra il rumore con falso allarme ~1e-3 per trama (media su neff campioni)
+                    keep=pw>_tapthr(w)*nv; keep[int(np.argmax(pw))]=True
+                    pw=np.where(keep,np.maximum(pw-nv,.05*nv),0.)
+                else: pw=np.maximum(pw-nv,0)
+                g=g*(pw/(pw+nv+1e-15)); return np.fft.fft(g,axis=1),(nv*pw/(pw+nv+1e-15)).sum()
             H,_=est(loo); r=np.mean(np.abs(s.Y-H*s.K)**2)
             if best is None or r<best[0]: H,e=est(ker); best=(r,w,H,e)
         _,s.width,s.H,s.err=best

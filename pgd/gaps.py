@@ -239,14 +239,16 @@ def steps(w,fc=None,span=4.,thr=12):
     return best
 def receive_auto(ws):
     """normale; se incompleta prova la modalita' buchi SOLO se il pilota mostra gradini di tempo (>=3)"""
+    snap=lambda:(Mo.RX_MSG,Mo.RX_TLM_DATA,Mo.RX_TLM,Mo.RX_TLM_OK)
     im,n,al,rx,log=Q.receive(ws)
     if al: return im,n,al,rx,log,None
-    best=(im,n,al,rx,log,None)
+    best=(im,n,al,rx,log,None); bs=snap()
     for w,r in zip(ws,rx if len(rx)==len(ws) else [None]*len(ws)):
         try: st,qq=steps(w,(r.sync[0] if (r is not None and n>0) else None))
         except Exception: st,qq=3,0.
         receive_auto.steps=(st,qq)
         if st<3: continue
-        o,n2,a2,r,i=receive(w)
-        if n2+a2>best[1]+best[2]: best=(o,n2,a2,[r],['buchi'],i)
+        Mo.RX_MSG=None; Mo.RX_TLM_DATA=None; o,n2,a2,r,i=receive(w)
+        if n2+a2>best[1]+best[2]: best=(o,n2,a2,[r],['buchi'],i); bs=snap()
+    Mo.RX_MSG,Mo.RX_TLM_DATA,Mo.RX_TLM,Mo.RX_TLM_OK=bs
     return best
