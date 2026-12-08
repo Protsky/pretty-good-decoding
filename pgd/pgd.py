@@ -15,7 +15,7 @@ Pictures (about 60 s of audio each):
   --tlm     telemetry carried inside the picture signal (no extra air time); decode prints it.
             With --key the telemetry also carries a 64-bit HMAC tag that decode verifies, and
             starts with ACK=N, the last command accepted on this side (key.bin.last)
-  --freq HZ in decode: expected offset if the oscillator is calibrated (search +-2 Hz instead of +-60)
+  --freq HZ in decode: expected offset if the oscillator is calibrated (search +-2 Hz instead of +-60; offsets up to +-400 Hz are found first by a wide pilot search)
   --turbo   version 1 channel code (old recordings / version 1 receivers); default: polar code
 
 Short messages and authenticated commands (16 bytes in one 60 s frame, ~8 dB below the most robust picture):
@@ -180,11 +180,12 @@ def main():
         if r_: emit(); sys.exit(1 if r_=='rejected' else 0)
         if gi: say(f"gap mode: {gi['segmenti']} audio segments stitched together",gap_segments=gi['segmenti'])
         recs=[]
-        for p,r in zip(a[1:-1],rx):
+        shf=getattr(gaps.receive_auto,'shifts',[])+[0.]*len(rx)
+        for p,r,f0 in zip(a[1:-1],rx,shf):
             pr=('deep' if r.j in(6,7) else f'{M2.TARGETS[r.j%8]} dB'+(' mono' if r.j>=8 else '')) if r.j in M2.PROFS[:13] else '?'
             snr=float(10*np.log10(r.snr)) if hasattr(r,'snr') and r.snr>0 else None
-            recs.append(dict(file=p,profile=pr,offset_hz=round(float(r.sync[0]),2),snr_db=None if snr is None else round(snr,1)))
-            say(f'{p}: profile {pr}, offset {r.sync[0]:+.2f} Hz'+(f', SNR {snr:.1f} dB' if snr is not None else ''),recordings=recs)
+            off=float(r.sync[0])+f0; recs.append(dict(file=p,profile=pr,offset_hz=round(off,2),snr_db=None if snr is None else round(snr,1)))
+            say(f'{p}: profile {pr}, offset {off:+.2f} Hz'+(f', SNR {snr:.1f} dB' if snr is not None else ''),recordings=recs)
         if im is None:
             if JSON: EV.update(type='none'); emit(); sys.exit(1)
             sys.exit('no layer passed its CRC: no picture written')

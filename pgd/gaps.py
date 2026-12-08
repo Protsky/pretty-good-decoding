@@ -237,10 +237,28 @@ def steps(w,fc=None,span=4.,thr=12):
         qq=float(np.median(q))
         if qq>best[1]: best=(st,qq)
     return best
+import os as _os
+WIDE=float(_os.environ.get('PGD_WIDE','400'))     # ricerca larga di frequenza (Hz); 0 = spenta
+def recenter(w):
+    """radio starata oltre +-60 Hz: ricerca larga sul solo pilota (~5 s), poi spostamento in frequenza dell'audio"""
+    recenter.last=0.
+    if WIDE<=0 or len(w)<20*FS: return w
+    import iq
+    from scipy.signal import resample_poly
+    n=len(w); t=np.arange(n)/FS; W=np.fft.fft(w); fq=np.fft.fftfreq(n)
+    z=np.fft.ifft(np.where(fq>0,2*W,0))*np.exp(-2j*np.pi*FC*t)
+    try: v,ff,_,_=iq.search(resample_poly(z,2,1),fmax=WIDE)
+    except Exception: return w
+    f=float(ff(np.array([n/FS/2]))[0])
+    if v<7 or abs(f)<40: return w
+    recenter.last=f; return np.real(np.fft.ifft(np.where(fq>0,2*W,0))*np.exp(-2j*np.pi*f*t))
+recenter.last=0.
 def receive_auto(ws):
     """normale; se incompleta prova la modalita' buchi SOLO se il pilota mostra gradini di tempo (>=3)"""
     snap=lambda:(Mo.RX_MSG,Mo.RX_TLM_DATA,Mo.RX_TLM,Mo.RX_TLM_OK)
-    ws=[Mo.denotch(Mo.blank(w)[0])[0] for w in ws]   # impulsi azzerati, poi toni e portanti strette tolti
+    ws=[Mo.denotch(Mo.blank(w)[0])[0] for w in ws]; sh=[]   # impulsi azzerati, toni tolti
+    for i,w in enumerate(ws): ws[i]=recenter(w); sh.append(recenter.last)   # radio starata: audio ricentrato
+    receive_auto.shifts=sh
     im,n,al,rx,log=Q.receive(ws)
     if al: return im,n,al,rx,log,None
     best=(im,n,al,rx,log,None); bs=snap()
