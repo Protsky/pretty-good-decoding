@@ -18,7 +18,7 @@ Pictures (about 60 s of audio each):
   --freq HZ in decode: expected offset if the oscillator is calibrated (search +-2 Hz instead of +-60)
   --turbo   version 1 channel code (old recordings / version 1 receivers); default: polar code
 
-Short messages and authenticated commands (16 bytes in one 60 s frame, ~8.5 dB below the most robust picture):
+Short messages and authenticated commands (16 bytes in one 60 s frame, ~8 dB below the most robust picture):
   pgd.py keygen key.bin                                       shared ground/probe key (32 random bytes)
   pgd.py cmd "COMMAND" out.wav --key key.bin [--ctr N]        authenticated command: max 7 bytes,
                                                                64-bit HMAC-SHA256 tag, anti-replay counter
@@ -107,7 +107,7 @@ def main():
                 nm=('--target -25 (deep)' if t==-25 else f'--target {t}'+(' --mono' if mono else '')); print(f'{nm:<19}{sum(sz):>6}  {len(sz):>6}  {min(max(sz[0]-1,0),255):>10} B' + ('   combine several recordings' if t==-25 else ''))
         print(f'msg                {M2.MSG_B-1:>6}       1                            plain text, CRC-32')
         print(f'cmd                {M2.CMD_MAX:>6}       1                            64-bit HMAC, anti-replay counter')
-        print('each frame lasts about 60 s; measured 50 % points: -20 --mono about -20.8 dB, cmd about -29.2 dB (SNR in 2500 Hz)'); return
+        print('each frame lasts about 60 s; measured 50 % points: -20 --mono about -21.0 dB, cmd about -29.2 dB (SNR in 2500 Hz)'); return
     if cmd in('encode','sim') and Mo.KEY is not None:     # probe side: acknowledge the last accepted command
         import os
         if os.path.exists(keyf+'.last'):

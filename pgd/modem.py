@@ -5,7 +5,8 @@ from numba import njit
 FS=12000; FB=2250; N=256; CP=24; NS=480; L=N+CP; FC=1500.; PER=8; M=2*N*NS; RO=.06
 import os as _os0, functools as _ft0
 TAP0=8
-TAPSEL=_os0.environ.get('PGD_TAPSEL','1')=='1'   # stima del canale: soglia adattiva sui ritardi (0 = versione 2)
+TAPSEL=_os0.environ.get('PGD_TAPSEL','1')=='1'
+CHW=[float(v) for v in _os0.environ.get('PGD_CHW','.8,2,5,15,60,200').split(',')]   # larghezze candidate della media nel tempo (simboli)   # stima del canale: soglia adattiva sui ritardi (0 = versione 2)
 @_ft0.lru_cache(64)
 def _tapthr(w):
     """soglia (multipli della potenza di rumore) per la media di un ritardo su neff campioni indipendenti"""
@@ -303,7 +304,7 @@ class Rx:
         num=np.conj(s.K)*s.Y; den=np.abs(s.K)**2+getattr(s,'extra',0.)
         tot=np.mean(np.abs(s.Y)**2); best=None
         fw_=getattr(s,'fw',None)
-        for w in ([fw_] if (fw_ and s.known<.3) else [.8,2,5,15,60,200]):
+        for w in ([fw_] if (fw_ and s.known<.3) else CHW):
             h=min(int(3*w)+1,NS-1); x=np.arange(-h,h+1); ker=np.exp(-.5*(x/w)**2); loo=ker.copy(); loo[h]=0
             def est(kr):
                 nu=np.fft.ifft(convolve1d(num,kr,axis=0,mode='constant'),axis=1)
