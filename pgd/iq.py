@@ -3,7 +3,7 @@
   iq.py decode file.cu8 --rate 240000 --offset 25000 out.png     offset = USB suppressed carrier vs. centre (Hz)
   iq.py decode file.wav --offset 25000 out.png                   IQ WAV (SDR++, SDR#, GQRX...)
   --range 5000  search width (Hz)   --direct  no search: oscillator within +-60 Hz and stable
-  --key key.bin verify commands / authenticated telemetry   --turbo  version 1 code"""
+  --key key.bin verify commands / authenticated telemetry   --turbo  version 1 code   --json  machine-readable"""
 import sys, numpy as np, modem as Mo, gaps as G, pgd as Ci
 from modem import FB,PER,L,CP,N,PT
 from numba import njit, prange
@@ -205,6 +205,7 @@ def decode(z,fs,offset,verbose=True,fmax=5000,gaps=True,direct=False):
 if __name__=='__main__':
     a=sys.argv[1:]; dr='--direct' in a; Mo.CODE='turbo' if '--turbo' in a else Mo.CODE; a=[q for q in a if q not in('--direct','--turbo')]; o={'--rate':240000.,'--offset':25000.,'--range':5000.}
     keyf=Ci._opt(a,'--key')
+    if '--json' in a: Ci.JSON=True; a.remove('--json')
     if keyf: Mo.KEY=Ci._load_key(keyf)
     for k in o:
         if k in a: i=a.index(k); o[k]=float(a[i+1]); del a[i:i+2]
@@ -213,6 +214,9 @@ if __name__=='__main__':
     except (OSError,ValueError) as e: sys.exit(f'cannot read recording: {e}')
     im,n,al,log,gi,d,_=decode(z,fs,o['--offset'],fmax=o['--range'],direct=dr)
     r_=Ci.report(keyf)
-    if r_: sys.exit(1 if r_=='rejected' else 0)
-    if im is None: sys.exit('no layer passed its CRC: no picture written')
-    from PIL import Image; print(f'{n}/{sum(Mo.SIZES)} bytes verified, analog residual: {"yes" if al else "no"}',log,gi); Image.fromarray(im.round().astype(np.uint8)).save(a[2])
+    if r_: Ci.emit(); sys.exit(1 if r_=='rejected' else 0)
+    if im is None:
+        if Ci.JSON: Ci.EV.update(type='none'); Ci.emit(); sys.exit(1)
+        sys.exit('no layer passed its CRC: no picture written')
+    from PIL import Image; Image.fromarray(im.round().astype(np.uint8)).save(a[2])
+    Ci.say(f'{n}/{sum(Mo.SIZES)} bytes verified, analog residual: {"yes" if al else "no"} {log} {gi}',type='picture',bytes_verified=n,bytes_total=int(sum(Mo.SIZES)),complete=bool(al),output=a[2],offset_hz=round(d['f'],2)); Ci.emit()

@@ -86,6 +86,10 @@ python pgd.py decode recording.wav out.png --key key.bin --listen
 python pgd.py scan long.wav found --key key.bin --listen
 ```
 
+Add `--json` to `decode`, `scan` or `iq.py decode` for one JSON object per frame (type, counter, text and hex
+data, telemetry and its authentication status, SNR, offset), for ground-station software; the exit code is 1 when
+nothing was decoded or a command was rejected.
+
 It decodes 95 s windows every 35 s (about 40 s of computing per window on one core), prints commands, messages
 and telemetry, and saves pictures as `found_N.png`. It prints `COMMAND ACCEPTED (authenticated, counter N): PWR ON`, or rejects the frame. A plain,
 unauthenticated short message (up to 15 bytes, CRC-32 only) is `python pgd.py msg "hello" msg.wav`.

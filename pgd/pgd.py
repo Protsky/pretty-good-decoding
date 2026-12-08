@@ -27,6 +27,7 @@ Short messages and authenticated commands (16 bytes in one 60 s frame, ~8 dB bel
   pgd.py msg "text" out.wav                                   plain message, max 15 bytes (CRC-32)
   pgd.py decode rec.wav [...] out.png [--key key.bin]         verifies commands; rejects replays (key.bin.last)
   --listen  in decode: look only for messages/commands (probe side: faster, fewer false alarms)
+  --json    in decode/scan: one JSON object per frame (type, counter, text, telemetry, auth status, SNR...)
 """
 import sys, numpy as np, source as S, modem as Mo, modem2 as M2
 from scipy.io import wavfile
@@ -74,29 +75,39 @@ def _load_key(path):
     if len(k)<16: sys.exit('key too short (at least 16 bytes; use: pgd.py keygen key.bin)')
     if os.name=='posix' and os.stat(path).st_mode&0o077: print(f'warning: {path} is readable by other users (chmod 600 {path})',file=sys.stderr)
     return k
+EV={}; JSON=False      # --json: one JSON object per frame instead of text
+def say(_m,_err=False,/,**kw):
+    EV.update(kw)
+    if not JSON: print(_m,file=sys.stderr if _err else sys.stdout)
+def emit():
+    import json
+    if JSON and EV: print(json.dumps(EV),flush=True)
+    EV.clear()
 def report(keyf):
     """after a receive: print telemetry; handle a message/command (True if the frame was one)"""
     if Mo.RX_MSG is not None:
-        j,raw,dom=Mo.RX_MSG; c,txt=M2.msg_parse(raw,j==15); show=txt.decode(errors='replace')
-        if j==14: print('message (CRC-32 checked, not authenticated):',show); return True
+        j,raw,dom=Mo.RX_MSG; c,txt=M2.msg_parse(raw,j==15); show=txt.decode(errors='replace'); base=dict(text=show,data_hex=txt.hex())
+        if j==14: say(f'message (CRC-32 checked, not authenticated): {show}',type='message',authenticated=False,**base); return True
         if dom=='bcn':
             lf=keyf+'.blast'; last=_read_int(lf)
-            if c<=last: print(f'beacon authentic but OLD: counter {c} <= {last} (replayed or delayed):',show); return True
-            _atomic(lf,str(c)); print(f'BEACON (authenticated, counter {c}):',show); return True
+            if c<=last: say(f'beacon authentic but OLD: counter {c} <= {last} (replayed or delayed): {show}',type='beacon',authenticated=True,counter=c,status='old',**base); return True
+            _atomic(lf,str(c)); say(f'BEACON (authenticated, counter {c}): {show}',type='beacon',authenticated=True,counter=c,status='new',**base); return True
         lf=keyf+'.last'; last=_read_int(lf)
-        if c<=last: print(f'authentic command REJECTED: counter {c} <= {last} (replay)',file=sys.stderr); return 'rejected'
-        _atomic(lf,str(c)); print(f'COMMAND ACCEPTED (authenticated, counter {c}):',show); return True
+        if c<=last: say(f'authentic command REJECTED: counter {c} <= {last} (replay)',True,type='command',authenticated=True,counter=c,status='rejected-replay',**base); return 'rejected'
+        _atomic(lf,str(c)); say(f'COMMAND ACCEPTED (authenticated, counter {c}): {show}',type='command',authenticated=True,counter=c,status='accepted',**base); return True
     if Mo.RX_TLM_DATA is not None:
         st={None:'CRC-32 checked, not authenticated' if Mo.RX_TLM!=2 else 'authenticated frame, but no --key to verify it',True:'AUTHENTIC',False:'TAG MISMATCH: do not trust'}[Mo.RX_TLM_OK]
-        print(f'telemetry ({st}):',Mo.RX_TLM_DATA.decode(errors='replace'))
+        t=Mo.RX_TLM_DATA; say(f'telemetry ({st}): {t.decode(errors="replace")}',telemetry=t.decode(errors='replace'),telemetry_hex=t.hex(),
+            telemetry_auth={None:None,True:'authentic',False:'mismatch'}[Mo.RX_TLM_OK] if Mo.RX_TLM==2 else 'none')
     return False
 def main():
     a=sys.argv[1:]
     papr=_opt(a,'--papr',float,5.); target=_opt(a,'--target',int,-10); freq=_opt(a,'--freq',float)
     tlm=_opt(a,'--tlm'); keyf=_opt(a,'--key'); ctr=_opt(a,'--ctr',int)
-    fl={f:(f in a) for f in('--fading','--mono','--video','--turbo','--listen')}; a=[x for x in a if x not in fl]
+    fl={f:(f in a) for f in('--fading','--mono','--video','--turbo','--listen','--json')}; a=[x for x in a if x not in fl]
     if keyf: Mo.KEY=_load_key(keyf)
     if fl['--turbo']: Mo.CODE='turbo'
+    global JSON; JSON=fl['--json']
     if fl['--listen']: M2.PROFS[:]=list(M2.MSGP)      # probe: look only for messages and commands
     if freq is not None:
         import eqlong; eqlong.FC=freq
@@ -150,10 +161,13 @@ def main():
             elif im is not None: key=('i',hashlib.sha256(im.round().astype(np.uint8).tobytes()).hexdigest()[:16])
             else: continue
             if key in seen: continue
-            seen.add(key); found+=1; print(f'--- frame {found}, window starting at {p0/Mo.FS:.0f} s')
+            seen.add(key); found+=1; say(f'--- frame {found}, window starting at {p0/Mo.FS:.0f} s',frame=found,window_start_s=round(p0/Mo.FS,1))
             if not report(keyf) and im is not None:
-                out=f'{a[2]}_{found}.png'; from PIL import Image; Image.fromarray(im.round().astype(np.uint8)).save(out); print(f'{n}/{sum(Mo.SIZES)} bytes verified -> {out}')
-        print(f'{found} frame(s) found in {len(w)/Mo.FS:.0f} s of audio'); return
+                out=f'{a[2]}_{found}.png'; from PIL import Image; Image.fromarray(im.round().astype(np.uint8)).save(out)
+                say(f'{n}/{sum(Mo.SIZES)} bytes verified -> {out}',type='picture',bytes_verified=n,bytes_total=int(sum(Mo.SIZES)),complete=bool(al),output=out)
+            emit()
+        if not JSON: print(f'{found} frame(s) found in {len(w)/Mo.FS:.0f} s of audio')
+        return
     video=fl['--video']; mono=fl['--mono'] or video
     if len(a)<3 or cmd not in('encode','decode','sim') or target not in M2.TARGETS[:6]+[-25]: sys.exit(__doc__)
     if cmd=='decode':
@@ -163,19 +177,25 @@ def main():
         except (OSError,ValueError) as e: sys.exit(f'cannot read recording: {e}')
         im,n,al,rx,log,gi=gaps.receive_auto(ws)
         r_=report(keyf)
-        if r_=='rejected': sys.exit(1)
-        if r_: return
-        if gi: print(f"gap mode: {gi['segmenti']} audio segments stitched together")
+        if r_: emit(); sys.exit(1 if r_=='rejected' else 0)
+        if gi: say(f"gap mode: {gi['segmenti']} audio segments stitched together",gap_segments=gi['segmenti'])
+        recs=[]
         for p,r in zip(a[1:-1],rx):
             pr=('deep' if r.j in(6,7) else f'{M2.TARGETS[r.j%8]} dB'+(' mono' if r.j>=8 else '')) if r.j in M2.PROFS[:13] else '?'
-            print(f'{p}: profile {pr}, offset {r.sync[0]:+.2f} Hz'+(f', SNR {10*np.log10(r.snr):.1f} dB' if hasattr(r,'snr') else ''))
-        if im is None: sys.exit('no layer passed its CRC: no picture written')
-        print(f'{n}/{sum(Mo.SIZES)} bytes verified, analog residual: {"yes" if (al and Mo.A_AN>0) else "no"}, long equaliser: {"yes" if "lungo" in log else "no"}')
+            snr=float(10*np.log10(r.snr)) if hasattr(r,'snr') and r.snr>0 else None
+            recs.append(dict(file=p,profile=pr,offset_hz=round(float(r.sync[0]),2),snr_db=None if snr is None else round(snr,1)))
+            say(f'{p}: profile {pr}, offset {r.sync[0]:+.2f} Hz'+(f', SNR {snr:.1f} dB' if snr is not None else ''),recordings=recs)
+        if im is None:
+            if JSON: EV.update(type='none'); emit(); sys.exit(1)
+            sys.exit('no layer passed its CRC: no picture written')
+        say(f'{n}/{sum(Mo.SIZES)} bytes verified, analog residual: {"yes" if (al and Mo.A_AN>0) else "no"}, long equaliser: {"yes" if "lungo" in log else "no"}',
+            type='picture',bytes_verified=n,bytes_total=int(sum(Mo.SIZES)),complete=bool(al),output=a[-1])
         if a[-1].endswith('.mp4'):
             import vid3 as V, eqlong, subprocess
             v=V.synth(eqlong.receive.last,16,2).round().astype(np.uint8).repeat(3,1).repeat(3,2)
             subprocess.run(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{v.shape[2]}x{v.shape[1]}','-r','6','-i','-','-pix_fmt','yuv420p',a[-1]],input=v.tobytes(),check=True)
         else: Image.fromarray(im.round().astype(np.uint8)).save(a[-1])
+        emit()
     else:
         try:
             if video:
