@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Banco di prova del sistema completo (trasmettitore -> canale simulato -> ricevitore).
-  python tools/bench.py TARGET MONO SNR1,SNR2,.. CANALI immagine.png [fade]
-Per ogni SNR (in 2500 Hz): frazione di immagini complete, byte verificati, PSNR, Eb/N0 sull'energia totale.
-Ogni canale ha offset di frequenza (+-40 Hz), deriva di clock (+-40 ppm) e inizio casuali.
-PGD_TLM="testo": accoda la telemetria e conta i fotogrammi in cui arriva intatta.
-Confronto con la codifica precedente: PGD_CODE=turbo PGD_FOLD=off python tools/bench.py ..."""
+"""End-to-end test bench (transmitter -> simulated channel -> receiver).
+  python tools/bench.py TARGET MONO SNR1,SNR2,.. CHANNELS image.png [fade]
+For each SNR (in 2500 Hz): fraction of complete images, verified bytes, PSNR, Eb/N0 on total energy.
+Each channel has a random frequency offset (+-40 Hz), clock drift (+-40 ppm) and start time.
+PGD_TLM="text": appends telemetry and counts the frames where it arrives intact.
+Comparison with the previous coding: PGD_CODE=turbo PGD_FOLD=off python tools/bench.py ..."""
 import sys, os, time
-for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'): os.environ.setdefault(_v, '1')   # processi paralleli: niente BLAS multi-thread
+for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'): os.environ.setdefault(_v, '1')   # parallel processes: no multi-threaded BLAS
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pgd'))
 os.environ.setdefault('CIRRUS_TH', '1')

@@ -286,6 +286,9 @@ code and receiver would sit near −0.8 dB. Version 2 is at +0.32 dB. For compar
   −9 dB, 8 channels): 0/8 before, **8/8** (both rates) with the impulse blanker, which zeroes the samples where the in-band
   envelope exceeds 4.5 times its robust RMS (never triggered by Gaussian noise or by clean signals up to 40 dB SNR
   in the tests; `PGD_BLANK=0` turns it off).
+- Cheap sound cards and SDRs with a bad clock: sample-rate errors of ±150, ±200 and ±240 ppm, `-10 --mono` at
+  −9 dB: before, only up to ±80 ppm was searched and 200 ppm and up failed; now **8/8** at every value
+  (`PGD_PPM=240` is the default search range; the sensitivity thresholds above did not move).
 
 - Phone → laptop through the air, profile `0` at very low volume: full image (10 182 / 10 182 bytes),
   about 38 dB PSNR, decoded in ~16 s. At even lower volume profile `0` failed and profile `-10`

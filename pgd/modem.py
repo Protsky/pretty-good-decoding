@@ -217,6 +217,7 @@ def blank(w,k=4.5,guard=24):
     from scipy.ndimage import binary_dilation
     bad=binary_dilation(bad,np.ones(2*guard+1,bool)); y=w.copy(); y[bad]=0.; return y,int(bad.sum())
 DENOTCH=_os0.environ.get('PGD_NOTCH','1')=='1'
+PPMAX=int(_os0.environ.get('PGD_PPM','240'))     # ricerca del clock in acquisizione (ppm)
 def denotch(w,nb=4096,thr=6.,thr1=40.):
     """toglie toni e portanti strette (fischi, ronzii, portanti in banda): righe sopra la mediana locale dello spettro,
     medio su tutta la registrazione (toni fissi) e per finestra (toni che si spostano). Il segnale utile e' piatto."""
@@ -260,7 +261,7 @@ def acquire(z4,fmax=60,verbose=False):
     z=z4[::2]; os=2; n0=len(z); ref=np.zeros(PER*L*os,complex)
     ref[::2]=np.concatenate([PT[:,-CP:],PT],1).ravel()
     nf=n0+len(ref); R=np.conj(np.fft.fft(ref,nf)); P=PER*L*os; nper=n0//P; t=np.arange(n0)/(FB*os)
-    ppms=np.arange(-80,81,16); best=(-1,); Zf=np.fft.fft(z,nf); rr=rrc(np.fft.fftfreq(nf,1/(FB*os)))
+    ppms=np.arange(-PPMAX,PPMAX+1,16); best=(-1,); Zf=np.fft.fft(z,nf); rr=rrc(np.fft.fftfreq(nf,1/(FB*os)))
     df=FB*os/nf; step=max(1,int(round(.45/df))); ks=np.arange(-int(fmax/df),int(fmax/df)+1,step)
     base=(np.arange(nper)[:,None]*P+np.arange(P))
     import scipy.fft as _sf

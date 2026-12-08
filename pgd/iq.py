@@ -200,7 +200,7 @@ def decode(z,fs,offset,verbose=True,fmax=5000,gaps=True,direct=False):
             vf,fff,_,_=search(x,fmax,free=True); ok=use(fine(x,fff,free=True),'ricerca libera+buchi',True)
             if not ok: ok=use(fff,'retta libera+buchi',True)
     o,n,al,log,gi,tag,f,a,(Mo.RX_MSG,Mo.RX_TLM_DATA,Mo.RX_TLM,Mo.RX_TLM_OK)=best; d=dict(q=float(v),f=float(f(np.array([T/2]))[0]),drift=float((f(np.array([T*.9]))-f(np.array([T*.1])))[0]/(T*.8)),via=tag,notch=nn)
-    if verbose: print(f"pilota {d['q']:.1f} sigma, errore {d['f']:+.1f} Hz, deriva {d['drift']:+.3f} Hz/s, percorso {tag}, bin filtrati {nn}",flush=True)
+    if verbose: print(f"pilot {d['q']:.1f} sigma, offset {d['f']:+.1f} Hz, drift {d['drift']:+.3f} Hz/s, path {tag}, notched bins {nn}",file=sys.stderr if Ci.JSON else sys.stdout,flush=True)
     return o,n,al,log,gi,d,a
 if __name__=='__main__':
     a=sys.argv[1:]; dr='--direct' in a; Mo.CODE='turbo' if '--turbo' in a else Mo.CODE; a=[q for q in a if q not in('--direct','--turbo')]; o={'--rate':240000.,'--offset':25000.,'--range':5000.}

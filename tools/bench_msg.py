@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Banco di prova dei messaggi corti / comandi autenticati (16 byte in un fotogramma di 60 s).
-  python tools/bench_msg.py AUTH SNR1,SNR2,.. CANALI [fade]
-AUTH=1: comando con HMAC (profilo 15); 0: messaggio con CRC (profilo 14). SNR in 2500 Hz.
-PGD_LISTEN=1: ricevitore che cerca solo i profili dei messaggi (--listen).
-Stampa la frazione di messaggi ricevuti, i falsi (contenuto sbagliato accettato) e Eb/N0 per bit utile (128 bit)."""
+"""Test bench for short messages / authenticated commands (16 bytes in one 60 s frame).
+  python tools/bench_msg.py AUTH SNR1,SNR2,.. CHANNELS [fade]
+AUTH=1: HMAC command (profile 15); 0: CRC message (profile 14). SNR in 2500 Hz.
+PGD_LISTEN=1: receiver that only searches the message profiles (--listen).
+Prints the fraction of messages received, false accepts (wrong content accepted) and Eb/N0 per useful bit (128 bits)."""
 import sys, os, time
 for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'): os.environ.setdefault(_v, '1')
 import numpy as np
@@ -33,5 +33,5 @@ if __name__ == '__main__':
     T = Mo.NS * Mo.L / Mo.FB
     for s in snrs:
         R = [r for r in res if r[0] == s]; ebn0 = 10 * np.log10(10 ** (s / 10) * 2500 * T / 128)
-        print(f'auth {int(auth)} SNR {s:+.1f}  ricevuti {np.mean([r[1] for r in R]):.2f}  falsi {sum(r[2] for r in R)}'
+        print(f'auth {int(auth)} SNR {s:+.1f}  received {np.mean([r[1] for r in R]):.2f}  false {sum(r[2] for r in R)}'
               f'  Eb/N0 {ebn0:+.2f} dB  {np.mean([r[3] for r in R]):.0f} s', flush=True)
