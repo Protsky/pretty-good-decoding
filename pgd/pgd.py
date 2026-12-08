@@ -1,13 +1,24 @@
 #!/usr/bin/env python3
-"""Pretty Good Decoding (pgd)
-  pgd.py encode foto.jpg out.wav [--target -10] [--mono] [--papr 5]
-  pgd.py encode video.mp4 out.wav --video [--target -10]      32 fotogrammi 128x128 (2 al s), modalita' mono
-  pgd.py decode ric1.wav [ric2.wav ...] out.png|out.mp4        piu' WAV = passaggi sommati
-  pgd.py sim foto.jpg|video.mp4 SNR prova.wav [--target -10] [--mono|--video] [--fading]   (SNR in 2500 Hz)
-  --target: -20 -15 -10 -5 0 5, oppure -25 = profondo (pilota forte, per sommare passaggi)
-  --freq HZ: in decode, scostamento atteso del segnale se l'oscillatore e' calibrato (ricerca +-2 Hz invece di +-60)
-  --mono: tutta la potenza su un punto di lavoro (nessun margine sotto soglia)
-  --turbo: codice turbo della versione 1 (per decodificare registrazioni vecchie); default: codice polare
+"""Pretty Good Decoding (pgd) - pictures, telemetry and commands as sound, below the noise.
+
+Pictures (about 60 s of audio each):
+  pgd.py encode photo.jpg out.wav [--target -10] [--mono] [--papr 5] [--tlm TEXT|@file]
+  pgd.py encode clip.mp4 out.wav --video [--target -10]       32 frames 128x128 (2 per s), mono mode
+  pgd.py decode rec1.wav [rec2.wav ...] out.png|out.mp4        several WAVs = recordings combined
+  pgd.py sim photo.jpg|clip.mp4 SNR test.wav [--target -10] [--mono|--video] [--fading] [--tlm ...]
+                                                               adds noise for you (SNR in 2500 Hz)
+  --target  -20 -15 -10 -5 0 5, or -25 = deep (strong pilot, made for combining recordings)
+  --mono    all power on one working point (no margin below the target)
+  --tlm     telemetry carried inside the picture signal (no extra air time); decode prints it
+  --freq HZ in decode: expected offset if the oscillator is calibrated (search +-2 Hz instead of +-60)
+  --turbo   version 1 channel code (old recordings / version 1 receivers); default: polar code
+
+Short messages and authenticated commands (16 bytes in one 60 s frame, ~7 dB below the most robust picture):
+  pgd.py keygen key.bin                                       shared ground/probe key (32 random bytes)
+  pgd.py cmd "COMMAND" out.wav --key key.bin [--ctr N]        authenticated command: max 7 bytes,
+                                                               64-bit HMAC-SHA256 tag, anti-replay counter
+  pgd.py msg "text" out.wav                                   plain message, max 15 bytes (CRC-32)
+  pgd.py decode rec.wav [...] out.png [--key key.bin]         verifies commands; rejects replays (key.bin.last)
 """
 import sys, numpy as np, source as S, modem as Mo, modem2 as M2
 from scipy.io import wavfile
@@ -25,36 +36,98 @@ def frames(p,fps=2,t0=0):
     b=np.frombuffer(subprocess.run(cmd,capture_output=True,check=True).stdout,np.uint8).reshape(-1,128,128,3)
     if len(b)<32: b=np.concatenate([b,np.repeat(b[-1:],32-len(b),0)])
     return b
+def _atomic(path,text):
+    import os; tmp=path+'.tmp'
+    with open(tmp,'w') as f: f.write(text); f.flush(); os.fsync(f.fileno())
+    os.replace(tmp,path)
+def _read_int(path):
+    import os
+    if not os.path.exists(path): return 0
+    try: return int(open(path).read().strip())
+    except ValueError: sys.exit(f'{path} is corrupted: fix or delete it')
+def _opt(a,name,conv=str,default=None):
+    if name not in a: return default
+    i=a.index(name)
+    if i+1>=len(a): sys.exit(f'{name} needs a value')
+    v=a[i+1]; del a[i:i+2]
+    try: return conv(v)
+    except ValueError: sys.exit(f'bad value for {name}: {v}')
+def _load_key(path):
+    import os
+    try: k=open(path,'rb').read()
+    except OSError as e: sys.exit(f'cannot read key: {e}')
+    if len(k)<16: sys.exit('key too short (at least 16 bytes; use: pgd.py keygen key.bin)')
+    if os.name=='posix' and os.stat(path).st_mode&0o077: print(f'warning: {path} is readable by other users (chmod 600 {path})',file=sys.stderr)
+    return k
 def main():
-    a=sys.argv[1:]; o={'--papr':5.,'--target':-10.,'--freq':None}
-    for k in o:
-        if k in a: i=a.index(k); o[k]=float(a[i+1]); del a[i:i+2]
-    if o['--freq'] is not None:
-        import eqlong; eqlong.FC=o['--freq']
-    fade='--fading' in a; mono='--mono' in a; video='--video' in a
-    if '--turbo' in a: Mo.CODE='turbo'
-    a=[x for x in a if x not in('--fading','--mono','--video','--turbo')]
-    if video: mono=True
-    if len(a)<3 or a[0] not in('encode','decode','sim') or int(o['--target']) not in M2.TARGETS[:6]+[-25]: sys.exit(__doc__)
-    if a[0]=='decode':
+    a=sys.argv[1:]
+    papr=_opt(a,'--papr',float,5.); target=_opt(a,'--target',int,-10); freq=_opt(a,'--freq',float)
+    tlm=_opt(a,'--tlm'); keyf=_opt(a,'--key'); ctr=_opt(a,'--ctr',int)
+    fl={f:(f in a) for f in('--fading','--mono','--video','--turbo')}; a=[x for x in a if x not in fl]
+    if keyf: Mo.KEY=_load_key(keyf)
+    if fl['--turbo']: Mo.CODE='turbo'
+    if freq is not None:
+        import eqlong; eqlong.FC=freq
+    if tlm is not None:
+        try: Mo.TLM=open(tlm[1:],'rb').read() if tlm.startswith('@') else tlm.encode()
+        except OSError as e: sys.exit(f'cannot read telemetry: {e}')
+        if not 0<len(Mo.TLM)<=255: sys.exit('telemetry must be 1..255 bytes')
+    cmd=a[0] if a else ''
+    if cmd=='keygen' and len(a)==2:
+        import os
+        if os.path.exists(a[1]): sys.exit(f'{a[1]} exists: refusing to overwrite a key')
+        fd=os.open(a[1],os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+        with os.fdopen(fd,'wb') as f: f.write(os.urandom(32))
+        print(f'key written to {a[1]} (mode 600). Copy it to the probe and the ground station over a secure path; never transmit it.'); return
+    if cmd in('cmd','msg') and len(a)==3:
+        txt=a[1].encode(); c=None
+        if cmd=='cmd':
+            if Mo.KEY is None: sys.exit('cmd needs --key key.bin')
+            cf=keyf+'.ctr'; c=ctr if ctr is not None else _read_int(cf)+1
+            if c<=_read_int(cf) and ctr is not None: print(f'warning: counter {c} not above the last one sent; the probe will reject it',file=sys.stderr)
+        try: x=M2.transmit_msg(txt,c,papr)
+        except ValueError as e: sys.exit(str(e))
+        z=np.zeros(Mo.FS//2); wr(a[2],np.r_[z,x,z])
+        if c is not None: _atomic(cf,str(max(c,_read_int(cf))))
+        print(f"{'command' if c else 'message'} of {len(txt)} bytes"+(f', counter {c}' if c else '')+f' -> {a[2]} ({len(x)/Mo.FS:.0f} s)'); return
+    video=fl['--video']; mono=fl['--mono'] or video
+    if len(a)<3 or cmd not in('encode','decode','sim') or target not in M2.TARGETS[:6]+[-25]: sys.exit(__doc__)
+    if cmd=='decode':
         from PIL import Image
         import gaps
-        im,n,al,rx,log,gi=gaps.receive_auto([rd(p) for p in a[1:-1]])
-        if gi: print(f"modalita' buchi: {gi['segmenti']} tratti di audio ricomposti")
-        for p,r in zip(a[1:-1],rx): print(f'{p}: profilo {('profondo' if r.j in(6,7) else M2.TARGETS[r.j%8]) if r.j in M2.PROFS else "?"} dB{" mono" if r.j>=8 else ""}, offset {r.sync[0]:+.2f} Hz'+(f', SNR {10*np.log10(r.snr):.1f} dB' if hasattr(r,'snr') else ''))
-        if im is None: sys.exit('nessuno strato verificato dal CRC: nessuna immagine scritta')
-        print(f'{n}/{sum(Mo.SIZES)} byte verificati, residuo analogico: {"si" if (al and Mo.A_AN>0) else "no"}, equalizzatore lungo: {"si" if "lungo" in log else "no"}')
+        try: ws=[rd(p) for p in a[1:-1]]
+        except (OSError,ValueError) as e: sys.exit(f'cannot read recording: {e}')
+        im,n,al,rx,log,gi=gaps.receive_auto(ws)
+        if Mo.RX_MSG is not None:
+            j,raw=Mo.RX_MSG; c,txt=M2.msg_parse(raw,j==15); show=txt.decode(errors='replace')
+            if j==14: print('message (CRC-32 checked, not authenticated):',show); return
+            lf=keyf+'.last'; last=_read_int(lf)
+            if c<=last: sys.exit(f'authentic command REJECTED: counter {c} <= {last} (replay)')
+            _atomic(lf,str(c)); print(f'COMMAND ACCEPTED (authenticated, counter {c}):',show); return
+        if Mo.RX_TLM_DATA is not None: print('telemetry:',Mo.RX_TLM_DATA.decode(errors='replace'))
+        if gi: print(f"gap mode: {gi['segmenti']} audio segments stitched together")
+        for p,r in zip(a[1:-1],rx):
+            pr=('deep' if r.j in(6,7) else f'{M2.TARGETS[r.j%8]} dB'+(' mono' if r.j>=8 else '')) if r.j in M2.PROFS[:13] else '?'
+            print(f'{p}: profile {pr}, offset {r.sync[0]:+.2f} Hz'+(f', SNR {10*np.log10(r.snr):.1f} dB' if hasattr(r,'snr') else ''))
+        if im is None: sys.exit('no layer passed its CRC: no picture written')
+        print(f'{n}/{sum(Mo.SIZES)} bytes verified, analog residual: {"yes" if (al and Mo.A_AN>0) else "no"}, long equaliser: {"yes" if "lungo" in log else "no"}')
         if a[-1].endswith('.mp4'):
             import vid3 as V, eqlong, subprocess
             v=V.synth(eqlong.receive.last,16,2).round().astype(np.uint8).repeat(3,1).repeat(3,2)
             subprocess.run(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{v.shape[2]}x{v.shape[1]}','-r','6','-i','-','-pix_fmt','yuv420p',a[-1]],input=v.tobytes(),check=True)
         else: Image.fromarray(im.round().astype(np.uint8)).save(a[-1])
     else:
-        if video:
-            import vid3 as V; fr=frames(a[1]); x=M2.transmit(None,int(o['--target']),o['--papr'],True,coef=V.analyze(fr,16,2))
-        else: x=None
-        x=x if x is not None else M2.transmit(S.load(a[1]),int(o['--target']),o['--papr'],mono) if int(o['--target'])!=-25 else M2.transmit_deep(S.load(a[1]),o['--papr'])
-        if a[0]=='encode': z=np.zeros(Mo.FS//2); wr(a[2],np.r_[z,x,z])
+        try:
+            if video:
+                import vid3 as V; x=M2.transmit(None,target,papr,True,coef=V.analyze(frames(a[1]),16,2))
+            elif target==-25: x=M2.transmit_deep(S.load(a[1]),papr)
+            else: x=M2.transmit(S.load(a[1]),target,papr,mono)
+        except ValueError as e: sys.exit(str(e))
+        except OSError as e: sys.exit(f'cannot read input: {e}')
+        if cmd=='encode': z=np.zeros(Mo.FS//2); wr(a[2],np.r_[z,x,z])
         else:
-            import channel as C; wr(a[3],C.apply(x,float(a[2]),1,df=15,ppm=20,fade=(.001,.5) if fade else None))
+            import channel as C
+            try: snr=float(a[2])
+            except ValueError: sys.exit('sim: SNR must be a number (dB in 2500 Hz)')
+            wr(a[3],C.apply(x,snr,1,df=15,ppm=20,fade=(.001,.5) if fl['--fading'] else None))
 if __name__=='__main__': main()

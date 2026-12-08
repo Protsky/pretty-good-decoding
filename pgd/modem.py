@@ -56,12 +56,45 @@ def ra_dec_old(lch,pi,k,it):
         for t in range(n): apr[t]=min(max(tot[pi[t]//5]-ext[t],-30.),30.)
     return tot
 def nc(k): return Tb.ncoded(k)
+# ---- controllo di ogni strato (4 byte in coda): CRC32, oppure HMAC per i comandi autenticati ----
+# Telemetria: lo strato 0 porta il CRC con un seme diverso -> il ricevitore sa che il flusso inizia con
+# [n][n byte di telemetria]. Nessun bit di segnalazione in piu'; i fotogrammi senza telemetria restano identici alla v2.
+TSEED=0x7E1E7E1E
+TLM=b''          # TX: telemetria da accodare all'immagine
+RX_TLM=False     # RX: lo strato 0 ricevuto porta telemetria
+AUTHP=False      # profilo corrente = comando autenticato (HMAC-SHA256 a 64 bit al posto del CRC)
+KEY=None         # chiave condivisa sonda/terra
+RX_MSG=None; RX_TLM_DATA=None
+def mac(body):
+    """HMAC-SHA256 troncato a 64 bit, con separazione di dominio"""
+    import hmac; return hmac.new(KEY,b'PGD-CMD1'+body,'sha256').digest()[:8]
+def chk(b,l,alt=False):
+    if AUTHP:      # comando: gli ultimi 4 byte del carico + i 4 di coda formano un tag di 64 bit
+        if KEY is None or len(b)<5: return None
+        import hmac; m=mac(b[:-4]); return m[4:] if hmac.compare_digest(m[:4],b[-4:]) else None
+    return zlib.crc32(b,TSEED if alt else 0).to_bytes(4,'big')
+def crc_chk(raw,b,l):
+    global RX_TLM
+    t=raw[b:b+4]
+    if chk(raw[:b],l)==t:
+        if l==0: RX_TLM=False
+        return True
+    if l==0 and not AUTHP and chk(raw[:b],l,True)==t: RX_TLM=True; return True
+    return False
 def crc_ok(bits,l,b):
-    raw=np.packbits((bits^scr(l,(b+4)*8)).astype(np.uint8)).tobytes(); return zlib.crc32(raw[:b]).to_bytes(4,'big')==raw[b:]
-def pack(b): return np.frombuffer(b+zlib.crc32(b).to_bytes(4,'big'),np.uint8)
+    raw=np.packbits((bits^scr(l,(b+4)*8)).astype(np.uint8)).tobytes(); return crc_chk(raw,b,l)
+def pack(b,l=1): return np.frombuffer(b+chk(b,l,bool(TLM) and l==0),np.uint8)
+def _img(got):
+    global RX_TLM_DATA; RX_TLM_DATA,img=split(got); return img
+def split(got):
+    """flusso ricevuto -> (telemetria o None, byte dell'immagine)"""
+    if not RX_TLM or not got: return None,got
+    n=got[0]
+    if len(got)<1+n: return None,b''
+    return got[1:1+n],got[1+n:]
 # ---- codice di canale per strato: polare con lista e CRC (default) o turbo (PGD_CODE=turbo) ----
 import os as _os, functools as _ft
-CODE=_os.environ.get('PGD_CODE','polar'); LIST=int(_os.environ.get('PGD_LIST','32'))
+CODE=_os.environ.get('PGD_CODE','polar'); LIST=int(_os.environ.get('PGD_LIST','32')); SLIST=int(_os.environ.get('PGD_SLIST','512'))
 def pol_N(k): return 32768 if k<=4096 else 262144
 @_ft.lru_cache(16)
 def pol_map(N,Mx):
@@ -89,7 +122,8 @@ def fec_dec(c,l,b):
         n=nc(k); h,ok=Tb.decode(np.bincount(np.arange(M)%n,c,n),k,24,lambda h:crc_ok(h,l,b)); return h,ok
     import polar as Pl
     N,A=pol_info(k); ch=np.bincount(pol_map(N,M),c,N); fr=np.ones(N,np.int8); fr[A]=0
-    out,pm,ok=Pl.scl(np.ascontiguousarray(ch,dtype=np.float64),fr,LIST,Pl.NOTAPS)
+    Lk=LIST if k>256 else max(LIST,SLIST)          # blocchi corti: lista lunga (+0.4 dB a 160 bit, 0.25 s)
+    out,pm,ok=Pl.scl(np.ascontiguousarray(ch,dtype=np.float64),fr,Lk,Pl.NOTAPS)
     for i in range(LIST):
         if not ok[i]: break
         h=out[i].astype(np.int64)
@@ -116,11 +150,17 @@ def rrc(f):
     b=FB/2; f=np.abs(f); lo=b*(1-RO);hi=b*(1+RO)
     return np.where(f<=lo,1.,np.where(f>=hi,0.,np.sqrt(.5*(1+np.cos(np.pi*(np.clip(f,lo,hi)-lo)/(hi-lo))))))
 def transmit(im,papr_db=None,comp=None,layers=6,only=None,coef=None):
-    c=S.analyze(im) if coef is None else coef; buf,_=S.encode(c,sum(SIZES)); X=np.zeros((NS,N),complex); p=0
+    pre=bytes([len(TLM)])+TLM if TLM else b''
+    if len(pre)>=sum(SIZES): raise ValueError(f'telemetry too long for this profile (max {sum(SIZES)-2} bytes)')
+    c=S.analyze(im) if coef is None else coef; img,_=S.encode(c,sum(SIZES)-len(pre)); buf=np.concatenate([np.frombuffer(pre,np.uint8),img]); X=np.zeros((NS,N),complex); p=0
     for l,b in enumerate(SIZES):
         raw=bytes(buf[p:p+b].astype(np.uint8)); p+=b
-        X+=np.sqrt(A_L[l])*layer_syms(np.unpackbits(pack(raw)),l)
-    import alf; st_=S.decode(buf); r,v=S.recon(st_); r=alf.coef(r,st_); X+=np.sqrt(A_AN)*an_syms(c-r,v)
+        X+=np.sqrt(A_L[l])*layer_syms(np.unpackbits(pack(raw,l)),l)
+    if A_AN>0:
+        import alf; st_=S.decode(img); r,v=S.recon(st_); r=alf.coef(r,st_); X+=np.sqrt(A_AN)*an_syms(c-r,v)
+    return wave(X,papr_db)
+def wave(X,papr_db=None):
+    """simboli dati (NS,N) -> audio reale a FS, pilota incluso"""
     x=daft(X)+np.sqrt(A_PIL)*PIL
     bb=np.concatenate([x[:,-CP:],x],1).ravel()
     bb=np.concatenate([np.zeros(64),bb,np.zeros(64)]); n0=len(bb); n0+=(3-n0%3)%3; bb=np.resize(np.concatenate([bb,np.zeros(3)]),n0)
@@ -268,11 +308,11 @@ def receive(ws,sync=None,verbose=False):
             q=np.empty((M,)); q[::2]=x.real.ravel(); q[1::2]=x.imag.ravel()
             D+=q*np.repeat((2*np.sqrt(A_L[l]/2)/((v+oth)/2)*np.ones((1,N))).ravel(),2)
         h,_=fec_dec((D*sg)[pm],l,b); bits=h^scr(l,k); raw=np.packbits(bits).tobytes()
-        if zlib.crc32(raw[:b]).to_bytes(4,'big')!=raw[b:]: alive=False; break
+        if not crc_chk(raw,b,l): alive=False; break
         got+=raw[:b]
         X=layer_syms(bits,l)
         for r in rx: r.add(X,A_L[l])
-    st=S.decode(np.frombuffer(got,np.uint8)); rec,v=S.recon(st); import alf; rec=alf.coef(rec,st)
+    st=S.decode(np.frombuffer(_img(got),np.uint8)); rec,v=S.recon(st); import alf; rec=alf.coef(rec,st)
     if alive:
         idx,ow,g=an_alloc(v); pm=np.random.default_rng(77).permutation(M); k=len(idx)
         for it in range(3):

@@ -6,8 +6,17 @@ TARGETS=[-20,-15,-10,-5,0,5,10,15]
 OFF  =np.array([-12.,-8.,-4.,0.,6.]); SHARE=np.array([.06,.10,.16,.66,.02])
 NCOV=16; COVS=np.random.default_rng(777).choice([-1.,1.],(NCOV,NS//PER))
 MONO=np.array([0,0,0,1.,0])
-PROFS=list(range(7))+list(range(8,14))   # profilo 7 (pilota 10%) escluso: fallito nelle prove
+PROFS=list(range(7))+list(range(8,14))+[14,15]   # profilo 7 (pilota 10%) escluso: fallito nelle prove
+# ---- messaggi corti (telecomandi verso la sonda, avvisi): 16 byte in tutto il fotogramma di 60 s ----
+MSGP=(14,15)          # 14 = messaggio in chiaro (CRC32), 15 = comando autenticato (HMAC al posto del CRC)
+MSG_B=16; MSG_PIL=float(__import__('os').environ.get('PGD_MPIL','.30'))
+CUR=0
 def setp(i,off=OFF,share=None):
+    global CUR; CUR=i; Mo.AUTHP=False; Mo.RX_TLM=False
+    if i in MSGP:
+        Mo.A_PIL=MSG_PIL; Mo.A_AN=0.; fe=__import__('os').environ.get('PGD_FOLD','10'); Mo.FOLD=None if fe=='off' else int(fe); Mo.FOLDAVG=False
+        Mo.SIZES=[MSG_B]; Mo.A_L=np.array([1-Mo.A_PIL]); Mo.AUTHP=i==15
+        Mo.PIL=(np.tile(PT,(NS//PER,1)).reshape(NS//PER,PER,N)*COVS[i][:,None,None]).reshape(NS,N); Mo.COV=COVS[i]; return Mo.SIZES
     deep=i in(6,7); share=(MONO if (i>=8 or deep) else SHARE) if share is None else share; tg=-20 if deep else TARGETS[i%8]; Mo.A_PIL=(.30 if i==6 else .10) if deep else (.10 if tg<=-15 else .06); Mo.A_AN=(.02 if tg>=0 else .006) if (i<6) else 0.
     fe=__import__('os').environ.get('PGD_FOLD','10'); Mo.FOLD=None if fe=='off' else int(fe); Mo.FOLDAVG=tg>-5
     if Mo.FOLDAVG and __import__('os').environ.get('PGD_FOLDAVG','1')=='0': Mo.FOLD=None
@@ -35,6 +44,24 @@ def transmit_deep(im,papr=None,joint=False):
     setp(7 if joint else 6); return Mo.transmit(im,papr_db=papr,layers=len(Mo.SIZES))
 def transmit(im,target,papr=None,mono=False,coef=None):
     setp(TARGETS.index(target)+(8 if mono else 0)); return Mo.transmit(im,papr_db=papr,layers=len(Mo.SIZES),coef=coef)
+def msg_payload(data,counter=None):
+    """testo/comando -> 16 byte. Comando: [contatore 4B][n][comando]; messaggio: [n][testo]"""
+    if counter is None:
+        if len(data)>MSG_B-1: raise ValueError(f'message too long: max {MSG_B-1} bytes')
+        return (bytes([len(data)])+data).ljust(MSG_B,b'\0')
+    if not 0<counter<2**32: raise ValueError('counter out of range (1..2^32-1)')
+    if len(data)>CMD_MAX: raise ValueError(f'command too long: max {CMD_MAX} bytes')
+    body=(int(counter).to_bytes(4,'big')+bytes([len(data)])+data).ljust(MSG_B-4,b'\0'); return body+Mo.mac(body)[:4]
+CMD_MAX=MSG_B-4-1-4   # 16 byte = contatore 4 + lunghezza 1 + comando 7 + tag 4 (+ 4 di tag in coda al posto del CRC)
+def msg_parse(raw,auth):
+    """16 byte verificati -> (contatore o None, contenuto)"""
+    if not auth: return None,bytes(raw[1:1+min(raw[0],MSG_B-1)])
+    return int.from_bytes(raw[:4],'big'),bytes(raw[5:5+min(raw[4],CMD_MAX)])
+def transmit_msg(data,counter=None,papr=None):
+    """messaggio (counter None, profilo 14) o comando autenticato (Mo.KEY, profilo 15)"""
+    if counter is not None and Mo.KEY is None: raise ValueError('a key is needed (Mo.KEY)')
+    setp(15 if counter is not None else 14); raw=msg_payload(data,counter)
+    X=np.sqrt(Mo.A_L[0])*Mo.layer_syms(np.unpackbits(Mo.pack(raw,0)),0); return Mo.wave(X,papr)
 def metric(e,widths=(3,9,33,65)):
     """periodogrammi (righe) -> miglior eccesso normalizzato su larghezze doppler diverse"""
     m=e.mean(-1,keepdims=True)+1e-30; c=np.cumsum(np.concatenate([e[...,-40:],e,e[...,:40]],-1),-1); n=e.shape[-1]; out=[]

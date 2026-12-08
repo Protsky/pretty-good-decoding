@@ -2,9 +2,9 @@
 
 Send pictures (and very short videos) **as sound** — through a speaker and a microphone,
 a radio voice channel, or an SDR recording — and get them back even when the signal is
-**weaker than the noise**.
+**weaker than the noise**. Telemetry rides inside the picture signal for free, and short
+authenticated commands go the other way, to the probe, at even lower signal levels.
 
-*Italiano più sotto.*
 
 ## What it does
 
@@ -16,6 +16,10 @@ a radio voice channel, or an SDR recording — and get them back even when the s
 - Every layer is protected by a CRC: **it never shows you an invented picture**. If nothing
   can be verified, nothing is written.
 - Several recordings of the same transmission can be combined to go below the noise even further.
+- **Telemetry** (up to 255 bytes) travels inside the picture signal: no extra air time, no extra
+  energy, and it sits in the most robust layer, so it usually arrives even when the picture does not.
+- **Commands to the probe**: 16-byte frames that decode about 7 dB below the most robust picture,
+  authenticated with a 64-bit HMAC-SHA256 tag and protected against replay.
 
 ## Install
 
@@ -50,6 +54,33 @@ python pgd.py decode recording.wav received.png
 ```bash
 python pgd.py decode rec1.wav rec2.wav rec3.wav received.png
 ```
+
+**Add telemetry to a picture** (text, or `@file` for binary data):
+
+```bash
+python pgd.py encode photo.jpg out.wav --target -10 --tlm "T=21.4C V=7.92 MODE=SCI"
+```
+
+`decode` prints `telemetry: ...` when the frame carries it.
+
+**Send a command to the probe** (the same key must be on both sides):
+
+```bash
+python pgd.py keygen key.bin
+```
+
+```bash
+python pgd.py cmd "PWR ON" cmd.wav --key key.bin
+```
+
+On the probe side:
+
+```bash
+python pgd.py decode recording.wav out.png --key key.bin
+```
+
+It prints `COMMAND ACCEPTED (authenticated, counter N): PWR ON`, or rejects the frame. A plain,
+unauthenticated short message (up to 15 bytes, CRC-32 only) is `python pgd.py msg "hello" msg.wav`.
 
 **Try it without any hardware (adds noise for you, SNR in dB):**
 
@@ -94,6 +125,60 @@ python iq.py decode capture.cu8 --rate 240000 --offset 25000 received.png
 
 - Default: layered, so the quality drops in steps when the signal is weaker than planned.
 - `--mono`: all power in one layer. Better quality at the target, but nothing below it.
+
+## Telemetry and commands
+
+**Telemetry (downlink).** The picture stream becomes `[n][n bytes of telemetry][picture]`. The receiver
+learns that telemetry is present from the CRC-32 of layer 0, which is computed with a different seed:
+no flag bits, and frames without telemetry are bit-identical to version 2. Telemetry costs n+1 bytes of
+the picture budget (20 bytes = 1.5 % of the `-10` profile) and exactly the same energy per bit as the
+picture. In the layered profiles it lands in layer 0, the most robust one, so housekeeping data survives a
+link far too weak for the picture.
+If the telemetry is cut by a lost layer it is dropped, never shown partially.
+
+Measured (`tools/bench.py` with `PGD_TLM`, 8 channels per point, 19 bytes of telemetry):
+
+| Profile | SNR | Telemetry intact | Picture |
+|---|---|---|---|
+| `-10` layered | −19 dB (9 dB below its target) | 8/8 | only the first 28 bytes (thumbnail) |
+| `-10` layered | −21 dB | 0/8 (the signal can no longer be found) | — |
+| `-20 --mono` | −20.5 dB | 8/8 | 8/8 complete (147 B) |
+
+**Commands (uplink).** One 60 s frame carries 16 bytes; the profile is signalled by the pilot's cover
+code (15 = authenticated command, 14 = plain message), so there is no header either:
+
+```
+counter (4 B) | length (1 B) | command (up to 7 B) | tag, high half (4 B)  +  tag, low half (4 B, in place of the CRC)
+```
+
+- The 64-bit tag is HMAC-SHA256 (domain-separated) over counter and command, with a 32-byte pre-shared
+  key. It also does the CRC's job inside the list decoder (list 512 for short blocks), so authentication
+  costs 32 bits over a plain CRC-32 frame.
+- Forgery: an accepted frame must match all 64 tag bits; with 512 list candidates the chance per frame is
+  below 3·10⁻¹⁷. Corrupted frames are rejected the same way, never "repaired" into another command.
+- Replay: the counter must be strictly greater than the last accepted one (`key.bin.last`, written
+  atomically). The sender keeps its own counter in `key.bin.ctr`.
+- The key file is created with mode 600 and never overwritten. Commands are authenticated, not
+  encrypted: anyone can read them, nobody without the key can make the probe accept one.
+
+Measured in simulation (random start, ±40 Hz offset, ±40 ppm clock drift, `tools/bench_msg.py`,
+12 channels per point):
+
+| SNR in 2500 Hz | −27 dB | −28 dB | −29 dB | −30 dB |
+|---|---|---|---|---|
+| commands accepted | 83 % (12/12 in a second set of channels) | 58 % | 25 % | 0 % |
+| wrong or forged commands accepted | 0 | 0 | 0 | 0 |
+
+The 50 % point is about −28.2 dB, **7.5 dB below the most robust single-recording picture** (`-20 --mono`,
+−20.75 dB). Received energy per frame at that point: E/N0 ≈ 23.5 dB. The best any code and receiver could
+do with 160 bits in this frame (finite-length normal approximation, 50 % success) is 20.2 dB, so the
+whole system sits 3.3 dB from that bound. Of these, 1.55 dB is the pilot (30 % of the power, needed to find
+the signal with unknown time, frequency and clock) and 0.17 dB the unused cyclic prefix. Code alone, with
+a known channel: 80 % at −29 dB.
+
+For context, a CCSDS telecommand travels in a CLTU with its own start and tail sequences around BCH or
+LDPC codewords, and the CCSDS security layer usually adds a 128-bit MAC. Here the authentication tag is the
+error check, and the frame has no headers or sync words at all.
 
 ## Tips for a speaker → microphone test
 
@@ -167,25 +252,3 @@ channel code alone.
 
 MIT — see `LICENSE`.
 
----
-
-## Italiano
-
-**Pretty Good Decoding** trasforma un'immagine in circa 60 secondi di suono e la ricostruisce dalla
-registrazione, anche quando il segnale è più debole del rumore. Ogni parte è verificata: se il segnale
-non basta, non inventa nulla.
-
-1. Installa: `pip install -r requirements.txt` (Python 3.12+).
-2. Crea il suono (dalla cartella `pgd`): `python pgd.py encode foto.jpg out.wav --target 0`
-3. Fallo suonare (telefono, radio, computer) e registralo dall'altra parte, per esempio con
-   `python record.py registrazione.wav`.
-4. Decodifica: `python pgd.py decode registrazione.wav ricevuta.png`
-
-Con segnale debole usa `--target -10` o `--target -20`: immagine più piccola ma più robusta.
-Più registrazioni della stessa trasmissione si possono decodificare insieme per scendere ancora sotto il rumore.
-
-**Versione 2**: codice polare con decodifica a lista (al posto del turbo) e riuso dell'energia del prefisso
-ciclico in ricezione. Misurato: +0,55 dB sul profilo `-20 --mono` (50 % di immagini complete a −21,15 dB invece
-di −20,6 dB), 864 byte invece di 104 sul profilo `-10` a −11 dB, 75 % di immagini complete invece di 0 % con
-fading HF a −9 dB. Il margine guadagnato diventa immagini più grandi a parità di `--target` (+10 % di byte
-sotto −5 dB, +3…4 % sopra). Le registrazioni della versione 1 si decodificano con `--turbo`.

@@ -170,12 +170,13 @@ def decode_once(r):
             except (ValueError,np.linalg.LinAlgError): continue
             oth=max(r.Pu-Mo.A_L[l],0); q=np.empty(M); q[::2]=x.real.ravel(); q[1::2]=x.imag.ravel(); D=q*np.repeat((2*np.sqrt(Mo.A_L[l]/2)/((v+oth)/2)*np.ones((1,N))).ravel(),2)
             h,_=Mo.fec_dec((D*sg)[pm],l,b); bits=h^Mo.scr(l,k); raw=np.packbits(bits).tobytes()
-            if zlib.crc32(raw[:b]).to_bytes(4,'big')==raw[b:]: ok=True; mode=md; break
+            if Mo.crc_chk(raw,b,l): ok=True; mode=md; break
         if not ok: alive=False; break
         log.append(mode); got+=raw[:b]; r.add(Mo.layer_syms(bits,l),Mo.A_L[l])
     return got,alive,mode,log
 def finish(r,got,alive,mode):
-    st=S.decode(np.frombuffer(got,np.uint8)); rec,v=S.recon(st); import alf; rec=alf.coef(rec,st)
+    if M2.CUR in M2.MSGP: Mo.RX_MSG=(M2.CUR,got); return None
+    tlm,img=Mo.split(got); Mo.RX_TLM_DATA=tlm; st=S.decode(np.frombuffer(img,np.uint8)); rec,v=S.recon(st); import alf; rec=alf.coef(rec,st)
     if alive:
         idx,ow,g=Mo.an_alloc(v); pm=np.random.default_rng(77).permutation(M); k=len(idx)
         if mode=='lungo': x,vv=r.soft_long()
