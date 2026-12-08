@@ -205,6 +205,24 @@ def wave(X,papr_db=None):
             F=np.fft.fft(z); F[np.abs(f)>FB/2*(1+RO)]=0; z=np.fft.ifft(F)
     return np.real(z*np.exp(2j*np.pi*FC*np.arange(U)/FS))*np.sqrt(2)   # potenza ~1
 # ---- ricevitore ----
+DENOTCH=_os0.environ.get('PGD_NOTCH','1')=='1'
+def denotch(w,nb=4096,thr=6.,thr1=40.):
+    """toglie toni e portanti strette (fischi, ronzii, portanti in banda): righe sopra la mediana locale dello spettro,
+    medio su tutta la registrazione (toni fissi) e per finestra (toni che si spostano). Il segnale utile e' piatto."""
+    if not DENOTCH or len(w)<2*nb: return w,0
+    from scipy.ndimage import median_filter, minimum_filter
+    h=nb//2; win=np.sin(np.pi*(np.arange(nb)+.5)/nb); n=(len(w)-nb)//h+1
+    F=np.fft.rfft(np.stack([w[k*h:k*h+nb]*win for k in range(n)]),axis=1); P=np.abs(F)**2
+    pw=P.mean(0); med=median_filter(pw,121,mode='nearest')+1e-30; g=np.where(pw>thr*med,np.sqrt(med/pw)*.3,1.)[None]
+    m1=median_filter(P,(1,121),mode='nearest')+1e-30; g=np.minimum(g,np.where(P>thr1*m1,np.sqrt(m1/P)*.3,1.))
+    fq=np.fft.rfftfreq(nb,1/FS); g=np.where((np.abs(fq-FC)<FB/2+200)[None],g,1.)   # solo nella banda del segnale
+    bad=g<1
+    if not bad.any(): return w,0
+    g=minimum_filter(g,(3,5),mode='nearest'); y=np.zeros(len(w)); Y=np.fft.irfft(F*g,nb,axis=1)*win
+    for k in range(n): y[k*h:k*h+nb]+=Y[k]
+    y[n*h+h:]=w[n*h+h:]; y[:h]=w[:h]                  # bordi senza sovrapposizione completa: invariati
+    return y,int(bad.any(0).sum())
+
 def to_bb(w,os=4):
     n0=len(w)-len(w)%16; w=w[:n0]; z=w*np.exp(-2j*np.pi*FC*np.arange(n0)/FS)*np.sqrt(2)
     Z=np.fft.fft(z); f=np.fft.fftfreq(n0,1/FS); nb=n0*3*os//16

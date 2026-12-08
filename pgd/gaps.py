@@ -240,6 +240,7 @@ def steps(w,fc=None,span=4.,thr=12):
 def receive_auto(ws):
     """normale; se incompleta prova la modalita' buchi SOLO se il pilota mostra gradini di tempo (>=3)"""
     snap=lambda:(Mo.RX_MSG,Mo.RX_TLM_DATA,Mo.RX_TLM,Mo.RX_TLM_OK)
+    ws=[Mo.denotch(w)[0] for w in ws]          # toni e portanti strette nell'audio
     im,n,al,rx,log=Q.receive(ws)
     if al: return im,n,al,rx,log,None
     best=(im,n,al,rx,log,None); bs=snap()

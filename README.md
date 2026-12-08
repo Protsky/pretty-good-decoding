@@ -10,7 +10,7 @@ authenticated commands go the other way, to the probe, at even lower signal leve
 
 - Turns an image into a ~60 s audio file (2.25 kHz wide, fits a voice/SSB channel).
 - The receiver finds the signal on its own (unknown start time, frequency offset, clock drift),
-  copes with room echo, radio fading and dropped audio samples.
+  copes with room echo, radio fading, dropped audio samples and in-band whistles or carriers.
 - The image is sent in layers: a weak signal gives a smaller, rougher picture, a strong one
   gives full quality.
 - Every layer is protected by a CRC: **it never shows you an invented picture**. If nothing
@@ -274,6 +274,11 @@ code and receiver would sit near −0.8 dB. Version 2 is at +0.32 dB. For compar
 −21 dB in 12.6 s, i.e. Eb/N0 ≈ +5 dB.
 
 ## Measured results (honest summary)
+
+- In-band tone (a slowly wobbling whistle at a random frequency in the band), `-10 --mono` at −9 dB, 8 channels:
+  without the tone 8/8; tone 10 dB above the signal: 0/8 before, **8/8** with the new notch filter; tone 20 dB
+  above the signal: 8/8. The filter looks for narrow lines over the whole recording and in each 0.34 s window,
+  and leaves pure noise untouched (`PGD_NOTCH=0` turns it off).
 
 - Phone → laptop through the air, profile `0` at very low volume: full image (10 182 / 10 182 bytes),
   about 38 dB PSNR, decoded in ~16 s. At even lower volume profile `0` failed and profile `-10`
