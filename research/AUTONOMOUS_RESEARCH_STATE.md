@@ -1,8 +1,8 @@
 # Stato della ricerca autonoma — Pretty Good Decoding
 
-**Ramo:** `research/autonomous` (pubblicato su GitHub, `origin`). Il codice di `pgd/` sul ramo `main` è la baseline permanente.
+**Ramo:** `main` (unico ramo; `research/autonomous` è stato unito l'8/12/2026). Il codice di `pgd/` è la baseline permanente.
 **Comando di arresto:** STOP.
-**Vincoli operativi:** si lavora solo mentre la sessione è attiva; push di `research/autonomous` su GitHub (pubblico) dopo ogni versione verificata, autore Protsky senza coautori (vedi `CLAUDE.md`); altre pubblicazioni o download solo con permesso; nessun microfono/altoparlante senza richiesta.
+**Vincoli operativi:** si lavora solo mentre la sessione è attiva; push di `main` su GitHub (pubblico) dopo ogni versione verificata, autore Protsky senza coautori (vedi `CLAUDE.md`); altre pubblicazioni o download solo con permesso; nessun microfono/altoparlante senza richiesta.
 
 ## Obiettivo di prodotto (dall'utente, 4 dicembre 2026) — vedi `MISSION.md`
 Ogni iterazione deve far evolvere PGD verso un prodotto con **capacità che i sistemi delle agenzie spaziali oggi non offrono**

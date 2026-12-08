@@ -21,11 +21,11 @@ Usa sempre `.venv\Scripts\python.exe` per eseguire il codice.
 4. Continua le iterazioni senza chiedere conferma finché l'utente non scrive **STOP**.
 
 ## Regole che non cambiano
-- Ramo di lavoro: `research/autonomous`. Il codice in `pgd/` sul ramo `main` è la baseline: non modificarlo per gli esperimenti; usa copie in `research/EXPERIMENTS/<nnn>/`.
+- Ramo unico: `main` (il ramo `research/autonomous` è stato unito a `main` l'8/12/2026). Il codice in `pgd/` è la baseline: non modificarlo per gli esperimenti; usa copie in `research/EXPERIMENTS/<nnn>/`.
 - Commit locali con autore `Protsky <93293872+Protsky@users.noreply.github.com>`, **senza** righe di coautore.
 - **Push (istruzione dell'utente, 4/12/2026):** dopo ogni versione chiusa e verificata (iterazione decisa, Lean che compila senza `sorry`,
-  risultati senza errori) fare `git push origin research/autonomous`. Autore e committer sempre Protsky, **mai** righe di coautore o
-  attribuzioni a Claude. Mai push su `main` né di altri rami (es. `backup/*`). Il repository è **pubblico**: niente documenti di terzi
+  risultati senza errori) fare `git push origin main`. Autore e committer sempre Protsky, **mai** righe di coautore o
+  attribuzioni a Claude. Nessun altro ramo: tutto su `main`. Il repository è **pubblico**: niente documenti di terzi
   (PDF in `research/LITERATURE/` restano locali), niente dati privati.
 - Nessuna altra pubblicazione, acquisto o download di software non elencato qui senza permesso esplicito dell'utente.
 - Non usare microfono o altoparlanti senza richiesta esplicita.
