@@ -144,7 +144,7 @@ def notch(x,nb=4096,thr=6.):
     for k in range(n): y[k*h:k*h+nb]+=np.fft.ifft(np.fft.fft(x[k*h:k*h+nb]*w)*g)*w
     return y.astype(np.complex64),int(bad.sum())
 def to_audio(x,ff):
-    y=derot(x,ff); y=resample_poly(y,1,2); t=np.arange(len(y))/12000; h=firwin(129,[-0.01+.01+1,1250+80],pass_zero=False,fs=12000) if False else firwin(161,1330,fs=12000); y=np.convolve(y,h,'same'); a=np.real(y*np.exp(2j*np.pi*1500*t)); return a/(np.sqrt(np.mean(a**2))+1e-12)
+    y=derot(x,ff); y=resample_poly(y,1,2); t=np.arange(len(y))/12000; h=firwin(129,[-0.01+.01+1,1250+80],pass_zero=False,fs=12000) if False else firwin(161,1330,fs=12000); y=np.convolve(y,h,'same'); a=Mo.blank(np.real(y*np.exp(2j*np.pi*1500*t)))[0]; return a/(np.sqrt(np.mean(a**2))+1e-12)
 def jumps(a,thr=12):
     """gradini di tempo persistenti: picco del pilota per finestre di 2 periodi; ritorna (numero gradini, rapporto picco/rumore mediano)"""
     z=Mo.mf(Mo.to_bb(a),0.)[::2]; P=PER*L*2; ref=np.zeros(P,complex); ref[::2]=np.concatenate([PT[:,-CP:],PT],1).ravel()

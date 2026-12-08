@@ -279,8 +279,8 @@ code and receiver would sit near −0.8 dB. Version 2 is at +0.32 dB. For compar
   without the tone 8/8; tone 10 dB above the signal: 0/8 before, **8/8** with the new notch filter; tone 20 dB
   above the signal: 8/8. The filter looks for narrow lines over the whole recording and in each 0.34 s window,
   and leaves pure noise untouched (`PGD_NOTCH=0` turns it off).
-- Impulsive noise (5 clicks or static crashes per second, each up to 30 times the noise level, `-10 --mono` at
-  −9 dB, 8 channels): 0/8 before, **8/8** with the impulse blanker, which zeroes the samples where the in-band
+- Impulsive noise (5 or 20 clicks or static crashes per second, each up to 30 times the noise level, `-10 --mono` at
+  −9 dB, 8 channels): 0/8 before, **8/8** (both rates) with the impulse blanker, which zeroes the samples where the in-band
   envelope exceeds 4.5 times its robust RMS (never triggered by Gaussian noise or by clean signals up to 40 dB SNR
   in the tests; `PGD_BLANK=0` turns it off).
 
