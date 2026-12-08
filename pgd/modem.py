@@ -75,9 +75,11 @@ RX_TLM_OK=None   # RX: esito della verifica del tag (None: nessun tag o nessuna 
 AUTHP=False      # profilo corrente = comando autenticato (HMAC-SHA256 a 64 bit al posto del CRC)
 KEY=None         # chiave condivisa sonda/terra
 RX_MSG=None; RX_TLM_DATA=None
-def mac(body):
+DOMS={'cmd':b'PGD-CMD1','bcn':b'PGD-BCN1'}   # comando verso la sonda / beacon dalla sonda: un tag non vale per l'altro
+TX_DOM='cmd'; RX_DOM=None; RX_DOMS=('cmd','bcn')
+def mac(body,dom=None):
     """HMAC-SHA256 troncato a 64 bit, con separazione di dominio"""
-    import hmac; return hmac.new(KEY,b'PGD-CMD1'+body,'sha256').digest()[:8]
+    import hmac; return hmac.new(KEY,DOMS[dom or TX_DOM]+body,'sha256').digest()[:8]
 def tlm_tag(t):
     import hmac; return hmac.new(KEY,b'PGD-TLM1'+t,'sha256').digest()[:8]
 def tlm_prefix():
@@ -87,9 +89,14 @@ def tlm_prefix():
         return bytes([len(TLM)])+TLM+tlm_tag(TLM)
     return bytes([len(TLM)])+TLM
 def chk(b,l,alt=False):
-    if AUTHP:      # comando: gli ultimi 4 byte del carico + i 4 di coda formano un tag di 64 bit
+    global RX_DOM
+    if AUTHP:      # comando/beacon: gli ultimi 4 byte del carico + i 4 di coda formano un tag di 64 bit
         if KEY is None or len(b)<5: return None
-        import hmac; m=mac(b[:-4]); return m[4:] if hmac.compare_digest(m[:4],b[-4:]) else None
+        import hmac
+        for d in ((TX_DOM,) if alt=='tx' else RX_DOMS):
+            m=mac(b[:-4],d)
+            if hmac.compare_digest(m[:4],b[-4:]): RX_DOM=d; return m[4:]
+        return None
     return zlib.crc32(b,(TSEED_A if alt==2 else TSEED) if alt else 0).to_bytes(4,'big')
 def crc_chk(raw,b,l):
     global RX_TLM
@@ -103,7 +110,7 @@ def crc_chk(raw,b,l):
     return False
 def crc_ok(bits,l,b):
     raw=np.packbits((bits^scr(l,(b+4)*8)).astype(np.uint8)).tobytes(); return crc_chk(raw,b,l)
-def pack(b,l=1): return np.frombuffer(b+chk(b,l,(2 if TLM_AUTH else 1) if (TLM and l==0) else 0),np.uint8)
+def pack(b,l=1): return np.frombuffer(b+chk(b,l,'tx' if AUTHP else (2 if TLM_AUTH else 1) if (TLM and l==0) else 0),np.uint8)
 def _img(got):
     global RX_TLM_DATA; RX_TLM_DATA,img=split(got); return img
 def split(got):

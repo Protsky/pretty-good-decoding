@@ -167,7 +167,7 @@ def receive(ws,verbose=False,longeq=True,deep=True):
         log.append(mode); got+=raw[:b]; X=Mo.layer_syms(bits,l)
         for r in use: r.add(X,Mo.A_L[l])
     if not got: return None,0,False,rx,log
-    if M2.CUR in M2.MSGP: Mo.RX_MSG=(M2.CUR,got); return None,len(got),alive,rx,log
+    if M2.CUR in M2.MSGP: Mo.RX_MSG=(M2.CUR,got,Mo.RX_DOM); return None,len(got),alive,rx,log
     tlm,img=Mo.split(got); Mo.RX_TLM_DATA=tlm; st=S.decode(np.frombuffer(img,np.uint8)); rec,v=S.recon(st); import alf; rec=alf.coef(rec,st); receive.last=rec
     if alive:
         idx,ow,g=Mo.an_alloc(v); pm=np.random.default_rng(77).permutation(M); k=len(idx); nu=np.zeros(k); de=np.zeros(k)

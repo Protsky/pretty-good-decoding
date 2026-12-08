@@ -9,7 +9,7 @@ KEY = bytes(range(32))
 
 @pytest.fixture(autouse=True)
 def clean_state():
-    Mo.KEY = None; Mo.TLM = b''; Mo.TLM_AUTH = False; M2.setp(0); yield; Mo.KEY = None; Mo.TLM = b''; Mo.TLM_AUTH = False
+    Mo.KEY = None; Mo.TLM = b''; Mo.TLM_AUTH = False; Mo.TX_DOM = 'cmd'; M2.setp(0); yield; Mo.KEY = None; Mo.TLM = b''; Mo.TLM_AUTH = False
 
 def test_polar_clean_roundtrip():
     rg = np.random.default_rng(0)
@@ -47,6 +47,15 @@ def test_command_tag():
     Mo.KEY = None; assert not Mo.crc_chk(p, 16, 0)        # no key: nothing accepted
     M2.setp(14); Mo.KEY = KEY; assert not Mo.crc_chk(p, 16, 0)   # a command is not a plain message
 
+def test_beacon_is_never_a_command():
+    Mo.KEY = KEY; M2.setp(15); Mo.TX_DOM = 'bcn'
+    b = Mo.pack(M2.msg_payload(b'V=7.9', 3, 'bcn'), 0).tobytes(); assert Mo.crc_chk(b, 16, 0) and Mo.RX_DOM == 'bcn'
+    Mo.TX_DOM = 'cmd'; c = Mo.pack(M2.msg_payload(b'V=7.9', 3), 0).tobytes(); assert Mo.crc_chk(c, 16, 0) and Mo.RX_DOM == 'cmd'
+    assert b != c
+    Mo.RX_DOMS = ('cmd',)
+    try: assert not Mo.crc_chk(b, 16, 0)
+    finally: Mo.RX_DOMS = ('cmd', 'bcn')
+
 def test_payload_limits():
     Mo.KEY = KEY
     with pytest.raises(ValueError): M2.msg_payload(b'x' * (M2.CMD_MAX + 1), 1)
@@ -61,7 +70,7 @@ def _rx(x, snr, seed=1):
 
 def test_command_end_to_end():
     Mo.KEY = KEY; x = M2.transmit_msg(b'ANT 2', 7); _rx(x, -20)
-    assert Mo.RX_MSG is not None and Mo.RX_MSG[0] == 15 and M2.msg_parse(Mo.RX_MSG[1], True) == (7, b'ANT 2')
+    assert Mo.RX_MSG is not None and Mo.RX_MSG[0] == 15 and Mo.RX_MSG[2] == 'cmd' and M2.msg_parse(Mo.RX_MSG[1], True) == (7, b'ANT 2')
     Mo.KEY = bytes(32); _rx(x, -20); assert Mo.RX_MSG is None   # wrong key: rejected
 
 def test_telemetry_end_to_end():

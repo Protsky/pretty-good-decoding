@@ -44,23 +44,23 @@ def transmit_deep(im,papr=None,joint=False):
     setp(7 if joint else 6); return Mo.transmit(im,papr_db=papr,layers=len(Mo.SIZES))
 def transmit(im,target,papr=None,mono=False,coef=None):
     setp(TARGETS.index(target)+(8 if mono else 0)); return Mo.transmit(im,papr_db=papr,layers=len(Mo.SIZES),coef=coef)
-def msg_payload(data,counter=None):
+def msg_payload(data,counter=None,kind='cmd'):
     """testo/comando -> 16 byte. Comando: [contatore 4B][n][comando]; messaggio: [n][testo]"""
     if counter is None:
         if len(data)>MSG_B-1: raise ValueError(f'message too long: max {MSG_B-1} bytes')
         return (bytes([len(data)])+data).ljust(MSG_B,b'\0')
     if not 0<counter<2**32: raise ValueError('counter out of range (1..2^32-1)')
     if len(data)>CMD_MAX: raise ValueError(f'command too long: max {CMD_MAX} bytes')
-    body=(int(counter).to_bytes(4,'big')+bytes([len(data)])+data).ljust(MSG_B-4,b'\0'); return body+Mo.mac(body)[:4]
+    body=(int(counter).to_bytes(4,'big')+bytes([len(data)])+data).ljust(MSG_B-4,b'\0'); return body+Mo.mac(body,kind)[:4]
 CMD_MAX=MSG_B-4-1-4   # 16 byte = contatore 4 + lunghezza 1 + comando 7 + tag 4 (+ 4 di tag in coda al posto del CRC)
 def msg_parse(raw,auth):
     """16 byte verificati -> (contatore o None, contenuto)"""
     if not auth: return None,bytes(raw[1:1+min(raw[0],MSG_B-1)])
     return int.from_bytes(raw[:4],'big'),bytes(raw[5:5+min(raw[4],CMD_MAX)])
-def transmit_msg(data,counter=None,papr=None):
-    """messaggio (counter None, profilo 14) o comando autenticato (Mo.KEY, profilo 15)"""
+def transmit_msg(data,counter=None,papr=None,kind='cmd'):
+    """messaggio (counter None, profilo 14) o comando/beacon autenticato (Mo.KEY, profilo 15; kind 'cmd' o 'bcn')"""
     if counter is not None and Mo.KEY is None: raise ValueError('a key is needed (Mo.KEY)')
-    setp(15 if counter is not None else 14); raw=msg_payload(data,counter)
+    Mo.TX_DOM=kind; setp(15 if counter is not None else 14); raw=msg_payload(data,counter,kind)
     X=np.sqrt(Mo.A_L[0])*Mo.layer_syms(np.unpackbits(Mo.pack(raw,0)),0); return Mo.wave(X,papr)
 def metric(e,widths=(3,9,33,65)):
     """periodogrammi (righe) -> miglior eccesso normalizzato su larghezze doppler diverse"""

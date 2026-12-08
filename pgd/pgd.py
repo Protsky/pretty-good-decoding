@@ -22,6 +22,8 @@ Short messages and authenticated commands (16 bytes in one 60 s frame, ~8 dB bel
   pgd.py keygen key.bin                                       shared ground/probe key (32 random bytes)
   pgd.py cmd "COMMAND" out.wav --key key.bin [--ctr N]        authenticated command: max 7 bytes,
                                                                64-bit HMAC-SHA256 tag, anti-replay counter
+  pgd.py beacon "V=7.9" out.wav --key key.bin                 probe -> ground: authenticated telemetry beacon,
+                                                               max 7 bytes, never accepted as a command
   pgd.py msg "text" out.wav                                   plain message, max 15 bytes (CRC-32)
   pgd.py decode rec.wav [...] out.png [--key key.bin]         verifies commands; rejects replays (key.bin.last)
   --listen  in decode: look only for messages/commands (probe side: faster, fewer false alarms)
@@ -75,8 +77,12 @@ def _load_key(path):
 def report(keyf):
     """after a receive: print telemetry; handle a message/command (True if the frame was one)"""
     if Mo.RX_MSG is not None:
-        j,raw=Mo.RX_MSG; c,txt=M2.msg_parse(raw,j==15); show=txt.decode(errors='replace')
+        j,raw,dom=Mo.RX_MSG; c,txt=M2.msg_parse(raw,j==15); show=txt.decode(errors='replace')
         if j==14: print('message (CRC-32 checked, not authenticated):',show); return True
+        if dom=='bcn':
+            lf=keyf+'.blast'; last=_read_int(lf)
+            if c<=last: print(f'beacon authentic but OLD: counter {c} <= {last} (replayed or delayed):',show); return True
+            _atomic(lf,str(c)); print(f'BEACON (authenticated, counter {c}):',show); return True
         lf=keyf+'.last'; last=_read_int(lf)
         if c<=last: print(f'authentic command REJECTED: counter {c} <= {last} (replay)',file=sys.stderr); return 'rejected'
         _atomic(lf,str(c)); print(f'COMMAND ACCEPTED (authenticated, counter {c}):',show); return True
@@ -120,17 +126,17 @@ def main():
         fd=os.open(a[1],os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
         with os.fdopen(fd,'wb') as f: f.write(os.urandom(32))
         print(f'key written to {a[1]} (mode 600). Copy it to the probe and the ground station over a secure path; never transmit it.'); return
-    if cmd in('cmd','msg') and len(a)==3:
+    if cmd in('cmd','msg','beacon') and len(a)==3:
         txt=a[1].encode(); c=None
-        if cmd=='cmd':
-            if Mo.KEY is None: sys.exit('cmd needs --key key.bin')
-            cf=keyf+'.ctr'; c=ctr if ctr is not None else _read_int(cf)+1
+        if cmd!='msg':
+            if Mo.KEY is None: sys.exit(f'{cmd} needs --key key.bin')
+            cf=keyf+('.ctr' if cmd=='cmd' else '.bctr'); c=ctr if ctr is not None else _read_int(cf)+1
             if c<=_read_int(cf) and ctr is not None: print(f'warning: counter {c} not above the last one sent; the probe will reject it',file=sys.stderr)
-        try: x=M2.transmit_msg(txt,c,papr)
+        try: x=M2.transmit_msg(txt,c,papr,'bcn' if cmd=='beacon' else 'cmd')
         except ValueError as e: sys.exit(str(e))
         z=np.zeros(Mo.FS//2); wr(a[2],np.r_[z,x,z])
         if c is not None: _atomic(cf,str(max(c,_read_int(cf))))
-        print(f"{'command' if c else 'message'} of {len(txt)} bytes"+(f', counter {c}' if c else '')+f' -> {a[2]} ({len(x)/Mo.FS:.0f} s)'); return
+        print(f"{ {'cmd':'command','beacon':'beacon','msg':'message'}[cmd] } of {len(txt)} bytes"+(f', counter {c}' if c else '')+f' -> {a[2]} ({len(x)/Mo.FS:.0f} s)'); return
     if cmd=='scan' and len(a)==3:          # long continuous recording: every frame found, once
         import gaps, hashlib
         try: w=rd(a[1])

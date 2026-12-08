@@ -90,6 +90,16 @@ It decodes 95 s windows every 35 s (about 40 s of computing per window on one co
 and telemetry, and saves pictures as `found_N.png`. It prints `COMMAND ACCEPTED (authenticated, counter N): PWR ON`, or rejects the frame. A plain,
 unauthenticated short message (up to 15 bytes, CRC-32 only) is `python pgd.py msg "hello" msg.wav`.
 
+**Telemetry without a picture, at the lowest energy** (probe → ground beacon, 7 bytes, same 16-byte frame as a
+command, so it decodes at the same −29 dB):
+
+```bash
+python pgd.py beacon "V=7.9" beacon.wav --key key.bin
+```
+
+The ground prints `BEACON (authenticated, counter N): V=7.9`, or flags it as old if the counter does not move
+forward. Beacons use their own HMAC domain: a recorded beacon can never be replayed to the probe as a command.
+
 **Try it without any hardware (adds noise for you, SNR in dB):**
 
 ```bash
