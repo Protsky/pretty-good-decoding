@@ -205,6 +205,17 @@ def wave(X,papr_db=None):
             F=np.fft.fft(z); F[np.abs(f)>FB/2*(1+RO)]=0; z=np.fft.ifft(F)
     return np.real(z*np.exp(2j*np.pi*FC*np.arange(U)/FS))*np.sqrt(2)   # potenza ~1
 # ---- ricevitore ----
+BLANK=_os0.environ.get('PGD_BLANK','1')=='1'
+def blank(w,k=4.5,guard=24):
+    """azzera gli impulsi (scariche, click): inviluppo nella banda del segnale sopra k volte il valore efficace robusto
+    (rumore gaussiano: falso allarme ~2e-9 per campione), con un margine di guard campioni"""
+    if not BLANK or len(w)<FS: return w,0
+    n=len(w); X=np.fft.rfft(w); fq=np.fft.rfftfreq(n,1/FS); X[np.abs(fq-FC)>FB/2+200]=0
+    Z=np.zeros(n,complex); Z[:len(X)]=2*X; z=np.fft.ifft(Z); e=np.abs(z)
+    rms=np.median(e)/np.sqrt(np.log(2)); bad=e>k*rms
+    if not bad.any(): return w,0
+    from scipy.ndimage import binary_dilation
+    bad=binary_dilation(bad,np.ones(2*guard+1,bool)); y=w.copy(); y[bad]=0.; return y,int(bad.sum())
 DENOTCH=_os0.environ.get('PGD_NOTCH','1')=='1'
 def denotch(w,nb=4096,thr=6.,thr1=40.):
     """toglie toni e portanti strette (fischi, ronzii, portanti in banda): righe sopra la mediana locale dello spettro,

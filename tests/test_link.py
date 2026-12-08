@@ -64,6 +64,18 @@ def test_payload_limits():
     Mo.KEY = None
     with pytest.raises(ValueError): M2.transmit_msg(b'x', 1)
 
+def test_notch_filter():
+    rg = np.random.default_rng(0); w = rg.normal(size=Mo.FS * 70); y, n = Mo.denotch(w)
+    assert n == 0 and np.array_equal(y, w)                         # pure noise is left alone
+    t = np.arange(len(w)) / Mo.FS; y, n = Mo.denotch(w + 3 * np.cos(2 * np.pi * 1720 * t))
+    assert n > 0 and np.std(y - w) < .2 * np.std(w)                 # a tone 6.5 dB above the noise is removed
+
+def test_impulse_blanker():
+    rg = np.random.default_rng(1); w = rg.normal(size=Mo.FS * 70); y, n = Mo.blank(w)
+    assert n == 0 and np.array_equal(y, w)
+    c = w.copy(); c[[1000, 300000, 600000]] += 40.; y, n = Mo.blank(c)
+    assert 0 < n < 400 and np.all(y[[1000, 300000, 600000]] == 0)
+
 def _rx(x, snr, seed=1):
     import gaps
     w = C.apply(x, snr, seed, df=13., ppm=17.); w = w / np.sqrt(np.mean(w ** 2)); return gaps.receive_auto([w])
